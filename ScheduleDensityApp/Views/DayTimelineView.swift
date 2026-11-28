@@ -276,8 +276,10 @@ struct DayTimeAnalysisView: View {
         let overlays = Set(segs.filter { Self.overlaysOther($0, base: base) }.map(\.id))
         let laned = segs.filter { !overlays.contains($0.id) }
         let lanes = Self.lanes(laned)
-        let order = Dictionary(uniqueKeysWithValues: segs.sorted { $0.start < $1.start }
-            .enumerated().map { ($1.id, $0) })
+        // 같은 id 의 조각이 둘일 수 있다(같은 일정이 겹쳐 그려질 때) — 앞선 자리를 쓴다.
+        // uniqueKeysWithValues 는 키가 겹치면 앱을 죽인다(맥 1.1.14 가 켜자마자 죽던 자리).
+        let order = Dictionary(segs.sorted { $0.start < $1.start }.enumerated().map { ($1.id, $0) },
+                               uniquingKeysWith: { first, _ in first })
 
         return GeometryReader { geo in
             let trackWidth = max(40, geo.size.width - Self.gutter)
