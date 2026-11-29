@@ -171,7 +171,9 @@ struct TimerWidgetView: View {
                 .foregroundStyle(.secondary)
                 .lineLimit(2)
             Spacer(minLength: 0)
-            if let next = entry.snapshot.upcoming(after: entry.date, limit: 1).first {
+            // 중간 크기에서는 오른쪽 '다음' 목록의 첫 줄이 같은 일정이다 (→ upcoming).
+            if family != .systemMedium,
+               let next = entry.snapshot.upcoming(after: entry.date, limit: 1).first {
                 Text("다음")
                     .font(.body)
                     .foregroundStyle(.secondary)

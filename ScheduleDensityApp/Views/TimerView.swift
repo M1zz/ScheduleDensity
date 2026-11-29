@@ -369,26 +369,14 @@ struct TimerSheet: View {
         }
     }
 
-    /// 지금 하기로 한 일이 없을 때. 큰 빈 화면 대신 한 줄 말과 고르는 단추 하나.
+    /// 지금 하기로 한 일이 없을 때. 큰 빈 화면 대신 한 줄 말만 — 고르는 단추는 위 '일정 고르기' 하나다.
     private var emptyFace: some View {
-        VStack(spacing: 10) {
-            Label("지금 하기로 한 일이 없어요", systemImage: "timer")
-                .font(.headline)
-                .foregroundStyle(.secondary)
-                .frame(maxWidth: .infinity, alignment: .leading)
-            Button {
-                detent = .large
-                showingPicker = true
-            } label: {
-                Label("다른 일정 고르기", systemImage: "list.bullet")
-                    .frame(maxWidth: .infinity)
-                    .lineLimit(1)
-            }
-            .buttonStyle(.borderedProminent)
-            .controlSize(.large)
-        }
-        .padding(14)
-        .background(RoundedRectangle(cornerRadius: 18).fill(Color(.secondarySystemBackground)))
+        Label("지금 하기로 한 일이 없어요", systemImage: "timer")
+            .font(.headline)
+            .foregroundStyle(.secondary)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .padding(14)
+            .background(RoundedRectangle(cornerRadius: 18).fill(Color(.secondarySystemBackground)))
     }
 
     // MARK: 겹친 일정 바꾸기

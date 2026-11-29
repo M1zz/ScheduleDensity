@@ -284,9 +284,12 @@ struct TodoStepsView: View {
                 .animation(Motion.number, value: progress)
 
             // 이 일 전체가 몇 시간인가. 안 쪼갠 일은 여기서 고른다.
-            HStack(spacing: 8) {
-                totalHoursMenu
-                Spacer()
+            // 쪼갠 일의 합은 목록 맨 위 줄기 줄이 말한다 (→ trunkRow).
+            if !tree.hasChildren(root) {
+                HStack(spacing: 8) {
+                    totalHoursMenu
+                    Spacer()
+                }
             }
         }
         .padding(20)
@@ -294,33 +297,14 @@ struct TodoStepsView: View {
         .animation(Motion.row, value: progress)
     }
 
-    /// 이 일 전체에 걸리는 시간.
-    ///
-    /// - **안 쪼갠 일**: 이 시간이 곧 그 일의 시간이다 — 눌러서 고른다. 새 할 일은 30분으로
-    ///   태어나는데(`TodoTree.defaultStepHours`), 예전엔 여기 글자로만 서 있어서 바꿀 길이 없었다.
-    /// - **쪼갠 일**: 단계들의 합이다(→ TodoTree.totalHours). 여기서 바꾸면 무엇을 얼마나 줄일지
-    ///   모르므로, 글자로 두고 단계마다 고치라고 말한다.
-    @ViewBuilder
+    /// 안 쪼갠 일에 걸리는 시간 — 눌러서 고른다. 새 할 일은 30분으로 태어나는데
+    /// (`TodoTree.defaultStepHours`), 예전엔 여기 글자로만 서 있어서 바꿀 길이 없었다.
+    /// 쪼갠 일의 시간은 단계들의 합이라 여기서 고르지 않는다(→ TodoTree.totalHours).
     private var totalHoursMenu: some View {
-        let total = tree.totalHours(of: root)
-        if tree.hasChildren(root) {
-            HStack(spacing: 5) {
-                Image(systemName: "sum").font(.body)
-                Text("다 하면 \(formatDuration(total))")
-                    .font(.body.weight(.semibold))
-                    .monospacedDigit()
-            }
-            .foregroundStyle(.secondary)
-            .fixedSize()
-            .help(String(localized: "단계 시간의 합 — 단계마다 시간을 고치면 따라 바뀝니다"))
-        } else {
-            DurationPicker(hours: Binding(get: { root.durationHours },
-                                          set: { setHours(root, $0) }),
-                           prefix: "다 하면")
-        }
+        DurationPicker(hours: Binding(get: { root.durationHours },
+                                      set: { setHours(root, $0) }),
+                       prefix: "다 하면")
     }
-
-
 
     // MARK: - 추가 입력 줄
 

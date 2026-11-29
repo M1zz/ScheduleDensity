@@ -95,10 +95,6 @@ struct FragmentQuestionRows: View {
                     .font(.caption)
                     .foregroundStyle(.secondary)
             }
-
-            Text(question.why)
-                .font(.caption2)
-                .foregroundStyle(.tertiary)
         }
         .padding(.vertical, 4)
     }

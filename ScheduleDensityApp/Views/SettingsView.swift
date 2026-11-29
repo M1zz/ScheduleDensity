@@ -77,7 +77,6 @@ struct SettingsView: View {
     @AppStorage(AppSettingsKey.hasSeenRainbowOnboarding) private var hasSeenRainbowOnboarding = false
     /// 처음 안내(움직이는 그림 세 장)를 다시 보는 중 (→ FirstRunStart.swift). 기능을 다시 잠그지는 않는다.
     @State private var showingTutorial = false
-    @AppStorage(AppSettingsKey.hasSeenBoltOnboarding) private var hasSeenBoltOnboarding = false
 
     private let cloudKitManager = CloudKitManager.shared
     private let syncSettings = SyncSettingsManager.shared
@@ -235,8 +234,6 @@ struct SettingsView: View {
                     }
                 } header: {
                     Text("요금제와 응원")
-                } footer: {
-                    Text("무지개, 할 일 쪼개기, 두 질문, 단계 순서는 값을 받지 않습니다. Plus와 Pro는 연 구독과 평생 중에서 고릅니다.")
                 }
 
                 // ⚠️ 첫 화면에는 **갈래 이름만** 세우고, 줄은 한 칸 안쪽 화면에 둔다(클립키보드와 같다).
@@ -253,7 +250,7 @@ struct SettingsView: View {
 
                 Section {
                     categoryRow("내 데이터", systemImage: "externaldrive") { dataScreen }
-                    categoryRow("사용법과 문의", systemImage: "questionmark.circle") { helpScreen }
+                    categoryRow("사용법", systemImage: "questionmark.circle") { helpScreen }
                     categoryRow("함께 쓰기", systemImage: "square.grid.2x2") { togetherScreen }
                 } header: {
                     Text("데이터와 도움말")
@@ -392,14 +389,9 @@ struct SettingsView: View {
                             Image(systemName: "list.bullet.rectangle")
                                 .foregroundColor(.blue)
                                 .frame(width: 24)
-                            VStack(alignment: .leading, spacing: 4) {
-                                Text("일정 관리")
-                                    .font(.headline)
-                                    .foregroundColor(.primary)
-                                Text("모든 일정을 리스트로 보기")
-                                    .font(.caption)
-                                    .foregroundColor(.secondary)
-                            }
+                            Text("일정 관리")
+                                .font(.headline)
+                                .foregroundColor(.primary)
                             Spacer()
                             Image(systemName: "chevron.forward")
                                 .scaledFont(size: 14, weight: .semibold)
@@ -414,14 +406,9 @@ struct SettingsView: View {
                             Image(systemName: "plus.circle.fill")
                                 .foregroundColor(.blue)
                                 .frame(width: 24)
-                            VStack(alignment: .leading, spacing: 4) {
-                                Text("일정 추가")
-                                    .font(.headline)
-                                    .foregroundColor(.primary)
-                                Text("새로운 일정 만들기")
-                                    .font(.caption)
-                                    .foregroundColor(.secondary)
-                            }
+                            Text("일정 추가")
+                                .font(.headline)
+                                .foregroundColor(.primary)
                             Spacer()
                             Image(systemName: "chevron.forward")
                                 .scaledFont(size: 14, weight: .semibold)
@@ -490,13 +477,8 @@ struct SettingsView: View {
                         HStack(spacing: 8) {
                             Image(systemName: "clock.arrow.circlepath")
                                 .foregroundColor(viewModel.showPastEvents ? .blue : .secondary)
-                            VStack(alignment: .leading, spacing: 4) {
-                                Text("지나간 이벤트 보기")
-                                    .font(.headline)
-                                Text("종료일이 지난 일정도 표시")
-                                    .font(.caption)
-                                    .foregroundColor(.secondary)
-                            }
+                            Text("지나간 이벤트 보기")
+                                .font(.headline)
                         }
                     }
                     .padding(.vertical, 4)
@@ -538,13 +520,8 @@ struct SettingsView: View {
                         HStack(spacing: 8) {
                             Image(systemName: "chart.bar.fill")
                                 .foregroundColor(showInsightCards ? .blue : .secondary)
-                            VStack(alignment: .leading, spacing: 4) {
-                                Text("인사이트 보이기")
-                                    .font(.headline)
-                                Text("일정 분석 및 추천 카드 표시")
-                                    .font(.caption)
-                                    .foregroundColor(.secondary)
-                            }
+                            Text("인사이트 보이기")
+                                .font(.headline)
                         }
                     }
                     .padding(.vertical, 4)
@@ -565,23 +542,14 @@ struct SettingsView: View {
                         HStack(spacing: 8) {
                             Image(systemName: "person.2.circle")
                                 .foregroundColor(showShareTab && purchases.allows(.scheduleShare) ? .blue : .secondary)
-                            VStack(alignment: .leading, spacing: 4) {
-                                HStack(spacing: 6) {
-                                    Text("공유 탭 표시")
-                                        .font(.headline)
-                                    if !purchases.allows(.scheduleShare) { ProLockBadge(for: .scheduleShare) }
-                                }
-                                Text("일정을 다른 사람과 공유하는 탭을 추가")
-                                    .font(.caption)
-                                    .foregroundColor(.secondary)
+                            HStack(spacing: 6) {
+                                Text("공유 탭 표시")
+                                    .font(.headline)
+                                if !purchases.allows(.scheduleShare) { ProLockBadge(for: .scheduleShare) }
                             }
                         }
                     }
                     .padding(.vertical, 4)
-                } footer: {
-                    Text(viewModel.showPastEvents
-                        ? "모든 일정(지나간 일정 포함)을 표시합니다."
-                        : "종료일이 오늘 이전인 일정은 자동으로 숨겨집니다.")
                 }
 
                 Group {
@@ -594,23 +562,8 @@ struct SettingsView: View {
                                 .foregroundColor(.secondary)
                         }
                     }
-
-                    Text("오늘을 기준으로 과거 \(viewModel.monthsToShow)개월, 미래 \(viewModel.monthsToShow)개월의 일정을 표시합니다.")
-                        .font(.caption)
-                        .foregroundColor(.secondary)
                 } header: {
                     Text("달력 범위")
-                }
-
-                Section {
-                    HStack {
-                        Text("총 표시 일수")
-                        Spacer()
-                        Text("약 \(viewModel.monthsToShow * 60)일")
-                            .foregroundColor(.secondary)
-                    }
-                } header: {
-                    Text("정보")
                 }
 
                 Section {
@@ -785,26 +738,6 @@ struct SettingsView: View {
                         }
                     }
                     .padding(.vertical, 4)
-
-                    Button {
-                        hasSeenBoltOnboarding = false
-                        dismiss()
-                    } label: {
-                        HStack(spacing: 8) {
-                            Image(systemName: "hand.draw")
-                                .foregroundColor(.blue)
-                                .frame(width: 24)
-                            VStack(alignment: .leading, spacing: 4) {
-                                Text("번개 안내 다시 보기")
-                                    .font(.headline)
-                                Text("할 일 목록 맨 위에 안내 줄을 다시 세웁니다")
-                                    .font(.caption)
-                                    .foregroundColor(.secondary)
-                            }
-                        }
-                    }
-                    .buttonStyle(.plain)
-                    .padding(.vertical, 4)
                 } header: {
                     Text("번개")
                 }
@@ -880,8 +813,6 @@ struct SettingsView: View {
                         }
                     }
 
-                } header: {
-                    Text("타이머")
                 } footer: {
                     Text(timerFootnote)
                 }
@@ -1218,7 +1149,10 @@ struct SettingsView: View {
                 } header: {
                     Text("동기화 진단")
                 } footer: {
+                    // 개발용 줄(계정 식별자 · 세어 보기)의 풀이다. 사용자에게는 위 값들이 이미 말한다.
+                    #if DEBUG
                     Text("맥과 같은 계정이면 '계정 식별자'가 서로 같습니다.\n'맥에서 내려온 계획'이 0이면 iCloud에서 아무것도 안 내려온 것이고, '할 일 저장 위치'가 빨간 글씨면 이 기기에만 쌓이고 있는 것입니다.\n\n'세어 보기'는 iCloud에 실제로 올라가 있는 것을 셉니다. 어떤 타입이 0개면 그건 **아직 안 올라간** 것이고, 대개 CloudKit 콘솔에서 Development → Production 스키마를 배포하지 않아서입니다. 반대로 개수가 있는데 앱 목록이 비었다면 올라온 걸 **못 읽는** 것이라 다른 문제입니다.")
+                    #endif
                 }
 
                 Section {
@@ -1229,14 +1163,9 @@ struct SettingsView: View {
                             Image(systemName: "tray.and.arrow.down.fill")
                                 .foregroundColor(.orange)
                                 .frame(width: 24)
-                            VStack(alignment: .leading, spacing: 4) {
-                                Text("샘플 데이터 추가")
-                                    .font(.headline)
-                                    .foregroundColor(.primary)
-                                Text("테스트용 샘플 일정 추가")
-                                    .font(.caption)
-                                    .foregroundColor(.secondary)
-                            }
+                            Text("샘플 데이터 추가")
+                                .font(.headline)
+                                .foregroundColor(.primary)
                             Spacer()
                             Image(systemName: "chevron.forward")
                                 .scaledFont(size: 14, weight: .semibold)
@@ -1255,14 +1184,9 @@ struct SettingsView: View {
                             Image(systemName: "trash.fill")
                                 .foregroundColor(.red)
                                 .frame(width: 24)
-                            VStack(alignment: .leading, spacing: 4) {
-                                Text("모든 일정 삭제")
-                                    .font(.headline)
-                                    .foregroundColor(.red)
-                                Text("모든 일정을 삭제합니다")
-                                    .font(.caption)
-                                    .foregroundColor(.secondary)
-                            }
+                            Text("모든 일정 삭제")
+                                .font(.headline)
+                                .foregroundColor(.red)
                             Spacer()
                             Image(systemName: "chevron.forward")
                                 .scaledFont(size: 14, weight: .semibold)
@@ -1277,7 +1201,7 @@ struct SettingsView: View {
         .navigationBarTitleDisplayMode(.inline)
     }
 
-    /// 사용법과 문의 — 안내 다시 보기 · 개발자에게 문의.
+    /// 사용법 — 안내 다시 보기. 문의는 첫 화면 '지원' 칸(LeeoSupportSection)이 받는다.
     private var helpScreen: some View {
         Form {
                 Section {
@@ -1322,10 +1246,8 @@ struct SettingsView: View {
                         WelcomeTutorialView { _ in showingTutorial = false }
                     }
                 }
-
-                DeveloperContactSection()
         }
-        .navigationTitle("사용법과 문의")
+        .navigationTitle("사용법")
         .navigationBarTitleDisplayMode(.inline)
     }
 
@@ -1857,21 +1779,3 @@ private struct GiftRow: View {
         }
     }
 }
-
-struct DeveloperContactSection: View {
-    var body: some View {
-        Section {
-            Link(destination: URL(string: "mailto:leeo@kakao.com")!) {
-                Label("이메일로 문의하기", systemImage: "envelope")
-            }
-            Link(destination: URL(string: "https://instagram.com/lee25_ios")!) {
-                Label("인스타그램 DM (@lee25_ios)", systemImage: "paperplane")
-            }
-        } header: {
-            Text("개발자에게 문의")
-        } footer: {
-            Text("버그 제보와 기능 제안을 환영합니다.")
-        }
-    }
-}
-

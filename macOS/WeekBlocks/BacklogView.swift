@@ -310,7 +310,6 @@ struct BacklogSection: View {
                 // 시간·분류를 표처럼 한꺼번에 고치는 옛 화면. 적는 통로가 아니라
                 // 이따금 쓰는 정리 도구라 메뉴 안으로 넣는다.
                 Menu {
-                    Button("프로젝트…") { managerProjectID = nil; showingProjectManager = true }
                     Button("여러 개 한꺼번에 고치기") { showingComposer = true }
                         .disabled(!canPlan)
                 } label: {

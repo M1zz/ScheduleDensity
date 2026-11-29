@@ -722,13 +722,6 @@ struct TodoDetailView: View {
     /// 아무것도 안 정하면 백로그다 — 갓 적은 일은 전부 여기서 시작한다.
     @ViewBuilder
     private var periodRows: some View {
-        HStack {
-            Text("언제")
-            Spacer()
-            Text(whenSummary)
-                .foregroundStyle(whenTint)
-        }
-
         // 자주 쓰는 두 답은 버튼 하나로. 날짜를 두 번 굴려 오늘을 고르게 하면
         // '오늘 할 일'이라고 적는 데 손이 넷 든다.
         HStack(spacing: 8) {
@@ -758,24 +751,12 @@ struct TodoDetailView: View {
         DatePicker("끝", selection: $periodEnd, in: periodStart..., displayedComponents: .date)
             .onChange(of: periodEnd) { _, _ in commitPeriod() }
 
-        HStack {
-            Image(systemName: "rainbow")
-                .foregroundStyle(.tint)
-            Text(hasPeriod ? periodSummary : String(localized: "아직 무지개에 없어요"))
-                .font(.subheadline)
-                .foregroundStyle(hasPeriod ? .secondary : .tertiary)
-            Spacer()
-            if hasPeriod {
-                Button("빼기") {
-                    Task {
-                        await TodoEventBridge.shared.clearRainbow(for: root)
-                        hasPeriod = false
-                    }
-                }
-                .font(.subheadline)
-            } else {
-                Button("무지개에 긋기") { commitPeriod(force: true) }
-                    .font(.subheadline)
+        // 칩이 아닌 날짜로 처음 긋는 길은 이 단추뿐이다 (→ `commitPeriod`). 빼는 것은 '안 정함' 칩이 한다.
+        if !hasPeriod {
+            Button {
+                commitPeriod(force: true)
+            } label: {
+                Label("무지개에 긋기", systemImage: "rainbow")
             }
         }
     }
@@ -783,25 +764,6 @@ struct TodoDetailView: View {
     /// 지금 이 할 일이 서 있는 자리. 날짜 두 줄을 읽지 않고도 한눈에 답이 보여야 한다.
     private var currentWhen: TodoWhen {
         TodoWhen.of(hasPeriod ? (periodStart, periodEnd) : nil)
-    }
-
-    private var whenSummary: String {
-        switch currentWhen {
-        case .backlog: return String(localized: "백로그")
-        case .today: return String(localized: "오늘")
-        case .thisWeek: return String(localized: "이번 주")
-        case .later: return String(localized: "다음 주 뒤")
-        case .overdue: return String(localized: "밀림")
-        }
-    }
-
-    private var whenTint: Color {
-        switch currentWhen {
-        case .overdue: return .red
-        case .today: return .orange
-        case .thisWeek: return .primary
-        case .later, .backlog: return .secondary
-        }
     }
 
     private func whenChip(_ title: String, isOn: Bool, action: @escaping () -> Void) -> some View {
@@ -822,17 +784,6 @@ struct TodoDetailView: View {
         periodStart = start
         periodEnd = max(start, end)
         commitPeriod(force: true)
-    }
-
-    private var periodSummary: String {
-        let calendar = Calendar.current
-        let days = (calendar.dateComponents([.day],
-                                            from: calendar.startOfDay(for: periodStart),
-                                            to: calendar.startOfDay(for: periodEnd)).day ?? 0) + 1
-        let left = calendar.dateComponents([.day],
-                                           from: calendar.startOfDay(for: Date()),
-                                           to: calendar.startOfDay(for: periodEnd)).day ?? 0
-        return left <= 0 ? String(localized: "무지개에 \(days)일 · 오늘까지") : String(localized: "무지개에 \(days)일 · D-\(left)")
     }
 
     /// 날짜를 고치면 그 즉시 무지개에 반영한다. 아직 안 그은 일은 '긋기'를 눌러야 생긴다 —
@@ -1463,8 +1414,6 @@ private struct StepEditSheet: View {
                                     .foregroundStyle(.secondary)
                             }
                         }
-                    } footer: {
-                        Text("한 자리에서 닫히는 크기로 잘라 두세요. 두 시간을 넘으면 하다 말게 됩니다.")
                     }
 
                     Section {

@@ -21,7 +21,6 @@ struct SettingsView: View {
     /// 계획 블록의 타이머가 실제로 걸린 시간을 남기는가 (→ ActualTime).
     @AppStorage(ActualTime.enabledKey) private var measuresActual = false
     /// 설정 위의 아이폰 앱 권유를 닫았는가 (→ IPhoneNudge).
-    @AppStorage(IPhoneNudge.dismissedKey) private var iphoneNudgeDismissed = false
     /// 한 주를 무슨 요일부터 보이는가 (→ WeekStartSetting).
     @AppStorage(WeekStartSetting.key) private var weekStartsOnSunday = false
     /// 겹친 시간을 누구 몫으로 세는가 (→ OverlapRule.swift). 여기서 고르면 배너는 더 묻지 않는다.
@@ -71,10 +70,6 @@ struct SettingsView: View {
         categoryCount = TodoStore.shared.categories().count
     }
 
-    private var appVersion: String {
-        Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "1.0"
-    }
-
     var body: some View {
         VStack(spacing: 0) {
             HStack {
@@ -108,15 +103,6 @@ struct SettingsView: View {
                     Text(verbatim: "The app restarts to switch. · 고르면 앱이 다시 열립니다.")
                         .font(.body)
                         .foregroundStyle(.secondary)
-                }
-
-                // 아이폰 앱 권유 — 닫거나 소개를 한 번 읽으면 더 안 선다 (→ IPhoneCompanionView.swift).
-                if !iphoneNudgeDismissed {
-                    Section {
-                        IPhoneNudgeRow {
-                            withAnimation { iphoneNudgeDismissed = true }
-                        }
-                    }
                 }
 
                 Section {
@@ -214,18 +200,6 @@ struct SettingsView: View {
                 }
 
                 Section {
-                    HStack {
-                        Image(systemName: "icloud")
-                            .foregroundStyle(Color(hex: Rainbow.blue) ?? .blue)
-                        Text("iCloud 동기화")
-                        Spacer()
-                        Text("켜짐")
-                            .foregroundStyle(.secondary)
-                    }
-                    Text("같은 iCloud 계정의 기기끼리 자동으로 동기화됩니다. (공유 컨테이너: ScheduleDensity)")
-                        .font(.caption)
-                        .foregroundStyle(.secondary)
-
                     // 자동 동기화가 조용히 멈추는 일이 있다. 그때 손으로 당길 길을 둔다.
                     HStack {
                         Text("지금 할 일")
@@ -286,12 +260,6 @@ struct SettingsView: View {
                 }
 
                 Section {
-                    HStack {
-                        Text("버전")
-                        Spacer()
-                        Text(appVersion)
-                            .foregroundStyle(.secondary)
-                    }
                     // 함께 쓰면 좋은 내 다른 앱들 — 짝인 아이폰 앱이 맨 앞에 선다 (→ WeekBlocksSpec.familyID).
                     LeeoFamilySettingsRow<WeekBlocksSpec>()
                     // 권유를 닫아도 소개로 가는 길은 여기 늘 남는다.
@@ -348,8 +316,6 @@ struct SettingsView: View {
                 } header: {
                     Text("조언")
                 }
-
-                DeveloperContactSection()
 
                 Section {
                     LeeoSupportSection<WeekBlocksSpec>()
@@ -558,7 +524,7 @@ struct SettingsView: View {
                                   : (isPaid ? "checkmark.seal.fill" : "leaf"))
                     .foregroundStyle(isPaid ? (Color(hex: Rainbow.indigo) ?? .indigo)
                                             : (Color(hex: Rainbow.green) ?? .green))
-                Text("버전")
+                Text("요금제")
                 Spacer()
                 // 아직 애플에게 답을 못 받았으면 '무료'라고 단정하지 않는다 —
                 // 산 사람이 첫 실행에서 무료라고 읽으면 그건 거짓말이다.
@@ -772,24 +738,6 @@ private struct TipRow: View {
             Section {
                 LeeoTipJarLink<WeekBlocksSpec>(tipJar: tipJar)
             }
-        }
-    }
-}
-
-// MARK: - 개발자 문의
-struct DeveloperContactSection: View {
-    var body: some View {
-        Section {
-            Link(destination: URL(string: "mailto:leeo@kakao.com")!) {
-                Label("이메일로 문의하기", systemImage: "envelope")
-            }
-            Link(destination: URL(string: "https://instagram.com/lee25_ios")!) {
-                Label("인스타그램 DM (@lee25_ios)", systemImage: "paperplane")
-            }
-        } header: {
-            Text("개발자에게 문의")
-        } footer: {
-            Text("버그 제보와 기능 제안을 환영합니다.")
         }
     }
 }

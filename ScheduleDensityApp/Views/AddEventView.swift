@@ -113,10 +113,6 @@ struct AddEventView: View {
                 analysisSection
 
                 Section {
-                    Text("시작일부터 종료일까지가 이 일정에 매여 있는 기간이고, 그중 고른 날에만 시간이 실제로 들어갑니다.")
-                        .font(.caption)
-                        .foregroundColor(.secondary)
-
                     Text("일정의 색상은 배치된 레인에 따라 자동으로 지정됩니다.")
                         .font(.caption)
                         .foregroundColor(.secondary)
@@ -383,8 +379,6 @@ struct AddEventView: View {
             .padding(.vertical, 4)
         } header: {
             Text("중요도")
-        } footer: {
-            Text("높은 중요도는 빠른 날짜를, 낮은 중요도는 여유로운 날짜를 추천합니다")
         }
     }
 
@@ -575,34 +569,12 @@ struct AddEventView: View {
     @ViewBuilder
     private var analysisSection: some View {
         // 과부하 분석 정보 섹션
-        if let analysis = periodAnalysis, endDate >= startDate {
+        // 겹치는 일정이 하나도 없는 기간에는 말할 것이 없다.
+        if let analysis = periodAnalysis, endDate >= startDate, analysis.busiestDateEventCount > 0 {
             Section {
                 VStack(alignment: .leading, spacing: 12) {
-                    // 총 기간
-                    HStack {
-                        Image(systemName: "calendar")
-                            .foregroundColor(.blue)
-                        Text("총 기간")
-                        Spacer()
-                        Text("\(analysis.totalDays)일")
-                            .fontWeight(.semibold)
-                    }
-
-                    Divider()
-
-                    // 최대 겹치는 일정 수
-                    HStack {
-                        Image(systemName: "rectangle.stack")
-                            .foregroundColor(analysis.maxOverlappingEvents >= 3 ? .red : .orange)
-                        Text("최대 겹치는 일정")
-                        Spacer()
-                        Text("\(analysis.maxOverlappingEvents)개")
-                            .fontWeight(.semibold)
-                            .foregroundColor(analysis.maxOverlappingEvents >= 3 ? .red : .primary)
-                    }
-
                     // 가장 바쁜 날 (개수 기준)
-                    if let busiestDate = analysis.busiestDate, analysis.busiestDateEventCount > 0 {
+                    if let busiestDate = analysis.busiestDate {
                         HStack {
                             Image(systemName: "exclamationmark.triangle.fill")
                                 .foregroundColor(.orange)
@@ -616,19 +588,6 @@ struct AddEventView: View {
                                     .foregroundColor(.secondary)
                             }
                         }
-                    }
-
-                    Divider()
-
-                    // 최대 하루 소요시간
-                    HStack {
-                        Image(systemName: "clock.fill")
-                            .foregroundColor(analysis.maxHoursPerDay > 12 ? .red : analysis.maxHoursPerDay > 8 ? .orange : .green)
-                        Text("하루 최대 소요시간")
-                        Spacer()
-                        Text(String(format: String(localized: "%.1f시간"), analysis.maxHoursPerDay))
-                            .fontWeight(.semibold)
-                            .foregroundColor(analysis.maxHoursPerDay > 12 ? .red : .primary)
                     }
 
                     // 시간 기준 가장 바쁜 날

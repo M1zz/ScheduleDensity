@@ -44,8 +44,6 @@ struct TimelineDensityView: View {
 
     // 인사이트 설정 (UserDefaults에 저장)
     @AppStorage("showInsightCards") private var showInsightCards = false
-    // 인사이트 카드 펼침 상태
-    @State private var isInsightExpanded = false
 
     // 첫 진입 온보딩 — 꾹 눌러 네모를 만드는 법을 한 번만 직접 해보게 한다.
     @AppStorage(AppSettingsKey.hasSeenRainbowOnboarding) private var hasSeenRainbowOnboarding = false
@@ -204,68 +202,12 @@ struct TimelineDensityView: View {
             } else if densityData.isEmpty {
                 emptyStateView
             } else {
-                // 인사이트 카드 (설정에서 제어)
+                // 인사이트 카드 — 켜고 끄는 자리는 설정 하나다.
                 if showInsightCards {
-                    if isInsightExpanded {
-                        // 펼쳐진 상태: 인사이트 카드와 접기 버튼 표시
-                        VStack(spacing: 0) {
-                            // 접기 버튼
-                            Button(action: {
-                                withAnimation(.spring(response: 0.3, dampingFraction: 0.7)) {
-                                    isInsightExpanded = false
-                                }
-                            }) {
-                                HStack(spacing: 8) {
-                                    Image(systemName: "chart.bar.fill")
-                                        .font(.caption)
-                                    Text("인사이트 접기")
-                                        .font(.caption)
-                                    Image(systemName: "chevron.up")
-                                        .font(.caption2)
-                                }
-                                .foregroundColor(.blue)
-                                .padding(.vertical, 8)
-                                .padding(.horizontal, 16)
-                                .background(Color.blue.opacity(0.1))
-                                .cornerRadius(20)
-                            }
-                            .frame(maxWidth: .infinity)
-                            .padding(.top, 8)
-                            .padding(.bottom, 4)
-                            .background(Color(.systemGroupedBackground))
-
-                            InsightCardsView(insights: viewModel.getWeekInsights())
-                                .background(Color(.systemGroupedBackground))
-
-                            Divider()
-                        }
-                        .transition(.move(edge: .top).combined(with: .opacity))
-                    } else {
-                        // 접힌 상태: 펼칠 수 있는 버튼(헤더) 표시
-                        Button(action: {
-                            withAnimation(.spring(response: 0.3, dampingFraction: 0.7)) {
-                                isInsightExpanded = true
-                            }
-                        }) {
-                            HStack(spacing: 8) {
-                                Image(systemName: "chart.bar.fill")
-                                    .font(.caption)
-                                Text("인사이트 보기")
-                                    .font(.caption)
-                                Image(systemName: "chevron.down")
-                                    .font(.caption2)
-                            }
-                            .foregroundColor(.blue)
-                            .padding(.vertical, 8)
-                            .padding(.horizontal, 16)
-                            .background(Color.blue.opacity(0.1))
-                            .cornerRadius(20)
-                        }
-                        .frame(maxWidth: .infinity)
-                        .padding(.vertical, 8)
+                    InsightCardsView(insights: viewModel.getWeekInsights())
                         .background(Color(.systemGroupedBackground))
-                        .transition(.move(edge: .top).combined(with: .opacity))
-                    }
+
+                    Divider()
                 }
 
                 // 앞으로 한 주가 진하면 맥에서 다시 나눠 보라고 한 번 권한다.

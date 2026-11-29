@@ -126,15 +126,10 @@ struct PaywallView: View {
     // MARK: 머리
 
     private var header: some View {
-        VStack(alignment: .leading, spacing: 6) {
-            Text("쌓여야 보이는 것을 엽니다")
-                .scaledFont(size: 22, weight: .bold, design: .rounded)
-            Text("오늘을 사는 데 필요한 것은 그대로 무료입니다. 맥 '무지개 공방'과 오가는 것도 무료입니다.")
-                .scaledFont(size: 14)
-                .foregroundStyle(.secondary)
-                .fixedSize(horizontal: false, vertical: true)
-        }
-        .frame(maxWidth: .infinity, alignment: .leading)
+        // 무엇이 그대로 무료인지는 아래 무료 칸이 말한다.
+        Text("쌓여야 보이는 것을 엽니다")
+            .scaledFont(size: 22, weight: .bold, design: .rounded)
+            .frame(maxWidth: .infinity, alignment: .leading)
     }
 
     // MARK: 무료 칸 (먼저 말한다. 고를 것은 없다)

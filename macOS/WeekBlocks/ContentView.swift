@@ -1384,8 +1384,6 @@ struct ContentView: View {
 
     private var metricsRow: some View {
         HStack(spacing: 12) {
-            MetricCard(label: String(localized: "한 주"), value: "168", unit: "h",
-                       subtitle: String(localized: "하루 24h"))
             MetricCard(
                 label: String(localized: "고정 루틴"),
                 value: String(format: "%.1f", routineHours),
@@ -1419,26 +1417,25 @@ struct ContentView: View {
 
             if routines.isEmpty {
                 // 비어 있다고만 말하지 않는다. 무엇을 해야 하는지와, 도와줄 길을 함께 준다.
-                VStack(alignment: .leading, spacing: 10) {
-                    Text("고정으로 시간을 쓰는 일이 아직 없습니다")
-                        .font(.callout.weight(.medium))
-                    Text("잠, 끼니처럼 빼놓을 수 없는 시간을 먼저 세우면 남는 자리가 실제로 쓸 수 있는 시간이 됩니다.")
-                        .font(.caption)
-                        .foregroundStyle(.secondary)
-                        .fixedSize(horizontal: false, vertical: true)
-                    HStack(spacing: 8) {
+                // 위쪽 다음 걸음 배너가 같은 말을 하고 있는 동안에는 세우지 않는다 (→ nextStep).
+                // 직접 적는 길은 바로 위 머리의 '루틴 추가'다.
+                if nextStep != .setRoutines {
+                    VStack(alignment: .leading, spacing: 10) {
+                        Text("고정으로 시간을 쓰는 일이 아직 없습니다")
+                            .font(.callout.weight(.medium))
+                        Text("잠, 끼니처럼 빼놓을 수 없는 시간을 먼저 세우면 남는 자리가 실제로 쓸 수 있는 시간이 됩니다.")
+                            .font(.caption)
+                            .foregroundStyle(.secondary)
+                            .fixedSize(horizontal: false, vertical: true)
                         Button("만드는 걸 도와드릴게요") { onboarding.present(from: 1) }
                             .buttonStyle(.borderedProminent)
                             .controlSize(.small)
-                        Button("직접 적기") { routineSheet = RoutineSheetContext(routine: nil) }
-                            .buttonStyle(.bordered)
-                            .controlSize(.small)
                     }
+                    .padding(16)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .background(Color.primary.opacity(0.04), in: .soft(Corner.panel))
+                    .transition(.disclose)
                 }
-                .padding(16)
-                .frame(maxWidth: .infinity, alignment: .leading)
-                .background(Color.primary.opacity(0.04), in: .soft(Corner.panel))
-                .transition(.disclose)
             } else {
                 LazyVGrid(
                     columns: [GridItem(.adaptive(minimum: 180, maximum: 260), spacing: 8)],

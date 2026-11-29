@@ -115,20 +115,17 @@ struct RoutineDetailView: View {
     private var infoTab: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 16) {
-                infoCard(
-                    icon: "clock",
-                    title: "시간",
-                    value: routine.kind == .fixed
-                        ? String(localized: "\(String(format: "%.1f", routine.durationHours))h/일  ·  \(String(format: "%.1f", routine.totalWeeklyHours))h/주")
-                        : routine.scheduleDescription,
-                    color: routine.displayColor
-                )
+                // 요일과 시각은 머리의 부제가 이미 말한다. 여기는 거기 없는 것만.
                 if routine.kind == .fixed {
-                    infoCard(icon: "calendar", title: "요일",
-                             value: routine.scheduleDescription, color: routine.displayColor)
-                }
+                    infoCard(
+                        icon: "clock",
+                        title: "시간",
+                        value: String(localized: "\(String(format: "%.1f", routine.durationHours))h/일  ·  \(String(format: "%.1f", routine.totalWeeklyHours))h/주"),
+                        color: routine.displayColor
+                    )
 
-                Divider()
+                    Divider()
+                }
 
                 Text("색상")
                     .font(.subheadline.weight(.medium))

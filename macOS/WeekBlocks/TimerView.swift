@@ -127,10 +127,6 @@ struct ScheduleTimerFace: View {
             }
             .frame(width: 190, height: 190)
 
-            Text("\(clock(slot.end))에 끝납니다")
-                .font(.system(size: 13))
-                .foregroundStyle(.secondary)
-
             if !others.isEmpty { switcher }
         }
     }
@@ -191,6 +187,8 @@ struct ScheduleTimerFace: View {
         let rest = slots
             .filter { cal.isDate($0.start, inSameDayAs: now) || $0.end > now }
             .filter { $0.end > now && $0.start < now.addingTimeInterval(24 * 3600) }
+            // 지금 세는 일정은 위 고리가 이미 말한다 — 목록은 그다음부터.
+            .filter { $0.id != current?.id || $0.start != current?.start }
             .sorted { $0.start < $1.start }
 
         return VStack(alignment: .leading, spacing: 6) {
@@ -207,8 +205,7 @@ struct ScheduleTimerFace: View {
                 ScrollView {
                     VStack(spacing: 5) {
                         ForEach(rest) { slot in
-                            SlotRow(slot: slot, now: now,
-                                    isCounted: slot.id == current?.id && slot.start == current?.start)
+                            SlotRow(slot: slot, now: now)
                                 .transition(.row)
                         }
                     }
@@ -228,8 +225,6 @@ struct ScheduleTimerFace: View {
 private struct SlotRow: View {
     let slot: ScheduleSlot
     let now: Date
-    /// 타이머가 지금 세고 있는 줄인가. 겹친 일정은 둘 다 '지금'이지만 세는 것은 하나다.
-    var isCounted = false
 
     @State private var timer = TaskTimer.shared
 
@@ -263,7 +258,7 @@ private struct SlotRow: View {
         .overlay(RoundedRectangle.soft(Corner.chip)
             .strokeBorder(tint.opacity(isNow ? 0.5 : 0), lineWidth: 1))
         .contextMenu {
-            if isNow && !isCounted {
+            if isNow {
                 Button { ScheduleFocus.choose(slot) } label: {
                     Label("이 일정으로 타이머 바꾸기", systemImage: "arrow.left.arrow.right")
                 }

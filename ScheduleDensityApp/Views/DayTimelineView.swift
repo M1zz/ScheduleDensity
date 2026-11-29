@@ -74,7 +74,8 @@ struct DayTimeAnalysisView: View {
                         }
                         if !day.pickups.isEmpty { pickupSection }
                         if !day.unplaced.isEmpty { overflow }
-                        footnote
+                        // 점선 알약이 선 날에만 그 뜻을 적는다.
+                        if day.isAvailable, day.segments.contains(where: { $0.isFlexible }) { footnote }
                     }
                     .padding(.horizontal, 16)
                     .padding(.top, 10)
