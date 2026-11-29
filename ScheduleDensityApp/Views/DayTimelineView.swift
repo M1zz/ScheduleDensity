@@ -173,21 +173,11 @@ struct DayTimeAnalysisView: View {
             }
 
             // 숫자는 표의 칸이 아니라 말랑한 알약 한마디로 읽힌다 (맥의 '남은 시간' 알약과 같은 결).
-            ScrollView(.horizontal, showsIndicators: false) {
-                HStack(spacing: 6) {
-                    // 하루에 못 들어간 것이 있으면 빨강 — 맥의 '남은 시간' 알약과 같은 규칙.
-                    statPill(icon: day.isOverbooked ? "exclamationmark.circle.fill" : "hourglass",
-                             label: String(localized: "남는 시간"), value: formatHours(day.freeHours),
-                             tint: day.isOverbooked ? .red : (day.freeHours < 1 ? .orange : .accentColor))
-                    statPill(icon: "clock.fill",
-                             label: String(localized: "차 있는 시간"), value: formatHours(day.occupiedHours),
-                             tint: .secondary)
-                    statPill(icon: "gauge.with.dots.needle.50percent",
-                             label: String(localized: "가동률"), value: "\(Int((day.load * 100).rounded()))%",
-                             tint: loadColor)
-                }
-            }
-            .scrollClipDisabled()
+            // 하루에 못 들어간 것이 있으면 빨강 — 맥의 '남은 시간' 알약과 같은 규칙.
+            // 차 있는 시간 · 가동률은 이 숫자를 뒤집어 말한 것이라 알약은 이것 하나만 둔다.
+            statPill(icon: day.isOverbooked ? "exclamationmark.circle.fill" : "hourglass",
+                     label: String(localized: "남는 시간"), value: formatHours(day.freeHours),
+                     tint: day.isOverbooked ? .red : (day.freeHours < 1 ? .orange : .accentColor))
         }
     }
 
@@ -252,15 +242,6 @@ struct DayTimeAnalysisView: View {
         .onTapGesture { inspected = day.subject(forAllDay: item) }
         .accessibilityElement(children: .combine)
         .accessibilityAddTraits(.isButton)
-    }
-
-    private var loadColor: Color {
-        switch LoadLevel(rate: day.load) {
-        case .easy:   return .green
-        case .normal: return .blue
-        case .tight:  return .orange
-        case .over:   return .red
-        }
     }
 
     // MARK: - 하루

@@ -67,8 +67,6 @@ struct ContentView: View {
     @AppStorage("didDismissNextStep") private var didDismissNextStep = false
     /// 겹친 일정 중 타이머로 고른 것 (→ ScheduleFocus). 바뀌면 알약·위젯이 다시 맞춘다.
     @AppStorage(ScheduleFocus.storageKey) private var scheduleFocus = ""
-    /// '아직 하는 중'이라고 답한 것 (→ StillGoing). 바뀌면 '끝냈나요?' 수를 다시 센다.
-    @AppStorage(StillGoing.storageKey) private var stillGoingRaw = ""
     /// 겹친 시간을 누구 몫으로 세는가 (→ OverlapRule.swift). 겹침이 처음 생겼을 때 배너가 한 번 묻는다.
     @AppStorage(OverlapRule.storageKey) private var overlapRule: OverlapRule = .keepOuter
     @AppStorage(OverlapRule.decidedKey) private var overlapRuleDecided = false
@@ -790,10 +788,7 @@ struct ContentView: View {
                 let slots = ScheduleClock.slots(routines: routines, blocks: allBlocks,
                                                 occurrences: allOccurrences, placements: allQuotaPlacements,
                                                 around: ctx.date)
-                let overdue = overdueBlocks(at: ctx.date)
                 HStack(spacing: 8) {
-                    // 지나갔는데 안 찍은 일정 — 바로 찍지 않아도 되지만, 끝났는지는 묻는다.
-                    OverdueAskBadge(blocks: overdue)
                     TimerPill(slot: ScheduleClock.current(slots, at: ctx.date, focus: scheduleFocus),
                               overlapping: ScheduleClock.overlapping(slots, at: ctx.date)) {
                         openWindow(id: WeekBlocksWindow.timer)
@@ -805,7 +800,6 @@ struct ContentView: View {
                         TimerWidgetBridge.publish(slots: slots, timer: taskTimer, focus: scheduleFocus)
                     }
                 }
-                .animation(Motion.row, value: overdue.count)
             }
             .transition(.control)
             }
@@ -1273,14 +1267,6 @@ struct ContentView: View {
     private func allDaySpans(on day: DayOfWeek) -> [AllDaySpan] {
         let date = dayDate(day)
         return allDaySpans.filter { $0.covers(date) }
-    }
-
-    /// 보는 주에서 지나갔는데 안 찍은 블록 (→ OverdueAskBadge). 요일 → 시각 순.
-    private func overdueBlocks(at date: Date) -> [PlanBlock] {
-        _ = stillGoingRaw
-        return weekBlocks
-            .filter { $0.isUnreviewedPast(weekStart: storedWeek(for: $0.day), routineNames: routineNames, now: date) }
-            .sorted { ($0.day.rawValue, $0.sortHour) < ($1.day.rawValue, $1.sortHour) }
     }
 
     /// 지나간 날인데 아직 안 찍은 것이 남았는가 — 요일 줄에 점으로 세운다.

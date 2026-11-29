@@ -665,6 +665,9 @@ struct TodoView: View {
                 // 빈 화면의 유일한 안내라 읽혀야 한다. 목록 꼬리말의 기본 회색은 회색 바탕 위에서
                 // 대비가 모자랐다(접근성 자동 점검). 한 단 진하게, 대비를 높이면 글자색 그대로.
                 .foregroundStyle(contrast == .increased ? Color.primary : Color.primary.opacity(0.72))
+        } else if items.isEmpty && errands.isEmpty && marked.isEmpty {
+            // 완료한 것만 남았다. 그 개수는 바로 위 '완료한 것 N개' 줄이 말하니 여기서 또 세지 않는다.
+            EmptyView()
         } else {
             HStack(spacing: 14) {
                 if !marked.isEmpty {
@@ -675,9 +678,6 @@ struct TodoView: View {
                 }
                 if !items.isEmpty {
                     countChip("clock", items.count, String(localized: "시간 잡은 일"), chipInk)
-                }
-                if !done.isEmpty {
-                    countChip("checkmark", done.count, String(localized: "완료"), chipInk)
                 }
                 Spacer(minLength: 0)
             }
@@ -1615,7 +1615,8 @@ struct TodoRow: View {
                     .lineLimit(2)
 
                 if !item.isCompleted, let badge = when.badge { whenBadge(badge) }
-                if let deadline, !item.isCompleted, when != .overdue { deadlineBadge(deadline) }
+                // 밀림 · 오늘은 위 배지가 이미 말했다. 같은 날짜를 '오늘까지'로 한 번 더 적지 않는다.
+                if let deadline, !item.isCompleted, when != .overdue, when != .today { deadlineBadge(deadline) }
                 if let category {
                     Circle()
                         .fill(category.displayColor)

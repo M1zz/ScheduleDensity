@@ -40,8 +40,6 @@ struct DayScheduleView: View {
     @AppStorage(ColumnPin.storageKey) private var columnPinsRaw = ""
     /// 열을 얼마나 아껴 쓰는가 — 자동 / 가능한 좁게 / 가능한 넓게 (→ ColumnMode).
     @AppStorage(ColumnMode.storageKey) private var columnMode: ColumnMode = .auto
-    /// '아직 하는 중'이라고 답한 것 (→ StillGoing). 바뀌면 '끝냈나요?'를 거둔다.
-    @AppStorage(StillGoing.storageKey) private var stillGoingRaw = ""
     var canPlan: Bool = true
 
     
@@ -1406,10 +1404,8 @@ struct DayScheduleView: View {
         // 넓으면 알약 + 시각·제목 + 동그라미, 좁으면 알약 + 제목, 아주 좁으면 알약만.
         let showsText = size.width >= Self.pillWidth + 44
         let showsCheck = block != nil && !seg.isGhost && Self.showsCheck(width: size.width)
-        // 끝 시각이 지났는데 안 찍었다 — 동그라미 옆에서 끝냈는지 묻는다.
-        let asks = showsCheck && isOverdue(seg) && size.width + checkReach >= Self.pillWidth + 220
         // 동그라미가 바깥(비워 둔 오른쪽 절반)에 서면 글씨는 제 폭을 다 쓴다.
-        let checkRoom: CGFloat = checkReach > 0 ? 4 : (asks ? 130 : (showsCheck ? 30 : 4))
+        let checkRoom: CGFloat = checkReach > 0 ? 4 : (showsCheck ? 30 : 4)
         // **다 지나간 일정은 흐리게** — 알약까지 빛을 빼야 '이미 지나간 것'이 한눈에 갈린다.
         // 글씨만 옅어지던 때는 색 알약이 그대로 또렷해서 지난 것과 남은 것이 한 무게로 읽혔다.
         // 가리키거나 끄는 동안에는 또렷하게. 끝냈나요?·동그라미는 흐리지 않는다 — 아직 할 일이 남았다.
@@ -1592,17 +1588,10 @@ struct DayScheduleView: View {
             }
 
             if showsCheck, let block {
-                HStack(spacing: 6) {
-                    if asks {
-                        overdueAsk(block)
-                            .transition(.pop)
-                    }
-                    checkButton(block, color: seg.color)
-                }
-                .padding(.top, Self.checkTop(height: size.height) + checkDrop)
-                .padding(.trailing, 2)
-                .offset(x: checkReach)
-                .animation(Motion.squish, value: asks)
+                checkButton(block, color: seg.color)
+                    .padding(.top, Self.checkTop(height: size.height) + checkDrop)
+                    .padding(.trailing, 2)
+                    .offset(x: checkReach)
             }
         }
         // 받는 판 위에 올라가면 알약이 작게 오므라든다 — 여기 놓으면 시간표에서 빠진다는 뜻.
@@ -1929,50 +1918,6 @@ struct DayScheduleView: View {
         guard !seg.isGhost else { return false }
         let end = seg.scheduledStart(on: date).addingTimeInterval(seg.logicalDuration * 3600)
         return end <= max(minuteTick, Date())
-    }
-
-    private func isOverdue(_ seg: TimeSegment) -> Bool {
-        _ = stillGoingRaw
-        guard let block = planBlock(seg), block.reviewStatus == nil,
-              !(StillGoing.contains(block) && Calendar.current.isDateInToday(date)),
-              todoLoad?.colorName(for: block) != nil else { return false }
-        let end = seg.scheduledStart(on: date).addingTimeInterval(seg.logicalDuration * 3600)
-        return end <= max(minuteTick, Date())
-    }
-
-    /// "끝냈나요?" — 누르면 달성 · 부분 달성 · 건너뜀을 고른다. 상단 뱃지와 같은 물음 (→ OverdueAskBadge).
-    private func overdueAsk(_ block: PlanBlock) -> some View {
-        Menu {
-            Button {
-                StillGoing.mark(block)
-            } label: {
-                Label("아직 하는 중", systemImage: "play.fill")
-            }
-            Divider()
-            ForEach(ReviewStatus.allCases) { status in
-                Button {
-                    Haptic.tick()
-                    withAnimation(Motion.squish) {
-                        block.reviewStatus = status
-                        try? context.save()
-                    }
-                } label: {
-                    Label(status.label, systemImage: status.systemImage)
-                }
-            }
-        } label: {
-            Label("끝냈나요?", systemImage: "questionmark.circle.fill")
-                .font(.system(size: 13, weight: .semibold))
-                .foregroundStyle(Color.orange)
-                .padding(.horizontal, 8)
-                .padding(.vertical, 3)
-                .background(Color.orange.opacity(0.14), in: Capsule())
-        }
-        .menuStyle(.button)
-        .buttonStyle(.plain)
-        .menuIndicator(.hidden)
-        .fixedSize()
-        .help("시간이 지났습니다. 끝냈는지 골라 주세요")
     }
 
     private static func showsCheck(width: CGFloat) -> Bool { width >= pillWidth + 120 }
