@@ -116,21 +116,6 @@ struct AddEventView: View {
                     Text("일정의 색상은 배치된 레인에 따라 자동으로 지정됩니다.")
                         .font(.caption)
                         .foregroundColor(.secondary)
-
-                    HStack(spacing: 8) {
-                        ForEach(0..<7) { i in
-                            Circle()
-                                .fill(Color(hex: ScheduleViewModel.laneColors[i]) ?? .blue)
-                                .frame(width: 20, height: 20)
-                                .overlay(
-                                    Text("\(i + 1)")
-                                        .font(.system(size: 10, weight: .bold))
-                                        .foregroundColor(.white)
-                                )
-                        }
-                    }
-                    // 레인 색 견본 — 위 글이 이미 말한 것을 그림으로 한 번 더 보여 줄 뿐이다.
-                    .accessibilityHidden(true)
                 }
 
                 // 삭제 버튼 (수정 모드일 때만 표시)
@@ -788,8 +773,6 @@ struct AddEventView: View {
                 .id(Self.hoursFieldID)
                 .spotlightAnchor(guideStep == .hours)
                 .padding(.vertical, 6)
-            } header: {
-                Text("소요시간")
             } footer: {
                 Text("위에서 고른 '시간 쓰는 날' 하루에 들어가는 시간입니다. 기간 전체로 나눈 값이 아닙니다.")
             }

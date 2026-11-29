@@ -1246,7 +1246,7 @@ struct DayTimeAnalysisView: View {
                                         value: "\(s.displayTitle(index: i)) · \(s.timeRangeText ?? formatHours(s.hours))\(note)"))
             } else if !sessions.isEmpty {
                 lines.append(DetailLine(icon: "list.number", label: String(localized: "회차"),
-                                        value: String(localized: "회차 \(sessions.count)개")))
+                                        value: String(localized: "\(sessions.count)개")))
             } else if e.weeklyPattern != nil {
                 lines.append(DetailLine(icon: "square.grid.3x3", label: String(localized: "요일"),
                                         value: String(localized: "5주 패턴")))

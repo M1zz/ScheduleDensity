@@ -915,10 +915,6 @@ struct TodoView: View {
                 }
             } header: {
                 if !open.isEmpty { Text("할 일 · \(open.count)개") }
-            } footer: {
-                if family.mode == .owner && family.shareURL != nil {
-                    Text("초대 링크를 받은 사람은 누구나 참여할 수 있어요. 링크는 함께할 사람에게만 보내주세요.")
-                }
             }
 
             if !done.isEmpty {

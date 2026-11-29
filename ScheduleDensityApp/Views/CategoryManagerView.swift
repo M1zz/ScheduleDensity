@@ -46,8 +46,6 @@ struct CategoryManagerView: View {
                             }
                     }
                     .onMove(perform: move)
-                } header: {
-                    Text("분류")
                 } footer: {
                     if categories.isEmpty {
                         Text("아직 만든 분류가 없습니다. 아래에서 하나 만들어 보세요.")

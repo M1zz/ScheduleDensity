@@ -90,10 +90,6 @@ struct WhatsNewView: View {
                             .font(.title.bold())
                             .multilineTextAlignment(.center)
                             .accessibilityAddTraits(.isHeader)
-                        Text("업데이트에서 달라진 점이에요.")
-                            .font(.subheadline)
-                            .foregroundStyle(.secondary)
-                            .multilineTextAlignment(.center)
                     }
 
                     VStack(alignment: .leading, spacing: 20) {

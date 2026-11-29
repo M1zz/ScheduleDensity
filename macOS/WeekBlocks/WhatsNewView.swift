@@ -52,14 +52,9 @@ struct WhatsNewView: View {
         VStack(alignment: .leading, spacing: 0) {
             ScrollView {
                 VStack(alignment: .leading, spacing: 22) {
-                    VStack(alignment: .leading, spacing: 6) {
-                        Text("새로 생긴 것")
-                            .font(.title.weight(.bold))
-                            .accessibilityAddTraits(.isHeader)
-                        Text("이번 업데이트에서 달라진 점입니다.")
-                            .font(.body)
-                            .foregroundStyle(.secondary)
-                    }
+                    Text("새로 생긴 것")
+                        .font(.title.weight(.bold))
+                        .accessibilityAddTraits(.isHeader)
 
                     VStack(alignment: .leading, spacing: 18) {
                         row("figure.roll",

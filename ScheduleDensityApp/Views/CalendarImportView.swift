@@ -201,21 +201,6 @@ struct CalendarImportView: View {
                 }
             }
 
-            VStack(alignment: .leading, spacing: 8) {
-                Text("💡 팁")
-                    .font(.headline)
-                    .foregroundColor(.blue)
-
-                Text("1. 캘린더 앱을 열어 새 캘린더를 생성하세요")
-                Text("2. 생성 후 이 화면으로 돌아와 새로고침하세요")
-            }
-            .font(.caption)
-            .foregroundColor(.secondary)
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .padding()
-            .background(Color.gray.opacity(0.1))
-            .cornerRadius(12)
-
             Spacer()
         }
         .padding()
@@ -229,12 +214,6 @@ struct CalendarImportView: View {
                 emptyCalendarView
             } else {
                 List {
-                    Section {
-                        Text("가져올 캘린더를 선택하세요")
-                            .font(.subheadline)
-                            .foregroundColor(.secondary)
-                    }
-
                     Section("내 캘린더") {
                         ForEach(eventKitManager.calendars, id: \.calendarIdentifier) { calendar in
                             calendarRow(calendar)
@@ -358,29 +337,13 @@ struct CalendarImportView: View {
 
             List {
                 Section {
-                    VStack(alignment: .leading, spacing: 12) {
-                        HStack(spacing: 8) {
-                            Image(systemName: "checkmark.circle.fill")
-                                .foregroundColor(.green)
-                                .font(.title3)
-                            VStack(alignment: .leading, spacing: 4) {
-                                Text("향후 3개월간 \(transformedEvents.count)개 일정을 찾았습니다")
-                                    .font(.subheadline)
-                                    .fontWeight(.semibold)
-                                Text("\(selectedCalendars.count)개 캘린더에서 가져왔습니다")
-                                    .font(.caption)
-                                    .foregroundColor(.secondary)
-                            }
-                        }
-
-                        HStack(spacing: 8) {
-                            Image(systemName: "hand.tap.fill")
-                                .foregroundColor(.blue)
-                                .font(.caption)
-                            Text("가져올 일정을 선택하거나 해제하세요")
-                                .font(.caption)
-                                .foregroundColor(.secondary)
-                        }
+                    HStack(spacing: 8) {
+                        Image(systemName: "checkmark.circle.fill")
+                            .foregroundColor(.green)
+                            .font(.title3)
+                        Text("향후 3개월간 \(transformedEvents.count)개 일정을 찾았습니다")
+                            .font(.subheadline)
+                            .fontWeight(.semibold)
                     }
                     .padding(.vertical, 4)
                 }

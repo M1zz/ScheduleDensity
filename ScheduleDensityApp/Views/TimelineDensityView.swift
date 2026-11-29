@@ -516,9 +516,12 @@ struct TimelineDensityView: View {
                 VStack(alignment: .leading, spacing: 4) {
                     Text(formattedDate(dayData.date))
                         .font(.headline)
-                    Text("\(dayData.events.count)개 일정")
-                        .font(.subheadline)
-                        .foregroundColor(.secondary)
+                    // 빈 날은 아래 본문이 '일정이 없습니다' 라고 말한다. 0개를 한 번 더 세지 않는다.
+                    if !dayData.events.isEmpty {
+                        Text("\(dayData.events.count)개 일정")
+                            .font(.subheadline)
+                            .foregroundColor(.secondary)
+                    }
                 }
 
                 Spacer()

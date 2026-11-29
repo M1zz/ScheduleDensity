@@ -1023,10 +1023,6 @@ struct BacklogSection: View {
                             .background(Color.red, in: Capsule())
                             .help("올린 날이 지났는데 아직 안 끝낸 일 \(overdue.count)개")
                     }
-
-                    Text(overdue.isEmpty ? "— 끝냈으면 체크하세요" : "— 지난 날짜가 있습니다")
-                        .font(.caption)
-                        .foregroundStyle(overdue.isEmpty ? Color.secondary : Color.red)
                 }
                 .foregroundStyle(.secondary)
                 .contentShape(Rectangle())
@@ -1094,11 +1090,6 @@ struct BacklogSection: View {
                                         : "언제 할지 다 정했습니다."))
                 .font(.callout)
                 .foregroundStyle(.secondary)
-            if weekItems.isEmpty && !isAdding {
-                Button("새 할 일") { beginAdding() }
-
-                    .buttonStyle(.borderless)
-            }
             Spacer()
         }
         .padding(.vertical, 2)
@@ -1649,11 +1640,7 @@ struct BacklogComposerView: View {
     var body: some View {
         VStack(spacing: 0) {
             HStack {
-                VStack(alignment: .leading, spacing: 2) {
-                    Text("할 일").font(.title3.weight(.medium))
-                    Text("입력하고 Enter ↵ 로 계속 추가")
-                        .font(.caption).foregroundStyle(.secondary)
-                }
+                Text("할 일").font(.title3.weight(.medium))
                 Spacer()
                 Button("카테고리") { showingCategoryManager = true }
                     .buttonStyle(.borderless)
@@ -1683,7 +1670,7 @@ struct BacklogComposerView: View {
 
             if weekItems.isEmpty {
                 Spacer()
-                Text("아직 할 일이 없습니다. 위에 입력해 추가하세요.")
+                Text("할 일이 아직 없습니다.")
                     .foregroundStyle(.secondary)
                 Spacer()
             } else {
@@ -2253,8 +2240,6 @@ struct ProjectManagerView: View {
     private var overview: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 18) {
-                Text("한눈에 보기")
-                    .font(.title2.weight(.semibold))
                 if openProjects.isEmpty {
                     Text("진행 중인 프로젝트가 없습니다. 왼쪽 아래에서 새로 만드세요.")
                         .font(.body)

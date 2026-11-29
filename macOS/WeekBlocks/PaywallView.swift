@@ -114,7 +114,7 @@ struct PaywallView: View {
         card(title: "무료", tier: .free) {
             row("calendar", "주간·일간 계획과 루틴, 할 일", "개수 제한 없이 적고 배치합니다.")
             row("checklist", "회고와 타이머, 다음 첫 동작", "매일 돌아보는 데 값을 받지 않습니다.")
-            row("doc.on.doc", "이번 주 회고를 글로 복사합니다", "한 주의 회고를 글로 복사해 노트나 보고서에 붙입니다.")
+            row("doc.on.doc", "이번 주 회고를 글로 복사합니다")
             row("sunrise", "내일 미리 정하기", "저녁에 내일을 닫고, 아침에 첫 걸음 하나를 봅니다.")
             row("calendar.badge.plus", "캘린더에서 가져오기")
             row("iphone", "아이폰과 오가기", "같은 Apple 계정이면 양쪽에서 보입니다.")

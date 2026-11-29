@@ -229,11 +229,11 @@ struct SettingsView: View {
                     }
                     .disabled(refetchArmed)
 
-                    Text(refetchArmed
-                         ? "앱을 다시 켜면 iCloud에서 처음부터 받아옵니다."
-                         : "이 기기의 사본을 버리고 iCloud에 있는 것을 처음부터 다시 받습니다. 루틴·계획도 함께 다시 받습니다. 버리기 전에 지금 할 일을 파일로 떠 두므로, iCloud에 없는 할 일은 뒤이어 되살아납니다.")
-                        .font(.caption)
-                        .foregroundStyle(refetchArmed ? Color.orange : .secondary)
+                    if refetchArmed {
+                        Text("앱을 다시 켜면 iCloud에서 처음부터 받아옵니다.")
+                            .font(.caption)
+                            .foregroundStyle(.orange)
+                    }
                 } header: {
                     Text("iCloud")
                 }
@@ -279,10 +279,6 @@ struct SettingsView: View {
                         Label("처음 안내 다시 보기", systemImage: "sparkles")
                     }
 
-                    Text("할 일을 적고 요일 칸에 놓는 법을 움직이는 그림으로 다시 봅니다.")
-                        .font(.body)
-                        .foregroundStyle(.secondary)
-
                     // 처음 쓰는 사람은 기능이 하나씩 열린다 (→ FeatureStage). 기다리기 싫은 사람의 길.
                     if featureStage.level < .all {
                         Button {
@@ -303,10 +299,6 @@ struct SettingsView: View {
                               systemImage: tipsResetDone ? "checkmark.circle.fill" : "lightbulb")
                     }
                     .disabled(tipsResetDone)
-
-                    Text("할 일 화면에서 닫았던 조언(라벨·비중·쪼개기 팁)을 처음부터 다시 봅니다.")
-                        .font(.caption)
-                        .foregroundStyle(.secondary)
 
                     NavigationLink {
                         WhatsNewView(onClose: { }, showsCloseButton: false)

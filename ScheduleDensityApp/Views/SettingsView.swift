@@ -399,23 +399,6 @@ struct SettingsView: View {
                         }
                     }
                     .padding(.vertical, 4)
-                    Button(action: {
-                        viewModel.showingAddEvent = true
-                    }) {
-                        HStack {
-                            Image(systemName: "plus.circle.fill")
-                                .foregroundColor(.blue)
-                                .frame(width: 24)
-                            Text("일정 추가")
-                                .font(.headline)
-                                .foregroundColor(.primary)
-                            Spacer()
-                            Image(systemName: "chevron.forward")
-                                .scaledFont(size: 14, weight: .semibold)
-                                .foregroundColor(.secondary)
-                        }
-                    }
-                    .padding(.vertical, 4)
                 }
 
                 // 캘린더 — 시스템 캘린더를 무지개에 비추거나 들여온다 (Pro).
@@ -579,8 +562,6 @@ struct SettingsView: View {
                     Text("시간 분석에서 자유시간 중 수면시간을 별도로 표시합니다.")
                         .font(.caption)
                         .foregroundColor(.secondary)
-                } header: {
-                    Text("수면 시간")
                 }
                 }
 
@@ -592,14 +573,9 @@ struct SettingsView: View {
                                 Image(systemName: "chart.bar.doc.horizontal")
                                     .foregroundColor(.purple)
                                     .frame(width: 24)
-                                VStack(alignment: .leading, spacing: 4) {
-                                    Text("일정 분산 분석")
-                                        .font(.headline)
-                                        .foregroundColor(.primary)
-                                    Text("과부하된 일정을 균형있게 재배치")
-                                        .font(.caption)
-                                        .foregroundColor(.secondary)
-                                }
+                                Text("일정 분산 분석")
+                                    .font(.headline)
+                                    .foregroundColor(.primary)
                                 Spacer()
                                 if isAnalyzingBalance {
                                     ProgressView()
@@ -710,8 +686,6 @@ struct SettingsView: View {
                         }
                     }
                     .padding(.vertical, 4)
-                } header: {
-                    Text("할 일")
                 } footer: {
                     Text("할 일 상세 화면의 ‘분류’를 눌러서도 바로 만들 수 있습니다.")
                 }
@@ -751,10 +725,6 @@ struct SettingsView: View {
                               systemImage: tipsResetDone ? "checkmark.circle.fill" : "lightbulb")
                     }
                     .disabled(tipsResetDone)
-
-                    Text("할 일 화면에서 닫았던 조언(쪼개기·단계 크기 팁)을 처음부터 다시 봅니다.")
-                        .font(.caption)
-                        .foregroundColor(.secondary)
                 } header: {
                     Text("조언")
                 }
@@ -858,14 +828,9 @@ struct SettingsView: View {
                             Image(systemName: "chart.bar.xaxis")
                                 .foregroundColor(.purple)
                                 .frame(width: 24)
-                            VStack(alignment: .leading, spacing: 4) {
-                                Text("일정 통계")
-                                    .font(.headline)
-                                    .foregroundColor(.primary)
-                                Text("전체 일정 분석 및 통계")
-                                    .font(.caption)
-                                    .foregroundColor(.secondary)
-                            }
+                            Text("일정 통계")
+                                .font(.headline)
+                                .foregroundColor(.primary)
                             Spacer()
                             if !purchases.allows(.statistics) { ProLockBadge(for: .statistics) }
                             Image(systemName: "chevron.forward")
@@ -1286,8 +1251,6 @@ struct SettingsView: View {
                     .padding(.vertical, 4)
 
                     LeeoFamilySettingsRow<ScheduleDensityAppSpec>()
-                } header: {
-                    Text("함께 쓰기")
                 }
         }
         .navigationTitle("함께 쓰기")

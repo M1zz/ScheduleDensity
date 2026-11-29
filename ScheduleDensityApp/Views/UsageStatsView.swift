@@ -95,18 +95,14 @@ struct UsageStatsView: View {
                 bigRow(title: String(localized: "끝내신 비율"),
                        value: percent(stats.completedRate),
                        note: nil)
+                // 이 두 줄을 나란히 두는 이유가 이 앱의 주장 전체다. 다만 **주장을 대신
+                // 말해 주지는 않는다** — 숫자가 반대로 나올 수도 있고, 그때 앱이 우기면
+                // 통계가 아니라 광고가 된다.
                 if let split = stats.splitCompletedRate { row(String(localized: "쪼갠 것"), percent(split)) }
                 if let plain = stats.plainCompletedRate { row(String(localized: "안 쪼갠 것"), percent(plain)) }
             }
         } header: {
             Text("완주율")
-        } footer: {
-            // 이 두 줄을 나란히 두는 이유가 이 앱의 주장 전체다. 다만 **주장을 대신
-            // 말해 주지는 않는다** — 숫자가 반대로 나올 수도 있고, 그때 앱이 우기면
-            // 통계가 아니라 광고가 된다.
-            if stats.splitCompletedRate != nil && stats.plainCompletedRate != nil {
-                Text("쪼갠 것과 안 쪼갠 것을 갈라 두었습니다. 어느 쪽이 더 끝나는지는 숫자가 답합니다.")
-            }
         }
     }
 

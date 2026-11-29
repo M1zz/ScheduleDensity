@@ -172,13 +172,6 @@ struct EventManagementView: View {
             Text(searchText.isEmpty ? "일정이 없습니다" : "검색 결과가 없습니다")
                 .font(.title3)
                 .foregroundColor(.secondary)
-
-            if !searchText.isEmpty {
-                Text("'\(searchText)'에 해당하는 일정을 찾을 수 없습니다")
-                    .font(.subheadline)
-                    .foregroundColor(.secondary)
-                    .multilineTextAlignment(.center)
-            }
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
     }
