@@ -124,7 +124,7 @@ https://m1zz.github.io/ScheduleDensity/
 개인정보처리방침: https://m1zz.github.io/ScheduleDensity/privacy.html
 ```
 
-## English (U.S.)
+## English (en-US)
 
 <!-- 2026-09-30 ASO: 미국 검색 상위 200위 안에 이름 말고는 걸린 검색어가 하나도 없었다 — todo list,
      week planner, time blocking 같은 큰 말은 Structured·Tiimo 가 꽉 잡고 있다. 그래서 경쟁이 덜하고
@@ -147,7 +147,7 @@ Task Breakdown & Week Planner
 ### 키워드
 
 ```
-todo,list,adhd,weekly,overview,timeboxing,time,blocking,subtask,checklist,schedule,focus,widget
+timeboxing,subtask,todo,adhd,weekly,checklist,schedule,procrastination,executive,steps,timer,burnout
 ```
 
 ### 프로모션 텍스트
