@@ -24,7 +24,7 @@ DeployBar 가 이 파일을 읽어 App Store Connect 의 스토어 페이지를 
 ### 이름
 
 ```
-욕망의 무지개
+욕망의 무지개 - 타임블로킹 할 일
 ```
 
 ### 부제
@@ -82,7 +82,7 @@ DeployBar 가 이 파일을 읽어 App Store Connect 의 스토어 페이지를 
 ### 키워드
 
 ```
-생활계획표,시간표만들기,위클리,주간플래너,시간표,회고,갓생,시간계획,타임박싱,하루일과,공부계획표,방학계획표,루틴관리,플래너,투두리스트,일정관리,시간관리,스케줄러,캘린더,습관
+생활계획표,시간표만들기,위클리,시간표,회고,갓생,시간계획,타임박싱,하루일과,공부계획표,방학계획표,루틴관리,투두리스트,일정관리,시간관리,스케줄러,캘린더,습관,시간블록,계획표,일일계획
 ```
 
 ### 지원 URL
@@ -117,7 +117,7 @@ https://m1zz.github.io/ScheduleDensity/privacy.html
 ### 이름
 
 ```
-Rainbow of Desire
+Rainbow of Desire: Time Blocks
 ```
 
 ### 부제
@@ -175,7 +175,7 @@ Privacy Policy: https://m1zz.github.io/WeekBlocks/en/privacy.html
 ### 키워드
 
 ```
-timebox,timeblock,breakdown,timeline,hourly,168,schedule,agenda,todo,adhd,focus,daily,calendar,tasks
+timebox,timeblock,timeline,hourly,168,schedule,agenda,todo,adhd,focus,daily,calendar,routine,habit
 ```
 
 ### 지원 URL
@@ -195,7 +195,7 @@ https://m1zz.github.io/ScheduleDensity/en/privacy.html
 ### 이름
 
 ```
-Rainbow of Desire
+Rainbow of Desire: Time Blocks
 ```
 
 ### 부제
@@ -253,7 +253,7 @@ Privacy Policy: https://m1zz.github.io/WeekBlocks/en/privacy.html
 ### 키워드
 
 ```
-timebox,timeblock,breakdown,timeline,hourly,168,timetable,agenda,todo,adhd,focus,diary,calendar,rota
+timebox,timeblock,timeline,hourly,168,timetable,agenda,todo,adhd,focus,diary,calendar,rota,routine
 ```
 
 ### 지원 URL
@@ -278,7 +278,7 @@ https://m1zz.github.io/ScheduleDensity/en/privacy.html
 ### 이름
 
 ```
-欲望彩虹
+欲望彩虹：時間管理待辦清單
 ```
 
 ### 부제
@@ -336,7 +336,7 @@ https://m1zz.github.io/ScheduleDensity/en/privacy.html
 ### 키워드
 
 ```
-時間區塊,行程,作息,專注,待辦事項,計時器,時間管理,行事曆,規劃,日程表,待辦清單,時間表,每日計畫,生產力,效率,拖延,ADHD,深度工作,碎片時間,步驟,習慣,固定行程,行程規劃,日曆
+時間區塊,作息,專注,待辦事項,計時器,行事曆,規劃,日程表,時間表,每日計畫,生產力,效率,拖延,ADHD,深度工作,碎片時間,習慣,日曆,週計畫,時間軸,自律,計畫表,手帳,小工具,複盤
 ```
 
 ### 지원 URL
@@ -416,7 +416,7 @@ https://m1zz.github.io/ScheduleDensity/zh-Hant/privacy.html
 ### 키워드
 
 ```
-时间块,日程,作息,专注,待办事项,计时器,时间管理,日历,规划,日程表,效率,待办清单,时间表,每日计划,生产力,拖延症,ADHD,深度工作,碎片时间,步骤,自律,时间规划,日程管理,计划表
+时间块,作息,专注,待办事项,计时器,时间管理,日历,规划,效率,时间表,每日计划,生产力,拖延症,ADHD,深度工作,碎片时间,自律,时间规划,计划表,手账,小组件,复盘,时间轴,日计划,学习计划
 ```
 
 ### 지원 URL
@@ -649,7 +649,7 @@ Política de privacidad: https://m1zz.github.io/WeekBlocks/es/privacy.html
 ### 키워드
 
 ```
-planificador,horario,time blocking,tareas,organizador,productividad,temporizador,calendario,TDAH
+planificador,horario,time blocking,organizador,productividad,temporizador,calendario,TDAH,rutina
 ```
 
 ### 지원 URL
@@ -727,7 +727,7 @@ Politique de confidentialité: https://m1zz.github.io/WeekBlocks/fr/privacy.html
 ### 키워드
 
 ```
-planning,planificateur,semaine,tâches,to-do,minuteur,concentration,calendrier,TDAH,productivité
+planificateur,semaine,to-do,minuteur,concentration,calendrier,TDAH,productivité,agenda,emploi,temps
 ```
 
 ### 지원 URL
@@ -805,7 +805,7 @@ Informativa sulla privacy: https://m1zz.github.io/WeekBlocks/it/privacy.html
 ### 키워드
 
 ```
-agenda,settimanale,orario,attività,da fare,timer,concentrazione,calendario,abitudini,focus,adhd,168
+orario,da fare,timer,concentrazione,calendario,abitudini,focus,adhd,168,pianificatore,compiti,todo
 ```
 
 ### 지원 URL
@@ -883,7 +883,7 @@ Política de Privacidade: https://m1zz.github.io/WeekBlocks/pt-BR/privacy.html
 ### 키워드
 
 ```
-agenda,cronograma,organizador,tarefas,produtividade,foco,timer,calendário,hábitos,tdah,metas,168
+cronograma,organizador,produtividade,foco,timer,calendário,hábitos,tdah,metas,168,planejador,rotina
 ```
 
 ### 지원 URL
@@ -961,7 +961,7 @@ Rainbow of Desire: список дел
 ### 키워드
 
 ```
-расписание,ежедневник,задачи,список дел,таймер,фокус,календарь,продуктивность,тайм-менеджмент,СДВГ
+расписание,ежедневник,задачи,таймер,фокус,календарь,продуктивность,тайм-менеджмент,СДВГ,планировщик
 ```
 
 ### 지원 URL
@@ -1039,7 +1039,7 @@ Zásady ochrany osobních údajů: https://m1zz.github.io/WeekBlocks/cs/privacy.
 ### 키워드
 
 ```
-plánovač,rozvrh,diář,úkoly,todo,kalendář,návyky,produktivita,soustředění,časovač,adhd,organizér,168
+rozvrh,diář,todo,kalendář,návyky,produktivita,soustředění,časovač,adhd,organizér,168,týdenní,rutina
 ```
 
 ### 지원 URL
@@ -1117,7 +1117,7 @@ Privatlivspolitik: https://m1zz.github.io/WeekBlocks/da/privacy.html
 ### 키워드
 
 ```
-kalender,planlægning,ugeskema,dagsplan,tidsplan,opgaver,huskeliste,todo,timer,fokus,vaner,adhd,168
+kalender,planlægning,ugeskema,dagsplan,tidsplan,huskeliste,todo,timer,fokus,vaner,adhd,168,rutine
 ```
 
 ### 지원 URL
@@ -1195,7 +1195,7 @@ Rainbow of Desire: Εργασίες
 ### 키워드
 
 ```
-time blocking,πρόγραμμα,ατζέντα,εργασίες,λίστα,to do,ημερολόγιο,χρονόμετρο,συγκέντρωση,ΔΕΠΥ,planner
+time blocking,πρόγραμμα,ατζέντα,λίστα,to do,ημερολόγιο,χρονόμετρο,συγκέντρωση,ΔΕΠΥ,planner,ρουτίνα
 ```
 
 ### 지원 URL
@@ -1273,7 +1273,7 @@ Tietosuojakäytäntö: https://m1zz.github.io/WeekBlocks/fi/privacy.html
 ### 키워드
 
 ```
-planneri,aikataulu,tehtävälista,ajastin,keskittyminen,tuottavuus,ajankäyttö,adhd,todo,tavat,168
+aikataulu,tehtävälista,ajastin,keskittyminen,tuottavuus,ajankäyttö,adhd,todo,tavat,168,kalenteri
 ```
 
 ### 지원 URL
@@ -1351,7 +1351,7 @@ Kebijakan Privasi: https://m1zz.github.io/WeekBlocks/id/privacy.html
 ### 키워드
 
 ```
-planner,agenda,to do list,tugas,kalender,timer fokus,produktivitas,kebiasaan,harian,deep work,adhd
+agenda,kalender,timer fokus,produktivitas,kebiasaan,harian,deep work,adhd,jadwal,rutinitas,catatan
 ```
 
 ### 지원 URL
@@ -1429,7 +1429,7 @@ Personvernerklæring: https://m1zz.github.io/WeekBlocks/nb/privacy.html
 ### 키워드
 
 ```
-timeplan,kalender,gjøremål,huskeliste,oppgaver,fokus,tidtaker,produktivitet,ADHD,vaner,planlegging
+timeplan,kalender,gjøremål,huskeliste,fokus,tidtaker,produktivitet,ADHD,vaner,planlegging,rutine
 ```
 
 ### 지원 URL
@@ -1585,7 +1585,7 @@ Polityka prywatności: https://m1zz.github.io/WeekBlocks/pl/privacy.html
 ### 키워드
 
 ```
-harmonogram,terminarz,zadania,lista zadań,timer,skupienie,kalendarz,produktywność,nawyki,ADHD
+harmonogram,terminarz,zadania,timer,skupienie,kalendarz,produktywność,nawyki,ADHD,organizer,rutyna
 ```
 
 ### 지원 URL
@@ -1663,7 +1663,7 @@ Integritetspolicy: https://m1zz.github.io/WeekBlocks/sv/privacy.html
 ### 키워드
 
 ```
-schema,planering,kalender,att göra,uppgifter,lista,timer,fokus,produktivitet,vanor,adhd,dagsplan,168
+schema,planering,kalender,uppgifter,lista,timer,fokus,produktivitet,vanor,adhd,dagsplan,168,planner
 ```
 
 ### 지원 URL
@@ -1740,7 +1740,7 @@ Rainbow of Desire: แพลนเนอร์
 ### 키워드
 
 ```
-ตารางเวลา,ตารางงาน,บริหารเวลา,todo,ปฏิทิน,จับเวลา,โฟกัส,แพลนเนอร์,planner,adhd,deep work,timeblock
+ตารางเวลา,ตารางงาน,บริหารเวลา,todo,ปฏิทิน,จับเวลา,โฟกัส,planner,adhd,deep work,timeblock,กิจวัตร
 ```
 
 ### 지원 URL
@@ -1818,7 +1818,7 @@ Gizlilik Politikası: https://m1zz.github.io/WeekBlocks/tr/privacy.html
 ### 키워드
 
 ```
-planlayıcı,takvim,program,görev,yapılacaklar,zamanlayıcı,odak,verimlilik,alışkanlık,DEHB,planlama
+takvim,program,yapılacaklar,zamanlayıcı,odak,verimlilik,alışkanlık,DEHB,planlama,ajanda,rutin,todo
 ```
 
 ### 지원 URL
@@ -1896,7 +1896,7 @@ Chính sách quyền riêng tư: https://m1zz.github.io/WeekBlocks/vi/privacy.ht
 ### 키워드
 
 ```
-lịch trình,thời gian biểu,việc cần làm,todo,planner,năng suất,tập trung,timer,quản lý thời gian,ADHD
+thời gian biểu,todo,planner,năng suất,tập trung,timer,quản lý thời gian,ADHD,kế hoạch,danh sách
 ```
 
 ### 지원 URL
