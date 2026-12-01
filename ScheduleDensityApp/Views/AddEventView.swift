@@ -98,6 +98,9 @@ struct AddEventView: View {
 
                 periodSection
 
+                // 날짜를 고르는 자리 바로 아래에 둔다 — 맨 아래에 있을 때는 있는 줄 모르고 지나쳤다.
+                recommendationSection
+
                 weekdaySection
 
                 sessionsSection
@@ -107,8 +110,6 @@ struct AddEventView: View {
                 importanceSection
 
                 exceptionsSection
-
-                recommendationSection
 
                 analysisSection
 
@@ -469,12 +470,24 @@ struct AddEventView: View {
         }
     }
 
-    /// 추천 날짜 (새 일정일 때만).
+    /// 추천 날짜. 고칠 때도 보인다 — 이미 세운 일정을 더 나은 날로 옮기는 것도 추천의 몫이다
+    /// (그때는 이 일정 자신의 몫을 빼고 셈한다 → recommendScheduleSlots(excluding:)).
     @ViewBuilder
     private var recommendationSection: some View {
-        // 추천 날짜 섹션 (새 일정 추가 시에만)
-        if eventToEdit == nil {
+        Group {
             Section {
+                // 어떤 일인지 제목에서 짐작해, 그런 일이 잘 되는 때를 말해 준다 (→ Shared/WorkKind.swift).
+                if let kind = WorkKind.of(title: title) {
+                    Label {
+                        Text(kind.advice)
+                            .font(.body)
+                            .foregroundColor(.secondary)
+                    } icon: {
+                        Image(systemName: "sparkles")
+                    }
+                    .accessibilityElement(children: .combine)
+                }
+
                 Button(action: {
                     generateRecommendations()
                 }) {
@@ -1009,7 +1022,8 @@ struct AddEventView: View {
             duration: duration,
             hoursPerDay: hoursPerDay,
             importance: importance,
-            selectedWeekdays: weekdaysArray
+            selectedWeekdays: weekdaysArray,
+            excluding: eventToEdit
         )
 
         showRecommendations = true

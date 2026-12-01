@@ -267,3 +267,115 @@ final class ProMarkTierTests: XCTestCase {
         XCTAssertEqual(MacTier(nil), .free)
     }
 }
+
+// MARK: - 언제 하면 좋을까 · 일정 조정 제안 (→ TimeAdvisor.swift)
+
+final class TimeAdvisorTests: XCTestCase {
+
+    private func past(_ title: String, _ band: TimeBand, _ status: ReviewStatus, times: Int) -> [TimeAdvisor.Past] {
+        Array(repeating: TimeAdvisor.Past(title: title, band: band, status: status), count: times)
+    }
+
+    /// 잠 23–07.
+    private let sleep: [(Double, Double)] = [(0, 7), (23, 24)]
+
+    func testKindIsGuessedFromTitle() {
+        XCTAssertEqual(WorkKind.of(title: "보고서 초안 분석"), .focus)
+        XCTAssertEqual(WorkKind.of(title: "헬스장 운동"), .exercise)
+        XCTAssertEqual(WorkKind.of(title: "Team meeting"), .people)
+        XCTAssertEqual(WorkKind.of(title: "장보기"), .errand)
+        XCTAssertNil(WorkKind.of(title: "그것"))
+        // 로마자는 낱말 앞머리로만 본다 — brunch 가 run 에 걸리면 안 된다.
+        XCTAssertNil(WorkKind.of(title: "Brunch"))
+    }
+
+    func testAdviceFollowsKindWhenThereIsNoHistory() {
+        let advice = TimeAdvisor.advice(title: "코딩", duration: 2, busy: sleep, history: [])
+        XCTAssertEqual(advice.first?.band, .morning)
+        XCTAssertEqual(advice.first?.startHour, 9)
+        XCTAssertEqual(advice.first?.reason, .kind(.focus))
+    }
+
+    func testAdviceSaysNothingWithoutGround() {
+        XCTAssertTrue(TimeAdvisor.advice(title: "그것", duration: 1, busy: sleep, history: []).isEmpty)
+    }
+
+    func testHistoryBeatsGeneralRule() {
+        // 코딩을 아침에는 못 끝내고 저녁에는 끝내 온 사람.
+        let history = past("코딩", .morning, .skipped, times: 4) + past("코딩", .evening, .done, times: 4)
+        let advice = TimeAdvisor.advice(title: "코딩", duration: 1, busy: sleep, history: history)
+        XCTAssertEqual(advice.first?.band, .evening)
+        XCTAssertEqual(advice.first?.reason, .habit(band: .evening, done: 4, total: 4))
+        // 못 끝내던 아침은 맨 뒤로 밀린다.
+        XCTAssertEqual(advice.last?.band, .morning)
+    }
+
+    func testTwoSamplesAreNotAHabit() {
+        let history = past("코딩", .evening, .done, times: 2)
+        let advice = TimeAdvisor.advice(title: "코딩", duration: 1, busy: sleep, history: history)
+        XCTAssertEqual(advice.first?.reason, .kind(.focus))
+    }
+
+    func testSlotAvoidsBusyAndPastHours() {
+        // 9–12 가 찼으면 아침에 두 시간짜리는 07:00 에만 선다.
+        XCTAssertEqual(TimeAdvisor.slot(in: .morning, duration: 2, busy: sleep + [(9, 12)]), 7)
+        // 지금이 10:20 이면 10:30 부터.
+        XCTAssertEqual(TimeAdvisor.slot(in: .morning, duration: 1, busy: sleep, notBefore: 10 + 20.0 / 60), 10.5)
+        // 아침이 통째로 찼으면 없다.
+        XCTAssertNil(TimeAdvisor.slot(in: .morning, duration: 1, busy: [(0, 12)]))
+    }
+
+    func testOverlappingBlockIsMovedNotTheEarlierOne() {
+        let items = [
+            TimeAdvisor.Item(id: "a", title: "먼저", day: .tue, startHour: 10, band: .morning, duration: 2),
+            TimeAdvisor.Item(id: "b", title: "나중", day: .tue, startHour: 11, band: .morning, duration: 1),
+        ]
+        let out = TimeAdvisor.proposals(items: items, fixedBusy: [.tue: sleep], openDays: [.tue], history: [])
+        XCTAssertEqual(out.map(\.id), ["b"])
+        XCTAssertEqual(out.first?.reason, .overlap(with: "먼저"))
+        let to = out.first.map { ($0.toStart, $0.toStart + $0.duration) }
+        XCTAssertNotNil(to)
+        if let to { XCTAssertFalse(to.0 < 12 && 10 < to.1, "옮긴 자리가 또 겹친다") }
+    }
+
+    func testLockedBlocksAreNeverProposed() {
+        let items = [
+            TimeAdvisor.Item(id: "a", title: "회의", day: .tue, startHour: 10, band: .morning, duration: 2, locked: true),
+            TimeAdvisor.Item(id: "b", title: "회의", day: .tue, startHour: 10, band: .morning, duration: 2, locked: true),
+        ]
+        XCTAssertTrue(TimeAdvisor.proposals(items: items, fixedBusy: [.tue: sleep], openDays: [.tue], history: []).isEmpty)
+    }
+
+    func testFullDaySpillsToTheLightestDay() {
+        // 화요일: 깨어 있는 16시간 중 14시간. 수요일은 비었다.
+        let items = (0..<7).map {
+            TimeAdvisor.Item(id: "t\($0)", title: "그것 \($0)", day: .tue, startHour: -1, band: .afternoon, duration: 2)
+        }
+        let out = TimeAdvisor.proposals(items: items, fixedBusy: [.tue: sleep, .wed: sleep],
+                                        openDays: [.tue, .wed], history: [])
+        XCTAssertFalse(out.isEmpty)
+        XCTAssertTrue(out.allSatisfy { $0.fromDay == .tue && $0.toDay == .wed && $0.reason == .overloaded(.tue) })
+        // 갈래를 모르는, 시각 없는 일은 옮겨서도 시각을 정하지 않는다.
+        XCTAssertTrue(out.allSatisfy { $0.toStart < 0 })
+    }
+
+    func testUntimedBlockGetsATimeForItsKind() {
+        let items = [TimeAdvisor.Item(id: "a", title: "운동", day: .thu, startHour: -1, band: .morning, duration: 1)]
+        let out = TimeAdvisor.proposals(items: items, fixedBusy: [.thu: sleep], openDays: [.thu], history: [])
+        XCTAssertEqual(out.first?.toStart, 19)
+        XCTAssertEqual(out.first?.reason, .kind(.exercise))
+    }
+
+    func testAWellPlacedBlockIsLeftAlone() {
+        // 오후의 코딩 — 아침이 더 좋다지만 지금 자리가 나쁜 것은 아니다.
+        let items = [TimeAdvisor.Item(id: "a", title: "코딩", day: .thu, startHour: 14, band: .afternoon, duration: 2)]
+        XCTAssertTrue(TimeAdvisor.proposals(items: items, fixedBusy: [.thu: sleep], openDays: [.thu], history: []).isEmpty)
+    }
+
+    func testProposalsNeverLandInThePast() {
+        let items = [TimeAdvisor.Item(id: "a", title: "코딩", day: .thu, startHour: -1, band: .morning, duration: 1)]
+        let out = TimeAdvisor.proposals(items: items, fixedBusy: [.thu: sleep], openDays: [.thu],
+                                        today: (.thu, 10.1), history: [])
+        XCTAssertEqual(out.first?.toStart, 10.25)
+    }
+}

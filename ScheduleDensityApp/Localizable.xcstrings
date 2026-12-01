@@ -178207,6 +178207,1084 @@
           }
         }
       }
+    },
+    "깊이 생각하는 일은 방해가 적고 머리가 맑은 아침에 잘 됩니다." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "العمل الذي يحتاج إلى تفكير عميق ينجح في الصباح، حين تقل المقاطعات ويكون الذهن صافيًا."
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Práce, která chce hluboké přemýšlení, jde dobře ráno, kdy vás ruší méně věcí a hlava je čistá."
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Arbejde, der kræver dyb tankegang, går godt om morgenen, når der er færre forstyrrelser, og hovedet er klart."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Arbeit, die tiefes Nachdenken braucht, gelingt morgens gut, wenn wenig stört und der Kopf klar ist."
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Η δουλειά που θέλει βαθιά σκέψη πάει καλά το πρωί, όταν υπάρχουν λιγότερες διακοπές και το μυαλό είναι καθαρό."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deep-thinking work goes well in the morning, when there are fewer interruptions and your head is clear."
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deep-thinking work goes well in the morning, when there are fewer interruptions and your head is clear."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El trabajo que pide pensar a fondo sale bien por la mañana, con menos interrupciones y la cabeza despejada."
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Syvää ajattelua vaativa työ sujuu hyvin aamulla, kun häiriöitä on vähemmän ja pää on kirkas."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le travail de réflexion profonde se fait bien le matin, quand il y a moins d’interruptions et que l’esprit est clair."
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pekerjaan yang butuh berpikir mendalam berjalan baik di pagi hari, saat gangguan sedikit dan pikiran jernih."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Il lavoro che richiede di pensare a fondo riesce bene la mattina, con meno interruzioni e la mente lucida."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "じっくり考える作業は、邪魔が少なく頭がさえている朝にはかどります。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "깊이 생각하는 일은 방해가 적고 머리가 맑은 아침에 잘 됩니다."
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Arbeid som krever dyp tenkning, går bra om morgenen, når det er færre forstyrrelser og hodet er klart."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Werk waarbij je diep moet nadenken gaat goed in de ochtend, als er weinig stoort en je hoofd helder is."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Praca wymagająca głębokiego myślenia idzie dobrze rano, gdy mniej rzeczy przeszkadza, a głowa jest świeża."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Trabalho que pede pensar a fundo rende bem de manhã, com menos interrupções e a cabeça descansada."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Работа, требующая глубокого обдумывания, хорошо идёт утром, когда меньше отвлекают и голова ясная."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Arbete som kräver djup tankeverksamhet går bra på morgonen, när det är färre avbrott och huvudet är klart."
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "งานที่ต้องคิดลึกทำได้ดีในตอนเช้า ซึ่งมีสิ่งรบกวนน้อยและหัวปลอดโปร่ง"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Derin düşünme isteyen işler, bölünmenin az ve zihnin açık olduğu sabah saatlerinde iyi gider."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Việc cần suy nghĩ sâu làm tốt vào buổi sáng, khi ít bị làm phiền và đầu óc tỉnh táo."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "需要深度思考的事，适合放在干扰少、头脑清醒的早上。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "需要深度思考的事，適合放在干擾少、頭腦清醒的早上。"
+          }
+        }
+      }
+    },
+    "새로 배우는 일은 머리가 맑은 아침에 잘 들어옵니다." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "الأشياء الجديدة تُستوعب أفضل في الصباح، حين يكون الذهن صافيًا."
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nové věci se nejlépe učí ráno, kdy je hlava čistá."
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nyt stof sidder bedst fast om morgenen, når hovedet er klart."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Neues lernt sich morgens am besten, wenn der Kopf klar ist."
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Τα καινούργια πράγματα μαθαίνονται καλύτερα το πρωί, όταν το μυαλό είναι καθαρό."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "New things sink in best in the morning, when your head is clear."
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "New things sink in best in the morning, when your head is clear."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lo nuevo se aprende mejor por la mañana, con la cabeza despejada."
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Uudet asiat jäävät parhaiten mieleen aamulla, kun pää on kirkas."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ce qu’on apprend rentre mieux le matin, quand l’esprit est clair."
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hal baru paling mudah dipelajari di pagi hari, saat pikiran jernih."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le cose nuove si imparano meglio la mattina, con la mente lucida."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "新しく学ぶことは、頭がさえている朝によく入ります。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "새로 배우는 일은 머리가 맑은 아침에 잘 들어옵니다."
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nye ting fester seg best om morgenen, når hodet er klart."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nieuwe dingen blijven het best hangen in de ochtend, als je hoofd helder is."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nowe rzeczy najlepiej wchodzą do głowy rano, gdy jest świeża."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Coisas novas entram melhor de manhã, com a cabeça descansada."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Новое лучше усваивается утром, когда голова ясная."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nya saker fastnar bäst på morgonen, när huvudet är klart."
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "เรื่องใหม่ ๆ เรียนรู้ได้ดีในตอนเช้าที่หัวปลอดโปร่ง"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Yeni şeyler, zihnin açık olduğu sabah saatlerinde daha iyi öğrenilir."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Điều mới dễ tiếp thu nhất vào buổi sáng, khi đầu óc tỉnh táo."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "新东西在头脑清醒的早上更容易学进去。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "新東西在頭腦清醒的早上更容易學進去。"
+          }
+        }
+      }
+    },
+    "만드는 일은 끊기지 않는 긴 시간이 필요합니다. 아침이 가장 덜 끊깁니다." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "الإنجاز الإبداعي يحتاج إلى وقت طويل غير متقطع. الصباح هو الأقل انقطاعًا."
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tvoření potřebuje dlouhý nepřerušený čas. Ráno bývá přerušováno nejméně."
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "At skabe noget kræver lang, ubrudt tid. Morgenen bliver afbrudt mindst."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Etwas zu erschaffen braucht eine lange Zeit am Stück. Morgens wirst du am wenigsten unterbrochen."
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Η δημιουργία θέλει πολλή ώρα χωρίς διακοπές. Το πρωί έχει τις λιγότερες διακοπές."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Making things needs a long unbroken stretch. Mornings get interrupted the least."
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Making things needs a long unbroken stretch. Mornings get interrupted the least."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Crear necesita un rato largo sin cortes. La mañana es cuando menos te interrumpen."
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tekeminen vaatii pitkän, katkeamattoman ajan. Aamu keskeytyy vähiten."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Créer demande une longue plage sans coupure. Le matin est le moment le moins interrompu."
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Membuat sesuatu butuh waktu panjang tanpa terputus. Pagi adalah waktu yang paling jarang terganggu."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Creare richiede un lungo tempo senza interruzioni. La mattina è il momento meno interrotto."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "つくる作業には、途切れない長い時間が必要です。朝がいちばん途切れません。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "만드는 일은 끊기지 않는 긴 시간이 필요합니다. 아침이 가장 덜 끊깁니다."
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Å lage noe krever lang, sammenhengende tid. Morgenen blir minst avbrutt."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Iets maken vraagt een lange tijd zonder onderbreking. In de ochtend word je het minst gestoord."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tworzenie wymaga długiego, nieprzerwanego czasu. Rano przerw jest najmniej."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Criar pede um tempo longo sem cortes. A manhã é quando há menos interrupções."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Чтобы что-то создавать, нужно долгое время без перерывов. Утром отвлекают меньше всего."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Att skapa kräver lång, obruten tid. Morgonen blir minst avbruten."
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "งานสร้างสรรค์ต้องใช้ช่วงเวลายาวที่ไม่ถูกขัดจังหวะ ตอนเช้าถูกขัดจังหวะน้อยที่สุด"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bir şey üretmek uzun ve kesintisiz zaman ister. En az bölünen zaman sabahtır."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Việc sáng tạo cần một quãng dài không gián đoạn. Buổi sáng ít bị ngắt quãng nhất."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "创作需要一段不被打断的长时间。早上最不容易被打断。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "創作需要一段不被打斷的長時間。早上最不容易被打斷。"
+          }
+        }
+      }
+    },
+    "가볍게 처리하는 일은 오후에 몰아 두면 아침의 집중 시간을 아낍니다." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "اجمع المهام الخفيفة بعد الظهر لتوفّر وقت التركيز في الصباح."
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Když si lehké úkoly necháte na odpoledne, ušetříte ranní čas na soustředění."
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Saml lette opgaver om eftermiddagen, så sparer du morgenens fokustid."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Leichte Erledigungen am Nachmittag zu bündeln spart dir die Fokuszeit am Morgen."
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Μάζεψε τις ελαφριές δουλειές το απόγευμα και γλιτώνεις τον πρωινό χρόνο συγκέντρωσης."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Batch light admin tasks in the afternoon and you save your morning focus time."
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Batch light admin tasks in the afternoon and you save your morning focus time."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Agrupa las tareas ligeras por la tarde y ahorras el tiempo de concentración de la mañana."
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kun kokoat kevyet tehtävät iltapäivään, säästät aamun keskittymisajan."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Regrouper les petites tâches l’après-midi préserve votre temps de concentration du matin."
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kumpulkan tugas ringan di siang hari, dan waktu fokus pagi Anda terjaga."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Raggruppa le attività leggere nel pomeriggio e risparmi il tempo di concentrazione della mattina."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "軽く片づける作業は午後にまとめると、朝の集中時間を節約できます。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "가볍게 처리하는 일은 오후에 몰아 두면 아침의 집중 시간을 아낍니다."
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Samle lette oppgaver om ettermiddagen, så sparer du fokustiden om morgenen."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bundel lichte klusjes in de middag en je spaart je focustijd in de ochtend."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zbierz lekkie zadania po południu, a oszczędzisz poranny czas na skupienie."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Junte as tarefas leves à tarde e você poupa o tempo de foco da manhã."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Если лёгкие дела собрать днём, утреннее время для сосредоточенной работы сохранится."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Samla lätta uppgifter på eftermiddagen, så sparar du morgonens fokustid."
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "รวมงานเบา ๆ ไว้ตอนบ่าย จะช่วยรักษาเวลาโฟกัสตอนเช้าไว้"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hafif işleri öğleden sonraya toplarsanız sabahki odak zamanınız size kalır."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dồn các việc nhẹ vào buổi chiều để giữ thời gian tập trung của buổi sáng."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "把轻松处理的事集中到下午，可以省下早上的专注时间。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "把輕鬆處理的事集中到下午，可以省下早上的專注時間。"
+          }
+        }
+      }
+    },
+    "사람 만나는 일은 오후에 두면 아침의 집중 시간이 지켜집니다." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ضع لقاءات الناس بعد الظهر ليبقى وقت التركيز في الصباح محميًا."
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Když si schůzky s lidmi dáte na odpoledne, ranní čas na soustředění zůstane chráněný."
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Læg møder med folk om eftermiddagen, så er morgenens fokustid beskyttet."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Treffen mit Menschen am Nachmittag schützen deine Fokuszeit am Morgen."
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Βάλε τις συναντήσεις με ανθρώπους το απόγευμα και ο πρωινός χρόνος συγκέντρωσης μένει προστατευμένος."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Put meetings with people in the afternoon and your morning focus time stays protected."
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Put meetings with people in the afternoon and your morning focus time stays protected."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deja las reuniones con gente para la tarde y proteges el tiempo de concentración de la mañana."
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kun sijoitat tapaamiset iltapäivään, aamun keskittymisaika pysyy suojassa."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Placer les rendez-vous l’après-midi protège votre temps de concentration du matin."
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Letakkan pertemuan dengan orang di siang hari, dan waktu fokus pagi Anda tetap terlindungi."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Metti gli incontri con le persone nel pomeriggio e proteggi il tempo di concentrazione della mattina."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "人に会う予定は午後に置くと、朝の集中時間が守られます。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "사람 만나는 일은 오후에 두면 아침의 집중 시간이 지켜집니다."
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Legg møter med folk til ettermiddagen, så er fokustiden om morgenen beskyttet."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zet afspraken met mensen in de middag en je focustijd in de ochtend blijft beschermd."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Umów spotkania z ludźmi po południu, a poranny czas na skupienie będzie chroniony."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deixe os encontros com pessoas para a tarde e o tempo de foco da manhã fica protegido."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Если встречаться с людьми днём, утреннее время для сосредоточенной работы останется нетронутым."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lägg möten med människor på eftermiddagen, så skyddas morgonens fokustid."
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "นัดพบผู้คนไว้ตอนบ่าย เวลาโฟกัสตอนเช้าจะไม่ถูกรบกวน"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "İnsanlarla görüşmeleri öğleden sonraya koyarsanız sabahki odak zamanınız korunur."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Xếp việc gặp gỡ mọi người vào buổi chiều để thời gian tập trung buổi sáng được giữ nguyên."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "把见人的事放在下午，早上的专注时间就能保住。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "把見人的事放在下午，早上的專注時間就能保住。"
+          }
+        }
+      }
+    },
+    "운동은 몸이 풀린 저녁에 힘이 잘 납니다." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "الرياضة تكون أفضل في المساء، حين يكون الجسم قد لان."
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cvičení jde lépe večer, kdy je tělo rozhýbané."
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Motion går bedre om aftenen, når kroppen er varmet op."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sport klappt abends besser, wenn der Körper aufgewärmt ist."
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Η γυμναστική πάει καλύτερα το βράδυ, όταν το σώμα έχει ζεσταθεί."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Exercise goes better in the evening, when your body is warmed up."
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Exercise goes better in the evening, when your body is warmed up."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El ejercicio rinde más por la noche, con el cuerpo ya suelto."
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Liikunta sujuu paremmin illalla, kun keho on lämmennyt."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le sport marche mieux le soir, quand le corps est échauffé."
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Olahraga lebih bertenaga di malam hari, saat tubuh sudah lentur."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lo sport rende di più la sera, quando il corpo è sciolto."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "運動は、体がほぐれた夜に力が出やすくなります。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "운동은 몸이 풀린 저녁에 힘이 잘 납니다."
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Trening går bedre om kvelden, når kroppen er varm."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sporten gaat beter in de avond, als je lichaam is opgewarmd."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ćwiczenia idą lepiej wieczorem, gdy ciało jest rozgrzane."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O exercício rende mais à noite, com o corpo já aquecido."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Спорт лучше идёт вечером, когда тело разогрето."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Träning går bättre på kvällen, när kroppen är uppvärmd."
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ออกกำลังกายได้ดีกว่าในตอนเย็น เมื่อร่างกายคลายตัวแล้ว"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Spor, vücudun ısındığı akşam saatlerinde daha iyi gider."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tập thể dục hiệu quả hơn vào buổi tối, khi cơ thể đã khởi động."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "运动放在身体活动开了的晚上，更容易发力。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "運動放在身體活動開了的晚上，更容易發力。"
+          }
+        }
+      }
+    },
+    "볼일과 집안일은 오후에 묶어 두면 한 번에 끝납니다." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "اجمع المشاوير وأعمال المنزل بعد الظهر لتنتهي دفعة واحدة."
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Když si pochůzky a domácí práce spojíte na odpoledne, vyřídíte je najednou."
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Saml ærinder og husarbejde om eftermiddagen, så er de klaret på én gang."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Besorgungen und Hausarbeit, am Nachmittag gebündelt, sind in einem Rutsch erledigt."
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Μάζεψε τα θελήματα και τις δουλειές του σπιτιού το απόγευμα και τελειώνουν με τη μία."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Group errands and chores in the afternoon and they get done in one go."
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Group errands and chores in the afternoon and they get done in one go."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Agrupa recados y tareas de casa por la tarde y los terminas de una vez."
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kun niputat asioinnit ja kotityöt iltapäivään, ne hoituvat yhdellä kertaa."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Regroupées l’après-midi, les courses et les tâches ménagères se règlent en une fois."
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gabungkan urusan dan pekerjaan rumah di siang hari, dan semuanya selesai sekaligus."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Raggruppa commissioni e faccende di casa nel pomeriggio e le chiudi in una volta sola."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "用事と家事は午後にまとめると、一度に終わります。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "볼일과 집안일은 오후에 묶어 두면 한 번에 끝납니다."
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Samle ærender og husarbeid om ettermiddagen, så blir de gjort i én omgang."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bundel boodschappen en huishoudelijk werk in de middag en het is in één keer klaar."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zbierz sprawy do załatwienia i prace domowe po południu, a załatwisz je za jednym razem."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Junte as tarefas de rua e de casa à tarde e elas terminam de uma vez."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Если поручения и домашние дела собрать днём, они сделаются за один раз."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Samla ärenden och hushållssysslor på eftermiddagen, så blir de klara i ett svep."
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "รวมธุระและงานบ้านไว้ตอนบ่าย จะเสร็จได้ในคราวเดียว"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dışarıdaki işleri ve ev işlerini öğleden sonraya toplarsanız tek seferde biter."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gom việc vặt và việc nhà vào buổi chiều thì làm một lần là xong."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "把外出办事和家务集中在下午，可以一次做完。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "把外出辦事和家務集中在下午，可以一次做完。"
+          }
+        }
+      }
     }
   },
   "version" : "1.0"

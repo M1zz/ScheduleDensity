@@ -32,6 +32,11 @@ struct BlockEditorView: View {
     /// 회사 시간 안의 회의는 자유 시간을 더 쓰지 않는다. 창을 열자마자 그 뜻이 켜져 있어야
     /// 사람이 토글을 다시 찾아 켤 일이 없다.
     var initialWithinRoutine: Bool = false
+    /// 이 날 이미 차 있는 구간(루틴 · 다른 블록) — '언제 하면 좋을까'가 빈 자리를 찾는 데 쓴다.
+    /// 고치는 블록 자신은 빼고 넘긴다 (→ ContentView.busyIntervals).
+    var busy: [(Double, Double)] = []
+    /// 이 날이 오늘이면 지금 시각 — 지나간 시각은 권하지 않는다.
+    var notBefore: Double = 0
 
     @State private var title: String = ""
     @State private var timeBand: TimeBand = .evening
@@ -69,6 +74,34 @@ struct BlockEditorView: View {
     @State private var showsMore: Bool = false
     @FocusState private var titleFocused: Bool
     @State private var issues: [ConcretenessIssue] = []
+    /// 회고를 찍은 지난 블록들 — 이 사람이 이런 일을 언제 끝냈는지 (→ TimeAdvisor.preference).
+    /// 창이 설 때 한 번만 모은다. 글자를 칠 때마다 블록 전체를 다시 훑지 않는다.
+    @State private var history: [TimeAdvisor.Past] = []
+
+    /// **언제 하면 좋을까** — 제목에서 어떤 일인지 짐작하고, 지난 기록과 빈 자리를 보고 권한다.
+    /// 종일 · 루틴 안 일정에는 권하지 않는다 — 시각이 없거나, 이미 그 루틴이 정한다.
+    private var advices: [TimeAdvisor.Advice] {
+        guard !withinRoutine, !savesAllDay else { return [] }
+        return TimeAdvisor.advice(title: title, duration: durationHours, busy: busy,
+                                  history: history, notBefore: notBefore)
+    }
+
+    private func isChosen(_ advice: TimeAdvisor.Advice) -> Bool {
+        hasExactTime && abs(startHour - advice.startHour) < 0.01
+    }
+
+    private func choose(_ advice: TimeAdvisor.Advice) {
+        Haptic.tick()
+        withAnimation(Motion.disclose) {
+            startHour = advice.startHour
+            hasExactTime = true
+            timeBand = advice.band
+        }
+    }
+
+    private func adviceTime(_ advice: TimeAdvisor.Advice) -> String {
+        "\(advice.band.shortLabel) \(formatHour(advice.startHour))–\(formatHour(advice.startHour + durationHours))"
+    }
 
     /// startHour(Double) ↔ Date 브리지 — 시:분 DatePicker용.
     private var startTimeBinding: Binding<Date> {
@@ -121,6 +154,10 @@ struct BlockEditorView: View {
             }
             loadExisting()
             revalidate()
+            let routineNames = Set(allRoutines.map(\.name))
+            history = allBlocks
+                .filter { $0.isTodo(routineNames) && $0.persistentModelID != existing?.persistentModelID }
+                .compactMap { TimeAdvisor.Past($0) }
         }
         // 창이 뜨자마자 제목 칸에 손이 가 있다. 시트가 서는 한 박자 뒤에 잡아야 먹힌다.
         .task {
@@ -157,6 +194,12 @@ struct BlockEditorView: View {
                 .buttonStyle(.plain)
                 .pointingCursor()
                 .help(String(localized: "시각·길이·자세한 내용 정하기"))
+
+                // 빈 시간을 훑어서 온 것이 아니면(시각을 아직 안 골랐으면) 가장 좋은 때 하나를 권한다.
+                if initialStartHour == nil, let best = advices.first, !isChosen(best) {
+                    adviceButton(best)
+                        .transition(.disclose)
+                }
             }
             .padding(.horizontal, 24)
             .padding(.top, 24)
@@ -253,6 +296,16 @@ struct BlockEditorView: View {
                     }
                 }
 
+                if !advices.isEmpty {
+                    Section {
+                        ForEach(advices) { advice in
+                            adviceButton(advice)
+                        }
+                    } header: {
+                        Text("언제 하면 좋을까")
+                    }
+                }
+
                 // **고급 질문은 접어 둔다.**
                 //
                 // 계획을 세우는 손이 가장 자주 하는 일은 '무엇을 몇 시에'까지다. 성공 기준·
@@ -283,6 +336,7 @@ struct BlockEditorView: View {
             .animation(Motion.disclose, value: withinRoutine)
             .animation(Motion.disclose, value: hasExactTime)
             .animation(Motion.disclose, value: showsDetail)
+            .animation(Motion.disclose, value: advices)
             .animation(Motion.row, value: issues.map(\.message))
 
             Divider()
@@ -308,6 +362,38 @@ struct BlockEditorView: View {
             Spacer()
         }
         .padding(20)
+    }
+
+    /// 권하는 시각 한 줄 — 누르면 그 시각으로 세운다. 이미 그 시각이면 체크로 선다.
+    private func adviceButton(_ advice: TimeAdvisor.Advice) -> some View {
+        Button {
+            choose(advice)
+        } label: {
+            HStack(alignment: .top, spacing: 8) {
+                Image(systemName: advice.reason.systemImage)
+                    .foregroundStyle(Color.accentColor)
+                    .accessibilityHidden(true)
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(adviceTime(advice))
+                        .font(.body.weight(.medium))
+                        .monospacedDigit()
+                    Text(advice.reason.text)
+                        .font(.body)
+                        .foregroundStyle(.secondary)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+                Spacer(minLength: 8)
+                if isChosen(advice) {
+                    Image(systemName: "checkmark.circle.fill")
+                        .foregroundStyle(.green)
+                        .accessibilityLabel(Text("고름"))
+                }
+            }
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .pointingCursor()
+        .help(String(localized: "이 시각으로 세우기"))
     }
 
     /// 접어 둔 고급 질문들. 세울 때 통과해야 하는 관문이 아니라, 벼릴 때 쓰는 자리다.

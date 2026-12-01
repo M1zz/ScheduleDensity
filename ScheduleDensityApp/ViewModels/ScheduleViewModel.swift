@@ -1413,9 +1413,10 @@ class ScheduleViewModel {
     }
 
     // 날짜별 자유시간 분석
-    func analyzeFreeTime(from startDate: Date, to endDate: Date) -> [Date: Double] {
+    /// - Parameter excluded: 셈에서 뺄 일정 — 그 일정을 고치는 중이면 제 몫까지 세어 자리가 좁아 보인다.
+    func analyzeFreeTime(from startDate: Date, to endDate: Date, excluding excluded: Event? = nil) -> [Date: Double] {
         let calendar = Calendar.current
-        let events = fetchEvents()
+        let events = fetchEvents().filter { $0 !== excluded }
         var freeTimeByDate: [Date: Double] = [:]
 
         var currentDate = calendar.startOfDay(for: startDate)
@@ -1447,7 +1448,8 @@ class ScheduleViewModel {
         duration: Int,  // 일정 기간 (일 단위)
         hoursPerDay: Double,
         importance: EventImportance,
-        selectedWeekdays: [Int]?
+        selectedWeekdays: [Int]?,
+        excluding excluded: Event? = nil   // 고치는 중인 일정 — 제 몫은 빼고 본다
     ) -> [FreeTimeSlot] {
         let calendar = Calendar.current
         let today = calendar.startOfDay(for: Date())
@@ -1457,8 +1459,8 @@ class ScheduleViewModel {
             return []
         }
 
-        let freeTimeAnalysis = analyzeFreeTime(from: today, to: searchEnd)
-        let events = fetchEvents()
+        let freeTimeAnalysis = analyzeFreeTime(from: today, to: searchEnd, excluding: excluded)
+        let events = fetchEvents().filter { $0 !== excluded }
 
         var recommendations: [FreeTimeSlot] = []
         var currentDate = today

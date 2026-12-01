@@ -50,6 +50,8 @@ struct ContentView: View {
     @State private var routineSheet: RoutineSheetContext?
     @State private var routineDetailSheet: RoutineDetailContext?
     @State private var showingReflection = false
+    /// 이번 주에 세운 것 중 옮기면 나은 것을 보여 준다 (→ ScheduleAdviceView).
+    @State private var showingScheduleAdvice = false
     /// 일간에서 크게 편 판 (→ DayPanel). nil이면 셋이 제자리에.
     @State private var expandedPanel: DayPanel?
     /// 다른 주 계획을 보고 있는 주에 깐다 (→ WeekCopyView, Pro).
@@ -364,6 +366,15 @@ struct ContentView: View {
                     Label("회고", systemImage: "checklist")
                 }
                 .accessibilityInputLabels([Text("회고"), Text("돌아보기")])
+
+                // 겹친 것 · 꽉 찬 날 · 안 맞는 시간에 선 것을 옮기자고 한다 (→ TimeAdvisor.proposals).
+                Button {
+                    showingScheduleAdvice = true
+                } label: {
+                    Label("일정 조정 제안", systemImage: "wand.and.stars")
+                }
+                .help("이번 주 일정 중 옮기면 나은 것")
+                .accessibilityInputLabels([Text("일정 조정 제안"), Text("추천")])
                 }
 
                 Button {
@@ -490,7 +501,9 @@ struct ContentView: View {
                 initialDuration: ctx.duration,
                 initialTitle: ctx.title,
                 initialDurationIsExplicit: ctx.durationIsExplicit,
-                initialWithinRoutine: ctx.withinRoutine
+                initialWithinRoutine: ctx.withinRoutine,
+                busy: busyIntervals(on: ctx.day, excluding: ctx.block),
+                notBefore: hourFloor(on: ctx.day)
             )
             // 크기는 창이 정한다 — 새 블록은 제목 한 줄짜리라 작고, 펼치면 커진다.
         }
@@ -511,6 +524,11 @@ struct ContentView: View {
         .sheet(isPresented: $showingWeekCopy) {
             WeekCopyView(targetWeek: selectedWeek)
                 .frame(minWidth: 640, minHeight: 520)
+        }
+        .sheet(isPresented: $showingScheduleAdvice) {
+            // 하나를 옮기면 @Query 가 바뀌어 이 닫힘이 다시 불리고, 시트는 새 제안으로 다시 그려진다.
+            ScheduleAdviceView(proposals: scheduleProposals(), blocks: weekBlocks)
+                .frame(minWidth: 620, minHeight: 520)
         }
         .sheet(isPresented: $showingReflection) {
             ReflectionView(weekStart: selectedWeek)
@@ -1471,6 +1489,65 @@ struct ContentView: View {
         return routines
             .filter { $0.kind == .fixed && names.contains($0.name) }
             .sorted { $0.startHour < $1.startHour }
+    }
+
+    // MARK: 언제 하면 좋을까 · 일정 조정 제안 (→ TimeAdvisor.swift)
+
+    /// 이 날 이미 차 있는 구간. 시간표가 그린 것 그대로다 — 그날만 옮긴 루틴 · 끼니까지 든다.
+    /// 숨긴 것(유령)과 루틴 **안**에 얹힌 일정은 자리를 차지하지 않으므로 뺀다.
+    private func busyIntervals(on day: DayOfWeek, excluding block: PlanBlock? = nil) -> [(Double, Double)] {
+        daySegments(on: day).compactMap { seg in
+            guard !seg.isGhost, !seg.isNested else { return nil }
+            if case .planBlock(let b) = seg.source, b.persistentModelID == block?.persistentModelID { return nil }
+            return (seg.start, seg.end)
+        }
+    }
+
+    /// 이 날 루틴이 차지한 구간 — 고정 루틴(`flexible: false`) 또는 끼니 같은 유연 블록(`true`).
+    private func routineIntervals(on day: DayOfWeek, flexible: Bool) -> [(Double, Double)] {
+        daySegments(on: day).compactMap { seg in
+            guard !seg.isGhost, seg.isFlexible == flexible else { return nil }
+            if case .planBlock = seg.source { return nil }
+            return (seg.start, seg.end)
+        }
+    }
+
+    /// 이 날이 오늘이면 지금 시각, 아니면 0 — 지나간 시각으로는 권하지 않는다.
+    private func hourFloor(on day: DayOfWeek) -> Double {
+        guard Calendar.current.isDateInToday(dayDate(day)) else { return 0 }
+        let c = Calendar.current.dateComponents([.hour, .minute], from: Date())
+        return Double(c.hour ?? 0) + Double(c.minute ?? 0) / 60
+    }
+
+    /// 보고 있는 주에서 옮기면 나은 것들. 지나간 날은 건드리지 않는다.
+    private func scheduleProposals() -> [TimeAdvisor.Proposal] {
+        let today = Calendar.current.startOfDay(for: Date())
+        let openDays = shownDays.filter { dayDate($0) >= today }
+        guard !openDays.isEmpty else { return [] }
+        let names = routineNames
+        let todayDay = openDays.first { Calendar.current.isDateInToday(dayDate($0)) }
+        let nowHour = todayDay.map(hourFloor(on:)) ?? 0
+
+        let items = weekBlocks
+            .filter { openDays.contains($0.day) && !$0.withinRoutine && !$0.isAllDay && $0.durationHours > 0 }
+            .map { b in
+                TimeAdvisor.Item(
+                    id: b.dragToken, title: b.title, day: b.day, startHour: b.startHour,
+                    band: b.timeBand, duration: b.durationHours,
+                    // 캘린더가 정한 것 · 이미 회고한 것 · 루틴에서 온 줄 · 오늘 이미 시작한 것은 옮기자고 하지 않는다.
+                    locked: b.calendarEventID != nil || b.reviewStatus != nil || !b.isTodo(names)
+                        || (b.day == todayDay && b.startHour >= 0 && b.startHour < nowHour))
+            }
+        var fixedBusy: [DayOfWeek: [(Double, Double)]] = [:]
+        var softBusy: [DayOfWeek: [(Double, Double)]] = [:]
+        for day in openDays {
+            fixedBusy[day] = routineIntervals(on: day, flexible: false)
+            softBusy[day] = routineIntervals(on: day, flexible: true)
+        }
+        let history = allBlocks.filter { $0.isTodo(names) }.compactMap { TimeAdvisor.Past($0) }
+
+        return TimeAdvisor.proposals(items: items, fixedBusy: fixedBusy, softBusy: softBusy, openDays: openDays,
+                                     today: todayDay.map { ($0, nowHour) }, history: history)
     }
 
     /// 해당 요일에 숨긴(삭제한) 고정 루틴들 — 타임라인에 유령 블록으로 표시·되살리기용.
