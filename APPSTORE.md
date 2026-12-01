@@ -12,7 +12,7 @@
 ### 이름
 
 ```
-욕망의 무지개
+욕망의 무지개 - 타임블로킹 할 일
 ```
 
 ### 부제
@@ -23,10 +23,10 @@
 
 ### 키워드
 
-<!-- 이름(욕망, 무지개)·부제(5분, 단위, 쪼개는, 주간, 플래너) 낱말은 다시 적지 않는다. -->
+<!-- 이름(욕망, 무지개, 타임블로킹, 할, 일)·부제(5분, 단위, 쪼개는, 주간, 플래너) 낱말은 다시 적지 않는다. -->
 
 ```
-5분단위,작업쪼개기,할일쪼개기,하위작업,미루기방지,성인ADHD,타임블로킹,타임박싱,미루기,ADHD,과부하,위클리,번아웃,시간블록,일정시각화,작은목표,마감,스몰스텝
+5분단위,작업쪼개기,할일쪼개기,하위작업,미루기방지,성인ADHD,타임박싱,미루기,ADHD,과부하,위클리,번아웃,시간블록,일정시각화,작은목표,마감,스몰스텝,투두리스트,시간관리,위젯
 ```
 
 ### 프로모션 텍스트
@@ -135,7 +135,7 @@ https://m1zz.github.io/ScheduleDensity/
 ### 이름
 
 ```
-Rainbow of Desire
+Rainbow of Desire: Time Blocks
 ```
 
 ### 부제
@@ -252,7 +252,7 @@ Privacy Policy: https://m1zz.github.io/ScheduleDensity/en/privacy.html
 ### 이름
 
 ```
-Rainbow of Desire
+Rainbow of Desire: Time Blocks
 ```
 
 ### 부제
@@ -264,7 +264,7 @@ Task Breakdown & Week Planner
 ### 키워드
 
 ```
-to-do,list,adhd,weekly,overview,timeboxing,time,blocking,subtask,checklist,schedule,focus,organiser
+to-do,list,adhd,weekly,overview,timeboxing,blocking,subtask,checklist,schedule,focus,organiser,steps
 ```
 
 ### 프로모션 텍스트
@@ -367,7 +367,7 @@ Privacy Policy: https://m1zz.github.io/ScheduleDensity/en/privacy.html
 ### 이름
 
 ```
-欲望彩虹
+欲望彩虹：時間管理待辦清單
 ```
 
 ### 부제
@@ -379,7 +379,7 @@ Privacy Policy: https://m1zz.github.io/ScheduleDensity/en/privacy.html
 ### 키워드
 
 ```
-待辦事項,待辦清單,清單,任務管理,任務清單,工作清單,週計畫,計畫表,規劃,行事曆,時間管理,專注,拖延,ADHD,小工具,子任務,時間塊,碎片時間,生產力,效率,計時器,倒數,截止日,提醒
+待辦事項,任務管理,任務清單,工作清單,週計畫,計畫表,規劃,行事曆,專注,拖延,ADHD,小工具,子任務,時間塊,碎片時間,生產力,效率,計時器,倒數,截止日,提醒,週計劃,行程表,日程,自律,時程
 ```
 
 ### 프로모션 텍스트
@@ -2445,7 +2445,7 @@ Rainbow of Desire: แพลนเนอร์
 ### 키워드
 
 ```
-สิ่งที่ต้องทำ,ตารางงาน,จัดการเวลา,ปฏิทิน,วิดเจ็ต,สมาธิ,ADHD,ผัดวันประกันพรุ่ง,กิจวัตร,ตัวจับเวลา
+สิ่งที่ต้องทำ,ตารางงาน,จัดการเวลา,ปฏิทิน,วิดเจ็ต,สมาธิ,ADHD,ผัดวันประกันพรุ่ง,กิจวัตร,ตัวจับเวลา,todo,วางแผน,ตารางสัปดาห์
 ```
 
 ### 프로모션 텍스트
