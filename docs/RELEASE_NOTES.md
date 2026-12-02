@@ -1,5 +1,182 @@
 # 릴리즈 노트
 
+## 2026.49.1
+
+### 앱스토어 (한국어)
+
+언제 하면 좋을지 시간을 추천해 드려요
+맥 앱이 켜자마자 꺼지던 문제를 고쳤어요
+Siri 단축어를 모든 언어로 부를 수 있어요
+겹치는 정보를 덜어 화면이 깔끔해졌어요
+
+### App Store (English)
+
+Suggestions for when to fit things in
+The Mac app no longer quits at launch
+Siri shortcuts work in every language
+Cleaner screens with less repeated info
+
+### App Store (en-GB)
+
+Suggestions for when to fit things in
+The Mac app no longer quits at launch
+Siri shortcuts work in every language
+Cleaner screens with less repeated info
+
+### App Store (zh-Hant)
+
+會建議你什麼時候安排最合適
+修正 Mac 版一開啟就關閉的問題
+Siri 捷徑現在支援所有語言
+減少重複資訊，畫面更清爽
+
+### App Store (zh-Hans)
+
+会建议你什么时候安排最合适
+修复 Mac 版一打开就退出的问题
+Siri 快捷指令现已支持所有语言
+减少重复信息，界面更清爽
+
+### App Store (Japanese)
+
+いつやると良いか時間を提案します
+Mac版が起動直後に終了する問題を修正
+Siriショートカットが全言語で使えます
+重複表示を減らし画面がすっきり
+
+### App Store (German)
+
+Vorschläge, wann etwas am besten passt
+Mac-App schließt nicht mehr beim Start
+Siri-Kurzbefehle in allen Sprachen
+Übersichtlicher, ohne doppelte Infos
+
+### App Store (Spanish)
+
+Te sugerimos cuándo hacer cada cosa
+La app de Mac ya no se cierra al abrir
+Atajos de Siri en todos los idiomas
+Pantallas más limpias, sin repeticiones
+
+### App Store (French)
+
+Des suggestions pour caser vos tâches
+L’app Mac ne se ferme plus au lancement
+Raccourcis Siri dans toutes les langues
+Écrans plus clairs, moins de doublons
+
+### App Store (Italian)
+
+Ti suggeriamo quando fare ogni cosa
+L’app Mac non si chiude più all’avvio
+Comandi Siri in tutte le lingue
+Schermate più pulite, meno ripetizioni
+
+### App Store (pt-BR)
+
+Sugestões de quando encaixar cada coisa
+O app de Mac não fecha mais ao abrir
+Atalhos da Siri em todos os idiomas
+Telas mais limpas, sem repetições
+
+### App Store (Russian)
+
+Подскажем, когда лучше заняться делом
+Mac-версия больше не вылетает
+Быстрые команды Siri на всех языках
+Чище экраны, меньше повторов
+
+### App Store (Czech)
+
+Navrhneme, kdy se do čeho pustit
+Aplikace pro Mac už nepadá při spuštění
+Zkratky Siri ve všech jazycích
+Přehlednější obrazovky bez opakování
+
+### App Store (Danish)
+
+Forslag til, hvornår du kan nå tingene
+Mac-appen lukker ikke længere ved start
+Siri-genveje på alle sprog
+Renere skærme uden gentagelser
+
+### App Store (Greek)
+
+Προτάσεις για το πότε να κάνεις κάτι
+Η εφαρμογή Mac δεν κλείνει πια
+Συντομεύσεις Siri σε όλες τις γλώσσες
+Πιο καθαρές οθόνες χωρίς επαναλήψεις
+
+### App Store (Finnish)
+
+Ehdotuksia, milloin tehdä mitäkin
+Mac-sovellus ei enää kaadu avattaessa
+Siri-oikotiet kaikilla kielillä
+Selkeämmät näkymät ilman toistoa
+
+### App Store (Indonesian)
+
+Saran waktu terbaik untuk tiap hal
+Aplikasi Mac tak lagi tertutup sendiri
+Pintasan Siri di semua bahasa
+Layar lebih rapi tanpa info berulang
+
+### App Store (Norwegian)
+
+Forslag til når du bør gjøre ting
+Mac-appen lukkes ikke ved oppstart
+Siri-snarveier på alle språk
+Ryddigere skjermer uten gjentakelser
+
+### App Store (Dutch)
+
+Suggesties voor wanneer je iets doet
+Mac-app sluit niet meer bij het openen
+Siri-opdrachten in alle talen
+Rustigere schermen zonder herhaling
+
+### App Store (Polish)
+
+Podpowiemy, kiedy najlepiej coś zrobić
+Aplikacja na Maca już się nie zamyka
+Skróty Siri we wszystkich językach
+Czystsze ekrany bez powtórzeń
+
+### App Store (Swedish)
+
+Förslag på när du kan hinna med saker
+Mac-appen stängs inte längre vid start
+Siri-genvägar på alla språk
+Renare skärmar utan upprepningar
+
+### App Store (Thai)
+
+แนะนำเวลาที่เหมาะกับแต่ละงาน
+แก้แอป Mac ที่ปิดเองทันทีเมื่อเปิด
+ใช้คำสั่งลัด Siri ได้ทุกภาษา
+หน้าจอสะอาดตา ข้อมูลไม่ซ้ำกัน
+
+### App Store (Turkish)
+
+Ne zaman yapacağına dair öneriler
+Mac uygulaması artık açılışta kapanmıyor
+Siri kestirmeleri tüm dillerde
+Tekrarsız, daha sade ekranlar
+
+### App Store (Vietnamese)
+
+Gợi ý thời điểm phù hợp để làm việc
+Ứng dụng Mac không còn tắt ngay khi mở
+Phím tắt Siri dùng được mọi ngôn ngữ
+Màn hình gọn hơn, bớt thông tin lặp
+
+### App Store (Arabic)
+
+نقترح عليك أنسب وقت لكل مهمة
+لم يعد تطبيق Mac يُغلق عند فتحه
+اختصارات Siri تعمل بكل اللغات
+شاشات أوضح دون معلومات مكررة
+
 ## 1.2.3
 
 ### 앱스토어 (한국어)
