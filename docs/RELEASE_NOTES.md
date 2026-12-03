@@ -1,5 +1,132 @@
 # 릴리즈 노트
 
+## 2026.49.2
+
+### 앱스토어 (한국어)
+
+맥에서 캘린더 설정을 바로 찾을 수 있어요
+고른 캘린더가 없으면 먼저 알려 드려요
+
+### App Store (English)
+
+Mac calendar settings are easier to find
+Shows a hint when no calendar is chosen
+
+### App Store (en-GB)
+
+Mac calendar settings are easier to find
+Shows a hint when no calendar is chosen
+
+### App Store (zh-Hant)
+
+Mac 版更容易找到行事曆設定
+尚未選擇行事曆時會提醒你
+
+### App Store (zh-Hans)
+
+Mac 版更容易找到日历设置
+尚未选择日历时会提醒你
+
+### App Store (Japanese)
+
+Mac版でカレンダー設定が見つけやすく
+カレンダー未選択のときにお知らせします
+
+### App Store (German)
+
+Mac: Kalenderoptionen leichter zu finden
+Hinweis, wenn kein Kalender gewählt ist
+
+### App Store (Spanish)
+
+Ajustes de calendario más a mano en Mac
+Aviso si aún no has elegido calendario
+
+### App Store (French)
+
+Mac : calendrier plus facile à régler
+Rappel si aucun calendrier n’est choisi
+
+### App Store (Italian)
+
+Mac: impostazioni calendario più facili
+Avviso se non hai scelto un calendario
+
+### App Store (pt-BR)
+
+Ajustes de calendário mais fáceis no Mac
+Aviso se nenhum calendário foi escolhido
+
+### App Store (Russian)
+
+Настройки календаря на Mac найти проще
+Подскажем, если календарь не выбран
+
+### App Store (Czech)
+
+Nastavení kalendáře na Macu najdete snáz
+Upozorníme, když není vybrán kalendář
+
+### App Store (Danish)
+
+Kalenderindstillinger er nemmere på Mac
+Besked, hvis ingen kalender er valgt
+
+### App Store (Greek)
+
+Πιο εύκολες ρυθμίσεις ημερολογίου σε Mac
+Υπόδειξη αν δεν επιλέχθηκε ημερολόγιο
+
+### App Store (Finnish)
+
+Macin kalenteriasetukset helpommin esiin
+Vihje, jos kalenteria ei ole valittu
+
+### App Store (Indonesian)
+
+Pengaturan kalender di Mac lebih mudah
+Ada petunjuk jika kalender belum dipilih
+
+### App Store (Norwegian)
+
+Kalenderinnstillinger er enklere på Mac
+Beskjed hvis ingen kalender er valgt
+
+### App Store (Dutch)
+
+Agenda-instellingen makkelijker op Mac
+Melding als er geen agenda is gekozen
+
+### App Store (Polish)
+
+Ustawienia kalendarza na Macu pod ręką
+Podpowiedź, gdy nie wybrano kalendarza
+
+### App Store (Swedish)
+
+Kalenderinställningar enklare på Mac
+Tips om ingen kalender är vald
+
+### App Store (Thai)
+
+หาการตั้งค่าปฏิทินบน Mac ได้ง่ายขึ้น
+แจ้งให้ทราบเมื่อยังไม่ได้เลือกปฏิทิน
+
+### App Store (Turkish)
+
+Mac’te takvim ayarları artık daha kolay
+Takvim seçilmediyse ipucu gösterilir
+
+### App Store (Vietnamese)
+
+Dễ tìm cài đặt lịch hơn trên Mac
+Nhắc bạn khi chưa chọn lịch nào
+
+### App Store (Arabic)
+
+إعدادات التقويم أسهل وصولًا على Mac
+ننبهك إذا لم تختر أي تقويم بعد
+
 ## 2026.49.1
 
 ### 앱스토어 (한국어)
