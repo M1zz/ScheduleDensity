@@ -12,6 +12,10 @@ struct SettingsView: View {
 
     /// '처음 안내 다시 보기' — 부르는 쪽이 설정을 닫고 온보딩을 연다.
     var onReplayOnboarding: () -> Void = { }
+
+    /// **캘린더 칸을 맨 위에 세운다.** '캘린더에서 가져오기'가 권한 · 고른 캘린더가 없어
+    /// 여기로 보냈을 때다 — 칸이 긴 설정의 한참 아래에 있으면 사람은 그냥 설정이 열렸다고 읽는다.
+    var leadsWithCalendar = false
     @State private var featureStage = FeatureStage.shared
 
     @AppStorage("hideSleepInTimeline") private var hideSleepInTimeline = false
@@ -83,6 +87,8 @@ struct SettingsView: View {
 
             NavigationStack {
             Form {
+                if leadsWithCalendar { calendarSection }
+
                 // 맨 위에 둔다 — 화면 글자를 못 읽는 사람이 가장 먼저 찾는 자리다 (→ AppLanguage.swift).
                 // 글자는 번역하지 않고 두 말로 적는다. 어느 쪽 사람이든 여기가 언어 자리인 줄 안다.
                 // 언어가 23개라 한 줄씩 늘어놓으면 설정 첫 화면이 언어로 다 찬다 — 고르개 하나로 접는다.
@@ -245,7 +251,7 @@ struct SettingsView: View {
 
                 schemaPrimerSection
 
-                calendarSection
+                if !leadsWithCalendar { calendarSection }
 
                 purchaseSection
 

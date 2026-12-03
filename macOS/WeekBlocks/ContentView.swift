@@ -58,6 +58,8 @@ struct ContentView: View {
     @State private var showingWeekCopy = false
     @State private var purchases = PurchaseManager.shared
     @State private var showingSettings = false
+    /// 설정을 캘린더 칸부터 여는가 (→ importFromCalendar). 닫히면 되돌린다.
+    @State private var settingsLeadsWithCalendar = false
     @State private var showingSampleAlert = false
     /// 처음 켠 사람에게 앱을 건네는 자리 (→ OnboardingView.swift).
     /// 메뉴 막대(도움말)에서도 같은 자리를 열기에 스토어를 가운데에 둔다.
@@ -544,7 +546,7 @@ struct ContentView: View {
         }) {
             IPhoneCompanionSheet()
         }
-        .sheet(isPresented: $showingSettings) {
+        .sheet(isPresented: $showingSettings, onDismiss: { settingsLeadsWithCalendar = false }) {
             SettingsView(scheduleSnapshots: {
                 ScheduleSnapshotBuilder.snapshots(routines: routines, allBlocks: allBlocks, currentWeek: selectedWeek)
             }, onReplayOnboarding: {
@@ -552,7 +554,7 @@ struct ContentView: View {
                 didDismissNextStep = false
                 showingSettings = false
                 onboarding.present()
-            })
+            }, leadsWithCalendar: settingsLeadsWithCalendar)
         }
         .alert("샘플 데이터 추가", isPresented: $showingSampleAlert) {
             Button("추가") { addSampleData() }
@@ -1903,6 +1905,7 @@ struct ContentView: View {
     private func importFromCalendar() {
         let bridge = CalendarBridge.shared
         guard bridge.hasAccess, !bridge.selectedIDs.isEmpty else {
+            settingsLeadsWithCalendar = true
             showingSettings = true
             return
         }
