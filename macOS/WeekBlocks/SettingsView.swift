@@ -402,6 +402,12 @@ struct SettingsView: View {
     ///
     /// ⚠️ 아무것도 안 고르면 **아무것도 안 가져온다.** 전부 가져오는 쪽을 기본으로 두면
     ///    개인 일정이 주간 계획에 통째로 쏟아진다.
+    /// 고른 캘린더가 하나도 없는가. 고른 것이 이 맥에서 사라진 경우도 없는 것으로 친다.
+    private var nothingChosen: Bool {
+        _ = calendars.changeTick   // 스위치를 누르면 다시 읽는다 — 고른 것은 UserDefaults에 있다.
+        return !calendars.importableCalendars.contains { calendars.isSelected($0) }
+    }
+
     @ViewBuilder
     private var calendarSection: some View {
         Section {
@@ -411,6 +417,14 @@ struct SettingsView: View {
                         .font(.caption)
                         .foregroundStyle(.secondary)
                 } else {
+                    // 아무것도 안 고르면 아무것도 안 가져온다 — 그 말을 스위치 위에 적는다.
+                    // 스위치 목록만 서 있으면 사람은 이미 다 된 줄 안다. 같은 말이 아래
+                    // `failureMessage`로 서 있을 때는 두 번 적지 않는다.
+                    if calendars.failureMessage == nil, nothingChosen {
+                        Text("가져올 캘린더를 먼저 고르세요.")
+                            .font(.caption)
+                            .foregroundStyle(.orange)
+                    }
                     ForEach(calendars.importableCalendars, id: \.calendarIdentifier) { cal in
                         Toggle(isOn: Binding(
                             get: { calendars.isSelected(cal) },
@@ -508,6 +522,7 @@ struct SettingsView: View {
         .animation(Motion.disclose, value: calendars.hasAccess)
         .animation(Motion.disclose, value: calendars.calendars.count)
         .animation(Motion.disclose, value: calendars.failureMessage)
+        .animation(Motion.disclose, value: nothingChosen)
     }
 
     /// **지금 무엇을 쓰고 있는가, 그리고 산 것을 되찾는 자리.**
