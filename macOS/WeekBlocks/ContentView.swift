@@ -783,7 +783,7 @@ struct ContentView: View {
             Text(scope == .day ? daySubtitle : weekSubtitle)
                 .contentTransition(.opacity)
                 .font(.callout.weight(.medium))
-                .foregroundStyle(isAtNow ? Color.red : .secondary)
+                .foregroundStyle(isAtNow ? Color.readableRed : .secondary)
                 .fixedSize()
                 .padding(.leading, 2)
 
@@ -2756,4 +2756,14 @@ private struct UndoWiring: ViewModifier {
         let value = undoManager?.canUndo ?? false
         if value != canUndo { canUndo = value }
     }
+}
+
+extension Color {
+    /// 작은 글자에 쓰는 빨강. 밝은 화면의 시스템 빨강은 회색 바탕 위에서 대비가 모자라(약 3.8:1)
+    /// 한 단계 어둡게 쓴다. 어두운 화면에서는 시스템 빨강이 이미 충분히 밝다.
+    static let readableRed = Color(nsColor: NSColor(name: nil) { appearance in
+        appearance.bestMatch(from: [.darkAqua, .aqua]) == .darkAqua
+            ? .systemRed
+            : NSColor(srgbRed: 0.76, green: 0.10, blue: 0.09, alpha: 1)
+    })
 }

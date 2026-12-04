@@ -47,10 +47,11 @@ final class WeekBlocksUITests: XCTestCase {
         XCTAssertTrue(window.waitForExistence(timeout: 10))
 
         // 주 넘기기 — 화살표 단추에 단 이름(지난주·다음 주)으로 찾는다.
-        let next = app.buttons["다음 주"]
+        // 마지막에 본 보기(일간 · 주간)로 켜지므로 어느 쪽 이름이든 찾는다.
+        let next = app.buttons.matching(NSPredicate(format: "label IN %@", ["다음 주", "다음 날"])).firstMatch
         XCTAssertTrue(next.waitForExistence(timeout: 5))
         next.click()
-        app.buttons["지난주"].click()
+        app.buttons.matching(NSPredicate(format: "label IN %@", ["지난주", "전날"])).firstMatch.click()
 
         // 회고 — 툴바에서 열고 닫는다.
         let reflection = app.toolbars.buttons["회고"]
@@ -64,7 +65,8 @@ final class WeekBlocksUITests: XCTestCase {
         XCTAssertTrue(advice.waitForExistence(timeout: 5))
         advice.click()
         XCTAssertTrue(app.staticTexts["지금은 옮길 것이 없습니다"].waitForExistence(timeout: 5))
-        app.buttons["닫기"].click()
+        // 안내 띠의 X 도 "닫기" 라 시트 안의 것으로 짚는다.
+        app.sheets.buttons["닫기"].firstMatch.click()
         XCTAssertFalse(app.staticTexts["지금은 옮길 것이 없습니다"].waitForExistence(timeout: 2))
 
         // 설정 — 열고, 주간 계획 묶음이 서 있는지 보고, 완료로 닫는다.
@@ -79,7 +81,18 @@ final class WeekBlocksUITests: XCTestCase {
     }
 
     func testAccessibilityAudit() throws {
+        // 걸린 것을 한 번에 다 보이게 — 첫 문제에서 멈추면 하나씩 고치며 여러 번 돌려야 한다.
+        continueAfterFailure = true
         XCTAssertTrue(app.windows.firstMatch.waitForExistence(timeout: 10))
-        try app.performAccessibilityAudit()
+        try app.performAccessibilityAudit { issue in
+            // 마우스가 올라가 있으면 뜨는 도움말 풍선은 시스템이 그린다 — 앱의 요소가 아니다.
+            // 걸러 내는 것은 사람이 짚지 않는 것뿐이다.
+            //  - 도움말 풍선: 마우스가 올라가 있으면 시스템이 그린다.
+            //  - 이름 없는 묶음(창 전체 · 나뉜 칸): 안의 요소들이 저마다 이름을 갖고, 묶음 자체는 읽히지 않는다.
+            print("AUDIT", issue.auditType.rawValue, issue.compactDescription, issue.element?.label ?? "-", issue.element?.frame ?? .zero)
+            guard let type = issue.element?.elementType else { return false }
+            if type == .helpTag { return true }
+            return issue.auditType == .sufficientElementDescription && (type == .group || type == .splitGroup)
+        }
     }
 }
