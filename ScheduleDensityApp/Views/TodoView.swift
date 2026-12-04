@@ -454,9 +454,9 @@ struct TodoView: View {
                         // '우유 사 오기'는 5분에 집는 줄이고, 화면이 그렇게 보여야 한다.
                         .listRowBackground(isFragment(item, tree: tree) ? Self.markedTint : Self.errandTint)
                         .swipeActions(edge: .leading) { markButton(for: item, tree: tree) }
+                        .asksToDeleteOnSwipe { askToDelete(item, tree: tree) }
                         .contextMenu { itemMenu(for: item, tree: tree) }
                 }
-                .onDelete { delete(errands, at: $0, tree: tree) }
 
                 // 5. 시간을 잡은 일 — 바탕색 그대로.
                 ForEach(items) { item in
@@ -475,9 +475,9 @@ struct TodoView: View {
                         //    답한다. 손끝에서 정할 일이 둘을 넘으면 스와이프는 메뉴가 되고,
                         //    메뉴는 열 때마다 읽어야 한다.
                         .swipeActions(edge: .leading) { markButton(for: item, tree: tree) }
+                        .asksToDeleteOnSwipe { askToDelete(item, tree: tree) }
                         .contextMenu { itemMenu(for: item, tree: tree) }
                 }
-                .onDelete { delete(items, at: $0, tree: tree) }
 
                 // 6. 완료 — 목록에는 줄 하나만 남기고 상세로 넘긴다. 끝난 일은
                 //    '없어진 게 아니라는 것'만 확인하면 되는 것이라, 이번 주 목록에서
@@ -907,8 +907,9 @@ struct TodoView: View {
                     FamilyTodoRow(todo: todo) { t in
                         toggleShared(t)
                     }
+                    // 서버에서 지워진 뒤에야 줄이 빠진다 — 묻는 자리와 같은 단추를 쓴다.
+                    .asksToDeleteOnSwipe { Task { await family.delete(todo) } }
                 }
-                .onDelete(perform: sharedDeleteAction(from: open))
 
                 if family.isSharing || !family.items.isEmpty {
                     newTodoRow
@@ -923,8 +924,8 @@ struct TodoView: View {
                         FamilyTodoRow(todo: todo) { t in
                             toggleShared(t)
                         }
+                        .asksToDeleteOnSwipe { Task { await family.delete(todo) } }
                     }
-                    .onDelete(perform: sharedDeleteAction(from: done))
                 }
             }
         }
@@ -966,13 +967,6 @@ struct TodoView: View {
     }
 
     /// 함께 보는 목록에서 지우기.
-    private func sharedDeleteAction(from source: [FamilyTodo]) -> (IndexSet) -> Void {
-        return { offsets in
-            let victims = offsets.map { source[$0] }
-            Task { for v in victims { await family.delete(v) } }
-        }
-    }
-
     private var familyShareMenu: some View {
         Menu {
             switch family.mode {
@@ -1379,11 +1373,6 @@ struct TodoView: View {
 
     /// 할 일을 지운다. **미는 것도 메뉴에서 누르는 것도 같은 물음을 지난다** —
     /// 한쪽만 조용히 지우면 어느 손짓이 되돌릴 수 없는 것인지 알 수 없게 된다.
-    private func delete(_ items: [BacklogItem], at offsets: IndexSet, tree: TodoTree) {
-        guard let index = offsets.first else { return }
-        askToDelete(items[index], tree: tree)
-    }
-
     /// 무엇이 함께 없어지는지 세어서 묻고, 답하면 지운다 (→ TodoDeletion.swift).
     private func askToDelete(_ item: BacklogItem, tree: TodoTree) {
         deletionRequest = TodoDeletionRequest(

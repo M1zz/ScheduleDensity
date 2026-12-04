@@ -113,11 +113,13 @@ struct EventManagementView: View {
                                 .listRowInsets(EdgeInsets(top: 8, leading: 16, bottom: 8, trailing: 16))
                                 .listRowBackground(Color.clear)
                                 .swipeActions(edge: .trailing, allowsFullSwipe: true) {
-                                    Button(role: .destructive) {
+                                    // 역할(.destructive)을 주지 않는다 — 바로 지우지 않는 자리라, 주면 목록이 줄을 먼저 빼서 죽는다 (→ TodoDeletion.swift).
+                                    Button {
                                         deleteEvent(event)
                                     } label: {
                                         Label("삭제", systemImage: "trash")
                                     }
+                                    .tint(.red)
                                 }
                         }
                     }

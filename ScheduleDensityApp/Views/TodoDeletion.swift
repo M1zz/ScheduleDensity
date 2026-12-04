@@ -81,6 +81,22 @@ struct TodoDeletionRequest: Identifiable {
 }
 
 extension View {
+    /// 왼쪽으로 밀면 나오는 '삭제'. **묻고 나서 지우는 자리는 전부 이것을 쓴다.**
+    ///
+    /// ⚠️ `.onDelete` 나 `Button(role: .destructive)` 를 쓰지 말 것. 둘 다 누르는 순간
+    ///    목록이 그 줄을 **먼저 빼 버린다** — 우리는 그때 지우지 않고 물어보기만 하므로
+    ///    목록이 아는 줄 수와 실제 줄 수가 어긋나고, 답한 뒤 진짜로 지울 때
+    ///    UICollectionView 가 "줄 수가 안 맞는다"며 앱을 죽인다 (밀어서 지우면 죽던 것).
+    ///    역할 없는 단추에 빨간색만 입히면 목록은 손대지 않고 기다린다.
+    func asksToDeleteOnSwipe(_ ask: @escaping () -> Void) -> some View {
+        swipeActions(edge: .trailing, allowsFullSwipe: false) {
+            Button(action: ask) {
+                Label("삭제", systemImage: "trash")
+            }
+            .tint(.red)
+        }
+    }
+
     /// 할 일 삭제 확인. 네 자리가 같은 말을 하도록 여기 한 곳에서 낸다.
     func confirmsTodoDeletion(_ request: Binding<TodoDeletionRequest?>) -> some View {
         modifier(TodoDeletionConfirm(request: request))

@@ -151,11 +151,13 @@ struct ScheduleShareView: View {
                         }
                     }
                     .swipeActions {
-                        Button(role: .destructive) {
+                        // 역할(.destructive)을 주지 않는다 — 바로 지우지 않는 자리라, 주면 목록이 줄을 먼저 빼서 죽는다 (→ TodoDeletion.swift).
+                        Button {
                             Task { await store.leave(group) }
                         } label: {
                             Label("나가기", systemImage: "rectangle.portrait.and.arrow.right")
                         }
+                        .tint(.red)
                     }
                 }
             }

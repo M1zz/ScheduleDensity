@@ -502,9 +502,7 @@ struct TodoDetailView: View {
                 }
                 .accessibilityElement(children: .combine)
                 .accessibilityValue(step.isCompleted ? Text("완료") : Text(verbatim: ""))
-            }
-            .onDelete { offsets in
-                for index in offsets { remove(steps[index]) }
+                .asksToDeleteOnSwipe { remove(step) }
             }
 
             HStack(spacing: 10) {
@@ -998,13 +996,19 @@ struct TodoDetailView: View {
                             : TodoSplitAdvisor.advice(title: row.item.title,
                                                       durationHours: row.item.durationHours,
                                                       pick: row.item.fragmentPick),
-                        onToggle: { toggle(row.item) })
+                        onToggle: { toggle(row.item) },
+                        // 줄을 누르면 고치는 시트가 열린다. 전에는 왼쪽으로 밀어야만 열려서,
+                        // 그 손짓을 모르는 사람은 적어 둔 단계를 고칠 길이 없었다.
+                        onEdit: { editing = row.item })
                     .swipeActions(edge: .trailing) {
-                        Button(role: .destructive) {
+                        // 역할(.destructive)을 주지 않는다 — 주면 묻기도 전에 목록이 줄을 뺀다
+                        // (→ TodoDeletion.swift `asksToDeleteOnSwipe`).
+                        Button {
                             remove(row.item)
                         } label: {
                             Label("삭제", systemImage: "trash")
                         }
+                        .tint(.red)
                         Button {
                             editing = row.item
                         } label: {
@@ -1284,6 +1288,8 @@ private struct StepRow: View {
     /// 두 질문의 판정. 묶음 단계면 nil.
     let advice: StepAdvice?
     let onToggle: () -> Void
+    /// 동그라미 밖을 누르면 이 단계를 고친다.
+    let onEdit: () -> Void
 
     var body: some View {
         HStack(spacing: 10) {
@@ -1343,6 +1349,9 @@ private struct StepRow: View {
             }
         }
         .padding(.vertical, 4)
+        // 동그라미(끝내기)는 제 단추가 먼저 받는다. 그 밖의 줄 전체가 '고치기'다.
+        .contentShape(Rectangle())
+        .onTapGesture(perform: onEdit)
         .listRowBackground(isCurrent ? Color.orange.opacity(0.08) : nil)
     }
 }

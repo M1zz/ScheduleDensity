@@ -41,8 +41,8 @@ struct DoneTodosView: View {
             Section {
                 ForEach(done) { item in
                     row(item)
+                        .asksToDeleteOnSwipe { delete(item) }
                 }
-                .onDelete(perform: delete)
             } footer: {
                 if done.isEmpty {
                     Text("이번 주에 끝낸 일이 아직 없습니다.")
@@ -94,10 +94,8 @@ struct DoneTodosView: View {
 
     /// 끝낸 것을 지운다. 목록에서 지우는 것과 같은 물음을 지난다
     /// (→ TodoDeletion.swift). 전에는 여기서만 무지개 줄을 안 지웠다.
-    private func delete(at offsets: IndexSet) {
-        guard let index = offsets.first else { return }
+    private func delete(_ item: BacklogItem) {
         let tree = TodoTree(allItems)
-        let item = done[index]
         deletionRequest = TodoDeletionRequest(
             title: String(localized: "'\(item.title)' 삭제"),
             message: TodoDeletion.message(for: item, tree: tree, hasRainbowLine: false)

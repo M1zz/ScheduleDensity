@@ -38,11 +38,13 @@ struct CategoryManagerView: View {
                     ForEach(categories) { category in
                         row(category)
                             .swipeActions(edge: .trailing) {
-                                Button(role: .destructive) {
+                                // 역할(.destructive)을 주지 않는다 — 바로 지우지 않는 자리라, 주면 목록이 줄을 먼저 빼서 죽는다 (→ TodoDeletion.swift).
+                                Button {
                                     deleting = category
                                 } label: {
                                     Label("삭제", systemImage: "trash")
                                 }
+                                .tint(.red)
                             }
                     }
                     .onMove(perform: move)

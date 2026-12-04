@@ -3,6 +3,15 @@
 iOS 앱(ScheduleDensity)과 macOS 앱(WeekBlocks)을 하나의 Xcode 프로젝트에서
 두 개의 타깃으로 관리하는 "같은 패밀리" 구조.
 
+## ▶ 사용자 의견: 밀어서 지우면 죽는다 · 가운데 단계를 못 고친다 (2026-12-04, 시뮬레이터 UI 시험 통과 · 실기기 확인 안 함)
+- [x] 밀어서 지우면 죽던 것 — `.onDelete` / `Button(role: .destructive)` 는 누르는 순간 목록이 줄을 먼저 빼는데, 우리는 그때 물어보기만 해서 줄 수가 어긋났다 (UICollectionView 단언 실패). 역할 없는 빨간 단추 `asksToDeleteOnSwipe` 하나로 (→ `Views/TodoDeletion.swift`)
+- [x] 같은 꼴 전부: 할 일 목록 · 완료한 것 · 상세의 단계 · 시트의 세부 단계 · 공유 할 일 · 일정 목록 둘 · 분류 · 공유 나가기
+- [x] 단계 줄을 누르면 고치는 시트가 열린다 — 전에는 왼쪽으로 밀어야만 열렸다 (`StepRow.onEdit`)
+- [x] UI 시험 `testSwipeDeleteStepAndTodoDoesNotCrash` — 고치기 전에는 죽는 것을 재현, 고친 뒤 통과
+- [ ] 실기기 확인
+- [ ] 맥 앱에도 같은 꼴이 있는지 보기 (이번에는 아이폰만 고침)
+- [ ] 할 일 화면의 번개 줄(MarkedRow)은 밀어서 지울 수 없다 — 원래 그랬고 그대로 둠
+
 ## ▶ 추천을 눈에 띄게 (2026-12-01, 시뮬레이터 빌드 성공 · 실기기 확인 안 함 · 커밋 안 함)
 - [x] 일정 추가의 '최적의 날짜 추천받기'를 기간 칸 바로 아래로 올림 — 맨 아래라 있는 줄 모르고 지나쳤다
 - [x] 일정을 고칠 때도 추천이 보인다. 그때는 고치는 일정 자신의 몫을 빼고 셈한다 (`recommendScheduleSlots(excluding:)`)

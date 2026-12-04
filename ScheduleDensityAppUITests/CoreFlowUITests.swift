@@ -66,6 +66,65 @@ final class CoreFlowUITests: XCTestCase {
         close.tap()
     }
 
+    /// 사용자 의견: "밀어서 지우면 앱이 죽는다". 단계와 할 일을 밀어서 지워도 앱이 살아 있어야 한다.
+    func testSwipeDeleteStepAndTodoDoesNotCrash() throws {
+        let add = app.navigationBars.buttons["할 일 추가"]
+        XCTAssertTrue(add.waitForExistence(timeout: 15))
+        add.tap()
+        let field = app.textFields.firstMatch
+        XCTAssertTrue(field.waitForExistence(timeout: 5))
+        field.tap()
+        let title = "지우기 시험 \(Int(Date().timeIntervalSince1970) % 100_000)"
+        field.typeText(title + "\n")
+        XCTAssertTrue(app.staticTexts[title].waitForExistence(timeout: 5))
+        app.typeText("\n")
+
+        // 상세로 들어가 단계 셋을 적는다.
+        app.staticTexts[title].tap()
+        let stepField = app.textFields["세부 단계"]
+        XCTAssertTrue(stepField.waitForExistence(timeout: 5))
+        stepField.tap()
+        stepField.typeText("첫째\n")
+        app.typeText("둘째\n")
+        app.typeText("셋째\n")
+        app.typeText("\n")
+
+        // 가운데 단계를 고친다 — 줄을 누르면 고치는 시트가 열린다.
+        let middle = app.staticTexts["둘째"]
+        XCTAssertTrue(middle.waitForExistence(timeout: 5))
+        middle.tap()
+        let nameField = app.textFields["단계 이름"]
+        XCTAssertTrue(nameField.waitForExistence(timeout: 5), "가운데 단계를 눌러 고칠 수 있다")
+        nameField.tap()
+        app.typeText("고침")
+        app.navigationBars.buttons["완료"].tap()
+        // 커서가 이름의 어디에 서는지는 기기마다 달라, 고친 글자가 들어갔는지만 본다.
+        let edited = app.staticTexts.matching(NSPredicate(format: "label CONTAINS %@ AND label CONTAINS %@", "둘째", "고침")).firstMatch
+        XCTAssertTrue(edited.waitForExistence(timeout: 5), "고친 이름이 목록에 선다")
+
+        // 가운데 단계를 밀어서 지운다.
+        edited.swipeLeft()
+        app.buttons["삭제"].firstMatch.tap()
+        let confirm = app.alerts.buttons["삭제"]
+        XCTAssertTrue(confirm.waitForExistence(timeout: 5))
+        confirm.tap()
+        XCTAssertTrue(edited.waitForNonExistence(timeout: 5))
+        XCTAssertEqual(app.state, .runningForeground)
+
+        // 목록으로 돌아가 할 일 자체를 밀어서 지운다.
+        app.navigationBars.buttons.element(boundBy: 0).tap()
+        let row = app.buttons.matching(NSPredicate(format: "label CONTAINS %@", title)).firstMatch
+        XCTAssertTrue(row.waitForExistence(timeout: 5))
+        row.swipeLeft()
+        app.buttons["삭제"].firstMatch.tap()
+        let confirm2 = app.alerts.buttons["삭제"]
+        XCTAssertTrue(confirm2.waitForExistence(timeout: 5))
+        confirm2.tap()
+        XCTAssertTrue(row.waitForNonExistence(timeout: 5))
+        sleep(1)
+        XCTAssertEqual(app.state, .runningForeground)
+    }
+
     func testAccessibilityAuditOnMainScreens() throws {
         // 점검이 찾은 문제를 한 번에 다 보이게 한다(첫 문제에서 멈추면 하나씩 고치며 몇 번을 돌려야 한다).
         continueAfterFailure = true
