@@ -23,6 +23,10 @@ final class CoreFlowUITests: XCTestCase {
             "-hasSeenBoltOnboarding", "YES",
             "-hasSeenSplitOnboarding", "YES",
             "-lastSeenWhatsNewVersion", "1.1.14",
+            // 같은 기기에서 먼저 돈 첫 실행 시험(FirstRunUITests)이 남긴 단계를 덮는다 —
+            // 저장된 단계가 튜토리얼 · 집중이면 탭 막대가 없어 이 시험이 길을 못 찾는다.
+            "-firstRunStage", "full",
+            "-LeeoSaleOff", "YES",
         ]
         app.launch()
     }
@@ -70,7 +74,14 @@ final class CoreFlowUITests: XCTestCase {
 
         app.tabBars.buttons["무지개"].tap()
         XCTAssertTrue(settingsButton.waitForExistence(timeout: 10))
-        try app.performAccessibilityAudit(for: auditTypes, issueHandler)
+        // 무지개는 칸이 천 개가 넘어, 모든 점검을 한 번에 돌리면 "시간 안에 못 끝냄"으로 떨어진다
+        // (일정이 있을 때). 같은 점검을 종류별로 나눠 돌린다 — 보는 것은 그대로다.
+        let kinds: [XCUIAccessibilityAuditType] = [.contrast, .elementDetection, .hitRegion,
+                                                   .sufficientElementDescription, .dynamicType,
+                                                   .textClipped, .trait]
+        for kind in kinds {
+            try app.performAccessibilityAudit(for: kind, issueHandler)
+        }
     }
 
     /// 설정 단추. 맥 소개를 아직 안 봤으면 라벨이 "설정, 새로 볼 것 있음"이 된다.
