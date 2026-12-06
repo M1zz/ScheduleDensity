@@ -44,7 +44,8 @@ final class FamilyShareStore {
     private(set) var iCloudAvailable = true
     var errorMessage: String? = nil
 
-    private let container = CKContainer(identifier: FamilyShareStore.containerID)
+    /// 켤 때 메인에서 만들면 워치독에 죽을 수 있어, 처음 쓸 때 만든다.
+    @ObservationIgnored private lazy var container = CKContainer(identifier: FamilyShareStore.containerID)
     private var zoneID = CKRecordZone.ID(zoneName: FamilyShareStore.zoneName)
     private var zoneExists = false
     /// 서버 시스템 필드 보존용 원본 레코드 캐시.

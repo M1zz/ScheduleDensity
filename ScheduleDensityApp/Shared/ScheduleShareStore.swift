@@ -59,7 +59,8 @@ final class ScheduleShareStore {
     private(set) var iCloudAvailable = true
     var errorMessage: String? = nil
 
-    private let container = CKContainer(identifier: ScheduleShareStore.containerID)
+    /// 켤 때 메인에서 만들면 워치독에 죽을 수 있어, 처음 쓸 때 만든다.
+    @ObservationIgnored private lazy var container = CKContainer(identifier: ScheduleShareStore.containerID)
     private let myZoneID = CKRecordZone.ID(zoneName: ScheduleShareStore.zoneName)
     private var myZoneExists = false
 

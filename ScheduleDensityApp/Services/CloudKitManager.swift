@@ -32,10 +32,13 @@ class CloudKitManager {
 
     // 앱 전체가 쓰는 메인 컨테이너로 통일 (Mac WeekBlocks·공유·할 일과 동일).
     // 과거 기본 컨테이너(iCloud.com.example.ScheduleDensityApp)는 placeholder 도메인이라 폐기.
-    private let container = CKContainer(identifier: "iCloud.com.devkoan.ScheduleDensity")
+    // ⚠️ CKContainer(identifier:) 를 메인에서 만들면 켤 때 워치독에 죽을 수 있다.
+    //    static let 은 처음 부를 때 한 번만(스레드 안전하게) 만들어지고, 첫 부름은 아래 백그라운드에서 한다.
+    private static let cloudContainer = CKContainer(identifier: "iCloud.com.devkoan.ScheduleDensity")
+    private var container: CKContainer { Self.cloudContainer }
 
     private init() {
-        checkAccountStatus()
+        DispatchQueue.global(qos: .utility).async { [weak self] in self?.checkAccountStatus() }
     }
 
     // iCloud 계정 상태 확인

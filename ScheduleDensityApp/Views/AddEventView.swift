@@ -444,7 +444,8 @@ struct AddEventView: View {
             NavigationStack {
                 VStack {
                     DatePicker("날짜 선택", selection: $newExceptionDate,
-                              in: startDate...endDate,
+                              // 불러온 일정의 날짜가 뒤집혀 있어도 범위를 만들다 죽지 않게
+                              in: startDate...max(startDate, endDate),
                               displayedComponents: .date)
                         .datePickerStyle(.graphical)
                         .padding()

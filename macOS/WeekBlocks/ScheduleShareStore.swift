@@ -89,7 +89,8 @@ final class ScheduleShareStore {
     private(set) var iCloudAvailable = true
     var errorMessage: String? = nil
 
-    private let container = CKContainer(identifier: ScheduleShareStore.containerID)
+    /// 켤 때 메인에서 만들면 멈출 수 있어, 처음 쓸 때 만든다.
+    @ObservationIgnored private lazy var container = CKContainer(identifier: ScheduleShareStore.containerID)
     /// 내 개인 DB의 공유용 존.
     private let ownerZoneID = CKRecordZone.ID(zoneName: ScheduleShareStore.zoneName)
     private var ownerZoneExists = false
