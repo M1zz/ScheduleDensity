@@ -13,6 +13,7 @@
 
 import AppIntents
 import CoreSpotlight
+import CoreTransferable
 import Foundation
 
 struct AddTodoIntent: AppIntent {
@@ -97,6 +98,13 @@ struct TodoEntity: AppEntity {
 
 @available(macOS 15.0, *)
 extension TodoEntity: IndexedEntity {}
+
+/// 단축어에서 글로 넘기면 할 일 제목이 간다.
+extension TodoEntity: Transferable {
+    static var transferRepresentation: some TransferRepresentation {
+        ProxyRepresentation(exporting: \.title)
+    }
+}
 
 struct TodoEntityQuery: EntityStringQuery {
     @MainActor
