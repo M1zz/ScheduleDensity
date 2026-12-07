@@ -14,6 +14,7 @@
 //
 
 import SwiftUI
+import LeeoKit
 import SwiftData
 import TipKit
 
@@ -191,6 +192,14 @@ struct TodoDetailView: View {
         }
         // 입력이 목록 안에 있으므로 스크롤로 키보드를 바로 내리면 적다가 끊긴다.
         .scrollDismissesKeyboard(.interactively)
+        #if DEBUG
+        .task {
+            // 스크린샷용 (→ SeatDemo).
+            guard SeatDemo.isOn, SeatDemo.open == "ask" else { return }
+            try? await Task.sleep(for: .milliseconds(900))
+            editing = tree.leaves(of: root).first
+        }
+        #endif
         .sheet(item: $editing) { item in
             // 묶음은 시간도 조각 판정도 제 것이 없다 — 시간은 아래 단계들의 합이고,
             // 판정은 그 안의 단계들이 답한다. 그래서 묶음에서는 이름과 자리만 고친다.
@@ -1374,6 +1383,8 @@ private struct StepEditSheet: View {
     @State private var hours: Double = TodoTree.defaultStepHours
     /// 두 질문에 사용자가 직접 답한 것. 시트를 취소하면 같이 버려진다.
     @State private var pick: FragmentPick = .none
+    /// 새 디자인(설정 ▸ 앞으로 만들 기능)이면 물음 둘을 벽돌 모양 결과와 함께 그린다 (→ SeatQuestionRows).
+    @AppStorage(LeeoPreview.key("design.new")) private var newDesign = false
 
     /// 지금 화면에 적힌 값으로 다시 낸 판정. **저장된 값이 아니라 편집 중인 값을 본다** —
     /// 스테퍼를 올리는 순간 두 번째 답이 '아니오'로 넘어가는 게 이 화면이 가르치는 전부다.
@@ -1425,6 +1436,11 @@ private struct StepEditSheet: View {
                         }
                     }
 
+                    if newDesign {
+                        Section {
+                            SeatQuestionRows(title: title, hours: hours, pick: $pick)
+                        }
+                    } else {
                     Section {
                         FragmentQuestionRows(title: title, hours: hours, pick: $pick)
                     } header: {
@@ -1439,6 +1455,7 @@ private struct StepEditSheet: View {
                             Text(advice.verdict)
                                 .foregroundStyle(advice.isFragment ? Color.teal : Color.secondary)
                         }
+                    }
                     }
                 }
             }
