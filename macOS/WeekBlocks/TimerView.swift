@@ -497,7 +497,8 @@ struct RunningTimerFace: View {
 
 // MARK: - 어디서든 보이는 남은 시간
 
-/// 한 주를 보는 자리 맨 위에 서서, 지금 하는 일과 남은 시간을 한 줄로 말한다.
+/// 메인 창 도구 막대의 타이머 단추. 누르면 타이머 창이 열린다.
+/// 지금 하는 일이 있으면 그 이름과 남은 시간이 단추에 선다 —
 /// 타이머 창을 열어 두지 않아도 "무엇을 하는 중이고 얼마 남았는지"가 늘 보이도록.
 struct TimerPill: View {
     /// 일정 기준으로 지금 하고 있는 것. 직접 센 타이머가 있으면 그쪽이 이긴다.
@@ -540,48 +541,59 @@ struct TimerPill: View {
 
     @ViewBuilder private var face: some View {
         if let target = timer.target {
-            pill(icon: timer.isRunning ? target.iconName : "pause.fill",
-                 title: target.title,
-                 tint: timer.isOvertime ? .red : (target.colorName.map(paletteColor) ?? .accentColor)) {
+            status(icon: timer.isRunning ? target.iconName : "pause.fill",
+                   title: target.title,
+                   tint: timer.isOvertime ? .red : (target.colorName.map(paletteColor) ?? .accentColor)) {
                 Text(formatCountdown(timer.remaining))
             }
         } else if let slot {
             // 1초마다 숫자만 다시 그린다. 주간 화면 전체를 다시 그리지 않게 여기서 가둔다.
             TimelineView(.periodic(from: .now, by: 1)) { ctx in
                 // 바깥은 분마다만 새 조각을 준다. 그 사이에 끝난 조각은 여기서 바로 내린다 —
-                // 끝난 일정이 다음 분까지 알약에 남아 있으면 안 된다.
+                // 끝난 일정이 다음 분까지 단추에 남아 있으면 안 된다.
                 if slot.contains(ctx.date) {
-                    pill(icon: slot.iconName,
-                         title: slot.title,
-                         tint: slot.colorName.map(paletteColor) ?? .accentColor) {
+                    status(icon: slot.iconName,
+                           title: slot.title,
+                           tint: slot.colorName.map(paletteColor) ?? .accentColor) {
                         Text(formatCountdown(slot.remaining(at: ctx.date)))
                     }
+                } else {
+                    idle
                 }
             }
+        } else {
+            idle
         }
     }
 
-    private func pill<Value: View>(icon: String, title: String, tint: Color,
-                                   @ViewBuilder value: () -> Value) -> some View {
+    /// 세고 있는 것이 없을 때 — 여느 도구 막대 단추.
+    private var idle: some View {
+        Button(action: onOpen) {
+            Label("타이머", systemImage: "timer")
+        }
+        .help("지금 하는 일에 남은 시간 (⇧⌘R)")
+        .accessibilityInputLabels([Text("타이머"), Text("타이머 창")])
+    }
+
+    /// 세고 있을 때 — 같은 단추에 그 일의 그림 · 이름 · 남은 시간. 바탕은 도구 막대가 그린다.
+    private func status<Value: View>(icon: String, title: String, tint: Color,
+                                     @ViewBuilder value: () -> Value) -> some View {
         Button(action: onOpen) {
             HStack(spacing: 6) {
                 Image(systemName: icon)
-                    .font(.system(size: 12, weight: .semibold))
                 Text(title)
-                    .font(.system(size: 13, weight: .medium))
                     .lineLimit(1)
+                    .frame(maxWidth: 160)
                 value()
-                    .font(.system(size: 13, weight: .semibold))
                     .monospacedDigit()
                     .contentTransition(.numericText())
             }
             .foregroundStyle(tint)
-            .padding(.horizontal, 9)
-            .padding(.vertical, 4)
-            .background(tint.opacity(0.14), in: Capsule())
         }
-        .buttonStyle(.squish)
         .help("타이머 창 열기 (⇧⌘R)")
+        .accessibilityLabel(Text("타이머"))
+        .accessibilityValue(Text(verbatim: title))
+        .accessibilityInputLabels([Text("타이머"), Text("타이머 창")])
     }
 }
 

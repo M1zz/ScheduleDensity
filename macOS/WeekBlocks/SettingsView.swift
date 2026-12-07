@@ -1,16 +1,55 @@
 import SwiftUI
+import SwiftData
 import LeeoKit
+
+/// 설정 창 밖에서 설정으로 보낼 때 건네는 말 (→ ContentView.importFromCalendar).
+@Observable
+final class SettingsRoute {
+    static let shared = SettingsRoute()
+    private init() { }
+
+    /// 캘린더 칸을 맨 위에 세운다. 설정 창이 닫히면 되돌린다.
+    var leadsWithCalendar = false
+}
+
+/// **표준 설정 창**에 서는 설정 (앱 메뉴 ▸ 설정…, ⌘, → WeekBlocksApp 의 `Settings` 씬).
+/// 메인 창과 따로 서므로 공유에 실을 일정과 처음 안내로 가는 길을 여기서 스스로 챙긴다.
+struct SettingsWindowView: View {
+    @Query(sort: [SortDescriptor(\Routine.sortIndex)]) private var routines: [Routine]
+    @Query private var blocks: [PlanBlock]
+    @State private var route = SettingsRoute.shared
+    @Environment(\.dismiss) private var dismiss
+    @Environment(\.openWindow) private var openWindow
+    @AppStorage("didDismissNextStep") private var didDismissNextStep = false
+    @AppStorage(WeekStartSetting.key) private var weekStartsOnSunday = false
+
+    var body: some View {
+        SettingsView(scheduleSnapshots: {
+            // 잠긴 기기에서 만든 남의 것은 싣지 않는다 (→ TodoSharing.swift).
+            ScheduleSnapshotBuilder.snapshots(routines: routines.filter(TodoSharing.isVisible),
+                                              allBlocks: blocks.filter(TodoSharing.isVisible),
+                                              currentWeek: Date().shownWeekStart(sundayFirst: weekStartsOnSunday))
+        }, onReplayOnboarding: {
+            RoutineOnboarding.reset()
+            didDismissNextStep = false
+            // 안내는 메인 창의 시트다 — 설정 창을 닫고 메인 창을 앞으로 부른다.
+            dismiss()
+            openWindow(id: WeekBlocksWindow.main)
+            OnboardingPresenter.shared.present()
+        }, leadsWithCalendar: route.leadsWithCalendar)
+        .onDisappear { route.leadsWithCalendar = false }
+    }
+}
 
 /// 설정 화면 — iOS '욕망의 무지개'의 Form + Section 패턴을 macOS로 미러링.
 struct SettingsView: View {
     /// 할 일 조언(TipKit) 다시 보기를 눌렀는지.
     @State private var tipsResetDone = false
-    @Environment(\.dismiss) private var dismiss
 
     /// 일정 공유 시작·업데이트 시점의 최신 스냅숏을 만들어주는 클로저.
     var scheduleSnapshots: () -> [SharedScheduleSnapshot] = { [] }
 
-    /// '처음 안내 다시 보기' — 부르는 쪽이 설정을 닫고 온보딩을 연다.
+    /// '처음 안내 다시 보기' — 부르는 쪽이 설정 창을 닫고 온보딩을 연다.
     var onReplayOnboarding: () -> Void = { }
 
     /// **캘린더 칸을 맨 위에 세운다.** '캘린더에서 가져오기'가 권한 · 고른 캘린더가 없어
@@ -75,17 +114,8 @@ struct SettingsView: View {
     }
 
     var body: some View {
-        VStack(spacing: 0) {
-            HStack {
-                Text("설정")
-                    .font(.title3.weight(.medium))
-                Spacer()
-            }
-            .padding(20)
-
-            Divider()
-
-            NavigationStack {
+        // 제목과 닫기는 설정 창의 제목 줄이 맡는다.
+        NavigationStack {
             Form {
                 if leadsWithCalendar { calendarSection }
 
@@ -325,19 +355,8 @@ struct SettingsView: View {
                 usageSection
             }
             .formStyle(.grouped)
-            }
-
-            Divider()
-
-            HStack {
-                Spacer()
-                Button("완료") { dismiss() }
-                    .keyboardShortcut(.defaultAction)
-                    .buttonStyle(.borderedProminent)
-            }
-            .padding(20)
         }
-        .frame(minWidth: 460, minHeight: 540)
+        .frame(minWidth: 460, idealWidth: 520, minHeight: 540, idealHeight: 640)
         .task {
             refreshCounts()
             calendars.reloadCalendarsIfAllowed()

@@ -97,9 +97,9 @@ final class ReviewDemoUITests: XCTestCase {
         pause(2)
 
         // 8. 설정 — 아이폰과 오가기 등.
-        click(app.toolbars.buttons["Settings"])
+        app.typeKey(",", modifierFlags: .command)     // 표준 설정 창
         pause(4)
-        click(app.buttons["Done"])
+        app.typeKey("w", modifierFlags: .command)
         pause(3)
         print("DEMO-DONE")
     }

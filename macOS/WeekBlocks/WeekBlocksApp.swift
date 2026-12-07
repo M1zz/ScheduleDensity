@@ -127,7 +127,7 @@ struct WeekBlocksApp: App {
         .windowResizability(.contentMinSize)
         .commands {
             CommandGroup(replacing: .newItem) { }
-            // 앱 이름 메뉴의 '설정' 자리 옆. 설정 단추를 못 읽어도 여기는 모든 맥 앱에 있다 (→ AppLanguage.swift).
+            // 앱 이름 메뉴의 '설정…' 자리 옆. 화면 글자를 못 읽어도 여기는 모든 맥 앱에 있다 (→ AppLanguage.swift).
             CommandGroup(after: .appSettings) {
                 AppLanguageMenu()
             }
@@ -139,6 +139,14 @@ struct WeekBlocksApp: App {
                 }
             }
         }
+
+        // **표준 설정 창.** 앱 메뉴 ▸ 설정… (⌘,) 로 연다 — 메인 창 도구 막대에는 설정 단추가 없다.
+        Settings {
+            SettingsWindowView()
+                .fontDesign(.rounded)
+                .appLayoutDirection()
+        }
+        .modelContainer(container)
 
         // 할 일은 따로 선 창이다 (→ TodoWindowView).
         // 적는 일과 한 주를 짜는 일은 손이 오가는 방향이 달라서, 나란히 놓고 쓸 수 있어야 한다.

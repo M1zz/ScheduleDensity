@@ -9,6 +9,8 @@ struct ContentView: View {
     /// 일간 시간표의 알약을 오른쪽 판(오늘의 계획·할 일)으로 끌어낼 때 쓰는 받는 자리들.
     @State private var dayZones = DayDragZones()
     @Environment(\.openWindow) private var openWindow
+    /// 표준 설정 창 (앱 메뉴 ▸ 설정…, ⌘,). 캘린더를 못 읽을 때 이리로 보낸다 (→ importFromCalendar).
+    @Environment(\.openSettings) private var openSettings
     @Query(sort: [SortDescriptor(\Routine.sortIndex)]) private var routinesRaw: [Routine]
     /// 잠긴 기기에서 만든 남의 것은 안 그린다 (→ TodoSharing.swift).
     /// **거르는 자리는 여기 하나뿐이다** — 화면마다 조건을 따로 쓰면 어딘가는 새어 보인다.
@@ -57,9 +59,6 @@ struct ContentView: View {
     /// 다른 주 계획을 보고 있는 주에 깐다 (→ WeekCopyView, Pro).
     @State private var showingWeekCopy = false
     @State private var purchases = PurchaseManager.shared
-    @State private var showingSettings = false
-    /// 설정을 캘린더 칸부터 여는가 (→ importFromCalendar). 닫히면 되돌린다.
-    @State private var settingsLeadsWithCalendar = false
     @State private var showingSampleAlert = false
     /// 처음 켠 사람에게 앱을 건네는 자리 (→ OnboardingView.swift).
     /// 메뉴 막대(도움말)에서도 같은 자리를 열기에 스토어를 가운데에 둔다.
@@ -95,8 +94,6 @@ struct ContentView: View {
     /// 방향이 없으면 다음 주로 가나 지난 주로 가나 같은 그림이라 어디로 갔는지 모른다.
     @State private var weekForward = true
 
-    /// 한 주 요약(총량·고정 루틴·남은 자유 시간)을 펼쳐 두었는가. 기본은 접힘.
-    @AppStorage("showsWeekSummary") private var showsWeekSummary = false
     /// 무지개(겹친 무지개 일정의 밀도)를 펼쳐 두었는가. 타이머 옆 단추로 여닫고, 상태를 기억한다.
     @AppStorage("showsRainbow") private var showsRainbow = false
     /// 움직임 줄이기를 켠 사람에게는 펴지는 대신 나타나기만 한다.
@@ -139,7 +136,7 @@ struct ContentView: View {
     /// 이번 주 루틴이 실제로 차지한 시간. **요일마다 겹친 곳은 한 번만** 센다 — 일간의 '남은 시간'과 같은 셈이다.
     ///
     /// 예전에는 루틴 정의를 그대로 더해서(회사 45h + 끼니 21h) 회사 안의 점심을 두 번 셌다.
-    /// 일간은 14h 남았다는데 주간 요약은 그보다 적게 남았다고 했다.
+    /// 일간은 14h 남았다는데 주간의 남은 자유 시간은 그보다 적다고 했다.
     /// 겹친 시간을 누구 몫으로 부르든(→ OverlapRule) 이 합은 같다.
     private var routineHours: Double {
         DayOfWeek.allCases.reduce(0) { total, day in
@@ -158,11 +155,6 @@ struct ContentView: View {
         DayOfWeek.allCases
             .compactMap { TimelineLayout.biggestOverlap(in: daySegments(on: $0)) }
             .max { $0.overlap < $1.overlap }
-    }
-
-    private var plannedHours: Double {
-        // '루틴 안' 일정은 이미 루틴 시간에 포함되므로 계획 시간(자유 소비)에서 제외.
-        weekBlocks.filter { !$0.withinRoutine }.reduce(0) { $0 + $1.durationHours }
     }
 
     private var freeHours: Double {
@@ -192,9 +184,7 @@ struct ContentView: View {
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 22) {
-                weekHeader
-                // 무지개는 날짜 줄 바로 아래로 **위에서 펴져 내려온다** (툴바 타이머 옆 단추 · ⌘3).
-                // 윗변을 붙든 채 세로로 펴지고, 스프링이 살짝 지나쳤다 돌아와 쫀득하게 멎는다.
+                // 날짜 · 넘기기 · 보는 자리 고르기는 창의 도구 막대에 있다 (→ toolbar).
                 // 막 열린 기능을 알린다. 다른 안내보다 먼저 — 지금 막 생긴 일이다.
                 if let unlocked = featureStage.justUnlocked {
                     FeatureUnlockBanner(level: unlocked) {
@@ -239,22 +229,6 @@ struct ContentView: View {
                                       })
                     .transition(.banner)
                 }
-                // 요약은 접혀 있는 것이 기본이다 (→ weekHeader의 '요약' 버튼).
-                if scope == .week, showsWeekSummary, level >= .views {
-                    VStack(alignment: .leading, spacing: 10) {
-                        metricsRow
-                        WeekBarChart(routineHours: routineHours, plannedHours: plannedHours)
-                    }
-                    // 접히고 펴지는 결이 양쪽으로 같아야 한 덩어리가 여닫히는 것으로 읽힌다.
-                    // 예전에는 펼 때만 밀려 내려오고 접을 때는 그 자리에서 사라져서,
-                    // 접는 순간 아래 화면이 툭 끊기며 올라왔다.
-                    .transition(.disclose)
-                    // 미끄러져 들어오는 동안 위의 날짜 줄을 덮지 않게 자른다. 다만 요약 카드의
-                    // 그림자까지 잘리지 않게, 자르는 테두리를 둘레만큼 넓혀 둔다 (→ Surface.swift).
-                    .padding(20)
-                    .clipped()
-                    .padding(-20)
-                }
                 // 하루와 한 주는 겹쳐 세우고 바꾼다. 일간은 한 주에서 한 날을 당겨 크게 편 것이라
                 // 옆으로 넘기지 않고, 제자리에서 다가오고 물러나는 결이다 (→ AnyTransition.zoom).
                 ZStack(alignment: .topLeading) {
@@ -298,9 +272,7 @@ struct ContentView: View {
             }
             .padding(.horizontal, 24)
             .padding(.top, 18)
-            // 판 그림자(반경 14 · 아래로 4 → Surface.swift)가 다 번질 자리를 둔다.
-            // 18이면 그림자가 창 아래 끝에서 잘려, 바닥이 잘린 화면처럼 보였다.
-            .padding(.bottom, 32)
+            .padding(.bottom, 18)
             .frame(maxWidth: .infinity, alignment: .leading)
             // @Query가 스스로 새 값을 물어오는 자리에는 `withAnimation`을 걸 손이 없다.
             // "무엇이 서 있는가"가 바뀌었을 때만 결이 붙도록 값으로 건다.
@@ -308,21 +280,44 @@ struct ContentView: View {
             .animation(.spring(response: 0.5, dampingFraction: 0.75), value: featureStage.justUnlocked)
             .animation(Motion.disclose, value: level)
             .animation(Motion.disclose, value: shareStore.received.count)
-            // ⚠️ **@AppStorage 값은 `withAnimation`만으로는 안 움직인다.** 값이 UserDefaults를 한 바퀴
-            //    돌아 돌아오는 사이에 애니메이션이 떨어져 나가서, 요약이 늘고 줄 때 아래 화면이 툭
-            //    끊겨 올라왔다. 값 자체에 결을 건다 — 어디서 바꾸든(단추·다른 창·다음 실행) 같은 결로 움직인다.
-            .animation(Motion.disclose, value: showsWeekSummary)
+            // @AppStorage 값은 `withAnimation`만으로는 안 움직인다 (UserDefaults를 한 바퀴 도는 사이에
+            // 애니메이션이 떨어져 나간다). 값 자체에 결을 건다.
             .animation(.panelSpring, value: showsRainbow)
             .animation(Motion.screen, value: weekLensRaw)
             .animation(Motion.screen, value: scopeRaw)
         }
-        // 대시보드의 바닥. 요일 칸·할 일·루틴이 이 위에 올라간 카드로 읽힌다 (→ Surface.swift).
-        .background(Color.canvas)
         .modifier(UndoWiring(context: context, undoManager: undoManager, canUndo: $canUndo))
         .frame(minWidth: 980, minHeight: 700)
-        .navigationTitle("무지개 공방")
+        // 마우스 없이도 보는 자리를 바꾼다 (⌘1 · ⌘2), 타이머는 창이 가려져도 일정에 맞춘다.
+        .background {
+            if level >= .views {
+                scopeShortcuts
+                timerSync
+            }
+        }
+        // **창 제목이 곧 보고 있는 기간이다.** 창 안에 날짜 줄을 따로 세우지 않는다.
+        .navigationTitle(scope == .day ? dayTitleString : weekRangeString)
+        .navigationSubtitle(windowSubtitle)
         .toolbar {
+            // 넘기기 — 일간이면 하루, 주간이면 한 주.
             ToolbarItemGroup(placement: .navigation) {
+                Button { step(-1) } label: {
+                    Label { scope == .day ? Text("전날") : Text("지난주") } icon: { Image(systemName: "chevron.backward") }
+                }
+                .help(scope == .day ? Text("전날") : Text("지난주"))
+                .accessibilityInputLabels(scope == .day ? [Text("전날"), Text("이전")] : [Text("지난주"), Text("이전")])
+
+                Button { step(1) } label: {
+                    Label { scope == .day ? Text("다음 날") : Text("다음 주") } icon: { Image(systemName: "chevron.forward") }
+                }
+                .help(scope == .day ? Text("다음 날") : Text("다음 주"))
+                .accessibilityInputLabels(scope == .day ? [Text("다음 날"), Text("다음")] : [Text("다음 주"), Text("다음")])
+
+                Button("오늘") { showNow() }
+                    .disabled(isAtNow)
+                    .help(scope == .day ? Text("오늘로") : Text("이번 주로"))
+            }
+            ToolbarItem(placement: .navigation) {
                 // **되돌리기.** 끌어 옮기고, 지우고, 체크한 것을 한 걸음씩 되돌린다.
                 // 편집 메뉴의 ⌘Z와 같은 관리자라 어느 쪽으로 눌러도 같은 한 걸음이다.
                 Button {
@@ -335,28 +330,55 @@ struct ContentView: View {
                 // 음성 제어로 부를 이름 — 단추 글자 말고 사람이 흔히 하는 말도 받는다.
                 .accessibilityInputLabels([Text("되돌리기"), Text("실행 취소")])
             }
-            ToolbarItemGroup(placement: .primaryAction) {
-                // 처음 쓰는 사람에게는 단추를 하나씩 세운다 (→ FeatureLevel). 설정은 늘 있다.
+            // 하루 / 한 주, 그리고 한 주를 보는 두 자리(블록 · 시간축).
+            // 일간 · 시간축은 '일간 · 시간축 · 타이머' 단계에서 열린다 (→ FeatureLevel.views).
+            ToolbarItem(placement: .principal) {
                 if level >= .views {
-                Button {
-                    openWindow(id: WeekBlocksWindow.timer)
-                } label: {
-                    Label("타이머", systemImage: "timer")
+                    HStack(spacing: 10) {
+                        Picker("", selection: scopeBinding) {
+                            ForEach(CalendarScope.allCases) { s in
+                                Text(s.label).tag(s.rawValue)
+                            }
+                        }
+                        .pickerStyle(.segmented)
+                        .labelsHidden()
+                        .fixedSize()
+                        .help("일간 (⌘1) · 주간 (⌘2)")
+
+                        // 일간은 하루 한 장뿐이라 고를 것이 없다.
+                        if scope == .week {
+                            Picker("", selection: lensBinding) {
+                                ForEach(WeekLens.allCases) { lens in
+                                    Text(lens.label).tag(lens.rawValue)
+                                }
+                            }
+                            .pickerStyle(.segmented)
+                            .labelsHidden()
+                            .fixedSize()
+                        }
+                    }
                 }
-                .help("지금 하는 일에 남은 시간 (⇧⌘R)")
-                .accessibilityInputLabels([Text("타이머"), Text("타이머 창")])
+            }
+            ToolbarItemGroup(placement: .primaryAction) {
+                // 처음 쓰는 사람에게는 단추를 하나씩 세운다 (→ FeatureLevel).
+                // 설정은 도구 막대에 없다 — 앱 메뉴 ▸ 설정… (⌘,) 의 표준 설정 창이다 (→ WeekBlocksApp).
+                if level >= .views {
+                    // 타이머 창을 연다. 지금 세고 있는 일이 있으면 그 이름과 남은 시간이 이 단추에 선다 —
+                    // 창을 닫아 두어도 "무엇을 하는 중이고 얼마 남았는지"는 사라지지 않는다.
+                    TimelineView(.everyMinute) { ctx in
+                        let slots = clockSlots(around: ctx.date)
+                        TimerPill(slot: ScheduleClock.current(slots, at: ctx.date, focus: scheduleFocus),
+                                  overlapping: ScheduleClock.overlapping(slots, at: ctx.date)) {
+                            openWindow(id: WeekBlocksWindow.timer)
+                        }
+                    }
                 }
 
                 if level == .all {
 
-                // 무지개 — 누르면 날짜 줄 아래로 판이 위에서 펴져 내려온다 (→ rainbowSection).
-                // 일간의 판을 펼 때와 같은 스프링(.panelSpring)이라 한 앱의 손짓으로 읽힌다.
-                Button {
-                    Haptic.tick()
-                    withAnimation(.panelSpring) { showsRainbow.toggle() }
-                } label: {
+                // 무지개 — 켜면 맨 위에 판이 위에서 펴져 내려온다 (→ rainbowSection).
+                Toggle(isOn: $showsRainbow) {
                     Label("무지개", systemImage: "rainbow")
-                        .symbolRenderingMode(showsRainbow ? .multicolor : .monochrome)
                 }
                 .keyboardShortcut("3", modifiers: .command)
                 .help("무지개")
@@ -377,16 +399,7 @@ struct ContentView: View {
                 }
                 .help("이번 주 일정 중 옮기면 나은 것")
                 .accessibilityInputLabels([Text("일정 조정 제안"), Text("추천")])
-                }
 
-                Button {
-                    showingSettings = true
-                } label: {
-                    Label("설정", systemImage: "gearshape")
-                }
-                .accessibilityInputLabels([Text("설정"), Text("환경설정")])
-
-                if level == .all {
                 Menu {
                     // 할 일 창은 두 창을 나란히 놓고 쓰고 싶을 때의 길이다.
                     // 같은 목록이 이 창에도 있으므로 툴바 자리를 차지하지 않는다.
@@ -545,16 +558,6 @@ struct ContentView: View {
             iphoneBannerDismissed = IPhoneNudge.bannerDismissed
         }) {
             IPhoneCompanionSheet()
-        }
-        .sheet(isPresented: $showingSettings, onDismiss: { settingsLeadsWithCalendar = false }) {
-            SettingsView(scheduleSnapshots: {
-                ScheduleSnapshotBuilder.snapshots(routines: routines, allBlocks: allBlocks, currentWeek: selectedWeek)
-            }, onReplayOnboarding: {
-                RoutineOnboarding.reset()
-                didDismissNextStep = false
-                showingSettings = false
-                onboarding.present()
-            }, leadsWithCalendar: settingsLeadsWithCalendar)
         }
         .alert("샘플 데이터 추가", isPresented: $showingSampleAlert) {
             Button("추가") { addSampleData() }
@@ -733,128 +736,34 @@ struct ContentView: View {
 
     // MARK: subviews
 
-    private var weekHeader: some View {
-        // 날짜는 **한 줄**로 선다. 두 줄에 32pt로 세워 두었더니 화면 맨 위의 제일 좋은
-        // 자리를 늘 날짜가 차지했다 — 정작 봐야 할 것은 그 아래 한 주의 모양이다.
-        HStack(spacing: 8) {
-            // 하루 / 한 주. 날짜 줄 **맨 앞**에 둔다 — 무엇을 보고 있는지가 날짜보다 먼저 읽혀야
-            // 옆의 ‹ › 가 하루를 넘기는지 한 주를 넘기는지 헷갈리지 않는다.
-            // 일간은 '일간 · 시간축 · 타이머' 단계에서 열린다 (→ FeatureLevel.views).
-            if level >= .views {
-            Picker("", selection: scopeBinding) {
-                ForEach(CalendarScope.allCases) { s in
-                    Label(s.label, systemImage: s.symbol).tag(s.rawValue)
+    /// 창의 부제. 한 주를 볼 때는 어느 주인지와 이 앱의 숫자 하나(남은 자유 시간), 하루를 볼 때는 어느 날인지.
+    /// 숫자는 고정 루틴이 생긴 뒤에만 말한다 — 그 전에는 늘 168h 라 아무 말도 안 한다.
+    private var windowSubtitle: String {
+        guard scope == .week else { return daySubtitle }
+        guard level >= .views else { return weekSubtitle }
+        return "\(weekSubtitle) · \(String(localized: "남은 자유 시간")) \(shortHours(freeHours))"
+    }
+
+    /// 지금 무엇을 하고 있을 때인지 재는 조각들 (→ ScheduleClock).
+    private func clockSlots(around date: Date) -> [ScheduleSlot] {
+        ScheduleClock.slots(routines: routines, blocks: allBlocks,
+                            occurrences: allOccurrences, placements: allQuotaPlacements,
+                            around: date)
+    }
+
+    /// 매분, 그리고 타이머를 새로 켤 때마다 일정에 맞춘다 — 끝난 일정의 타이머는 여기서 물러난다.
+    /// 도구 막대 단추가 좁은 창에서 접혀 있어도 돌도록 창 바탕에 둔다.
+    private var timerSync: some View {
+        TimelineView(.everyMinute) { ctx in
+            Color.clear
+                .task(id: "\(ctx.date.timeIntervalSince1970)-\(taskTimer.target?.token ?? "")-\(taskTimer.isRunning)-\(scheduleFocus)") {
+                    let slots = clockSlots(around: ctx.date)
+                    taskTimer.reconcile(with: slots)
+                    // 위젯에도 같은 타임라인을 건넨다 — 바뀌었을 때만 (→ TimerWidgetBridge).
+                    TimerWidgetBridge.publish(slots: slots, timer: taskTimer, focus: scheduleFocus)
                 }
-            }
-            .pickerStyle(.segmented)
-            .labelsHidden()
-            .fixedSize()
-            .help("일간 (⌘1) · 주간 (⌘2)")
-            .background { scopeShortcuts }
-            .padding(.trailing, 8)
-            .transition(.control)
-            }
-
-            Button { step(-1) } label: {
-                Image(systemName: "chevron.backward").font(.body.weight(.semibold))
-            }
-            .buttonStyle(.borderless)
-            // 화살표뿐인 단추 — VoiceOver 가 읽을 이름과 음성 제어로 부를 이름을 단다.
-            .help(scope == .day ? Text("전날") : Text("지난주"))
-            .accessibilityLabel(scope == .day ? Text("전날") : Text("지난주"))
-            .accessibilityInputLabels(scope == .day ? [Text("전날"), Text("이전")] : [Text("지난주"), Text("이전")])
-
-            Text(scope == .day ? dayTitleString : weekRangeString)
-                .font(.system(size: 19, weight: .semibold))
-                .monospacedDigit()
-                .fixedSize()
-                // 주를 넘기면 날짜도 함께 굴러간다. 화면만 밀리고 날짜가 툭 바뀌면
-                // 두 개가 따로 노는 것으로 읽힌다.
-                .contentTransition(.numericText())
-
-            Button { step(1) } label: {
-                Image(systemName: "chevron.forward").font(.body.weight(.semibold))
-            }
-            .buttonStyle(.borderless)
-            .help(scope == .day ? Text("다음 날") : Text("다음 주"))
-            .accessibilityLabel(scope == .day ? Text("다음 날") : Text("다음 주"))
-            .accessibilityInputLabels(scope == .day ? [Text("다음 날"), Text("다음")] : [Text("다음 주"), Text("다음")])
-
-            Text(scope == .day ? daySubtitle : weekSubtitle)
-                .contentTransition(.opacity)
-                .font(.callout.weight(.medium))
-                .foregroundStyle(isAtNow ? Color.readableRed : .secondary)
-                .fixedSize()
-                .padding(.leading, 2)
-
-            if !isAtNow {
-                Button(scope == .day ? String(localized: "오늘로") : String(localized: "이번 주로")) {
-                    if scope == .day { showToday() } else { shiftWeek(to: Date().shownWeekStart(sundayFirst: weekStartsOnSunday)) }
-                }
-                    .buttonStyle(.bordered)
-                    .controlSize(.small)
-                    .transition(.control)
-            }
-
-            // 한 줄의 무게를 양 끝으로 나눈다. 왼쪽은 '언제'(날짜), 오른쪽은 '어떻게 볼까'.
-            // 가운데에 몰아 두면 오른쪽이 통째로 비어 한쪽으로 쏠려 보인다.
-            Spacer()
-
-            // 지금 세고 있는 일이 있으면 남은 시간이 여기 늘 서 있다.
-            // 타이머 창을 닫아 두어도 "무엇을 하는 중이고 얼마 남았는지"는 사라지지 않는다.
-            // 타이머는 '일간 · 시간축 · 타이머' 단계에서 열린다 (→ FeatureLevel.views).
-            if level >= .views {
-            TimelineView(.everyMinute) { ctx in
-                let slots = ScheduleClock.slots(routines: routines, blocks: allBlocks,
-                                                occurrences: allOccurrences, placements: allQuotaPlacements,
-                                                around: ctx.date)
-                HStack(spacing: 8) {
-                    TimerPill(slot: ScheduleClock.current(slots, at: ctx.date, focus: scheduleFocus),
-                              overlapping: ScheduleClock.overlapping(slots, at: ctx.date)) {
-                        openWindow(id: WeekBlocksWindow.timer)
-                    }
-                    // 매분, 그리고 새로 켤 때마다 타임라인에 맞춘다 — 끝난 일정의 타이머는 여기서 물러난다.
-                    .task(id: "\(ctx.date.timeIntervalSince1970)-\(taskTimer.target?.token ?? "")-\(taskTimer.isRunning)-\(scheduleFocus)") {
-                        taskTimer.reconcile(with: slots)
-                        // 위젯에도 같은 타임라인을 건넨다 — 바뀌었을 때만 (→ TimerWidgetBridge).
-                        TimerWidgetBridge.publish(slots: slots, timer: taskTimer, focus: scheduleFocus)
-                    }
-                }
-            }
-            .transition(.control)
-            }
-
-            // 블록·시간축과 요약은 **한 주를 볼 때만**. 일간은 하루 한 장뿐이라 고를 것이 없다.
-            if scope == .week, level >= .views {
-                // 한 주를 보는 두 자리. 날짜 줄에 함께 세운다 —
-                // 세그먼트 하나가 아래에서 한 줄을 통째로 차지하고 있었다.
-                Picker("", selection: lensBinding) {
-                    ForEach(WeekLens.allCases) { lens in
-                        Label(lens.label, systemImage: lens.symbol).tag(lens.rawValue)
-                    }
-                }
-                .pickerStyle(.segmented)
-                .labelsHidden()
-                .frame(maxWidth: 260)
-                .padding(.leading, 6)
-                .transition(.control)
-
-                // 한 주 총량·고정 루틴·남은 자유 시간 요약.
-                // 좋은 숫자지만 **매번 볼 숫자는 아니다** — 한 주에 한 번 확인하면 되는 값이
-                // 화면 맨 위 제일 좋은 자리를 늘 차지하고 있었다. 버튼 뒤로 접고, 접힘 상태를 기억한다.
-                Button {
-                    withAnimation(Motion.disclose) { showsWeekSummary.toggle() }
-                } label: {
-                    Label(showsWeekSummary ? "요약 접기" : "요약",
-                          systemImage: showsWeekSummary ? "chevron.up" : "chart.bar.xaxis")
-                        .labelStyle(.titleAndIcon)
-                        .contentTransition(.opacity)
-                }
-                .buttonStyle(.borderless)
-                .help("한 주 총량 · 고정 루틴 · 남은 자유 시간")
-                .transition(.control)
-            }
         }
+        .accessibilityHidden(true)
     }
 
     // MARK: 일간 · 주간
@@ -888,7 +797,7 @@ struct ContentView: View {
         withAnimation(Motion.screen) { scopeRaw = s.rawValue }
     }
 
-    /// 날짜 줄의 ‹ › — 일간이면 하루, 주간이면 한 주.
+    /// 도구 막대의 ‹ › — 일간이면 하루, 주간이면 한 주.
     private func step(_ n: Int) {
         if scope == .day { shiftDay(by: n) } else { shiftWeek(by: n) }
         // 화면 밖에서 날짜가 바뀐다 — VoiceOver 를 쓰는 사람에게 어디로 왔는지 말해 준다.
@@ -910,7 +819,6 @@ struct ContentView: View {
     /// 같은 주 안의 다른 날로 (일간 위 요일 줄).
     private func showDay(_ day: DayOfWeek) {
         guard day != selectedDay else { return }
-        Haptic.tick()
         dayForward = day.rawValue > selectedDay.rawValue
         withAnimation(Motion.screen) { selectedDay = day }
     }
@@ -926,6 +834,11 @@ struct ContentView: View {
             selectedWeek = date.shownWeekStart(sundayFirst: weekStartsOnSunday)
             selectedDay = DayOfWeek.of(date)
         }
+    }
+
+    /// 도구 막대의 '오늘' — 일간이면 오늘로, 주간이면 이번 주로.
+    private func showNow() {
+        if scope == .day { showToday() } else { shiftWeek(to: Date().shownWeekStart(sundayFirst: weekStartsOnSunday)) }
     }
 
     private func showToday() {
@@ -1167,7 +1080,6 @@ struct ContentView: View {
     /// 한 걸음 되돌린다. 화면이 툭 바뀌지 않게 결을 붙이고, 되돌린 것도 곧바로 저장한다.
     private func undo() {
         guard let undoManager, undoManager.canUndo else { return }
-        Haptic.tick()
         withAnimation(Motion.squish) {
             undoManager.undo()
             try? context.save()
@@ -1229,7 +1141,6 @@ struct ContentView: View {
                     if selected {
                         Circle()
                             .fill(today ? Color.blue : Color.accentColor)
-                            .shadow(color: (today ? Color.blue : Color.accentColor).opacity(0.35), radius: 5, y: 2)
                             .matchedGeometryEffect(id: "selectedDay", in: dayStripNamespace)
                     }
                     Text(dayNumber(day))
@@ -1400,25 +1311,6 @@ struct ContentView: View {
     private func dayDate(_ day: DayOfWeek) -> Date {
         Calendar(identifier: .iso8601)
             .date(byAdding: .day, value: day.rawValue, to: storedWeek(for: day)) ?? selectedWeek
-    }
-
-    private var metricsRow: some View {
-        HStack(spacing: 12) {
-            MetricCard(
-                label: String(localized: "고정 루틴"),
-                value: String(format: "%.1f", routineHours),
-                unit: "h",
-                subtitle: String(localized: "하루 약 \(String(format: "%.1f", routineHours / 7))h")
-            )
-            // 자유 시간은 '아직 계획이 없는 시간' — 계획(파랑)과 같은 색을 쓰면 뜻이 겹친다.
-            // 아래 막대에서도 남은 자유는 빈 구간으로 그리므로 여기서도 색을 주지 않는다.
-            MetricCard(
-                label: String(localized: "남은 자유 시간"),
-                value: String(format: "%.1f", freeHours),
-                unit: "h",
-                subtitle: String(localized: "하루 약 \(String(format: "%.1f", freeHours / 7))h")
-            )
-        }
     }
 
     private var routinesSection: some View {
@@ -1675,7 +1567,7 @@ struct ContentView: View {
     /// 세그먼트로 가르고, 그 옆에 이 자리가 무엇을 하는 자리인지 한 줄로 적는다.
     private var weekLensSection: some View {
         VStack(alignment: .leading, spacing: 12) {
-            // 자리를 고르는 세그먼트는 날짜 줄에 있다 (→ weekHeader).
+            // 자리를 고르는 세그먼트는 도구 막대에 있다.
             // 두 자리는 **겹쳐 세우고 옆으로 밀어** 바꾼다.
             // 위아래로 갈아 끼우면 새 자리가 어디서 왔는지 알 수 없어
             // 매번 화면을 처음부터 다시 읽게 된다.
@@ -1849,15 +1741,18 @@ struct ContentView: View {
         TimelineView(.everyMinute) { ctx in
             VStack(alignment: .leading, spacing: 10) {
                 // 종일 — 요일 칸을 가로지르는 막대. 사흘짜리 출장은 세 칸에 걸친 막대 하나다.
+                // 막대의 양 끝은 아래 칸 안쪽(칸마다 8pt 들여 쓴 칩)과 줄이 맞는다.
                 if !allDaySpans.isEmpty {
                     AllDayLane(spans: allDaySpans,
                                dates: shownDays.map { Calendar.current.startOfDay(for: dayDate($0)) },
-                               spacing: 10) { block in
+                               spacing: 16) { block in
                         blockSheet = BlockSheetContext(day: block.day, block: block)
                     }
+                    .padding(.horizontal, 8)
                     .transition(.disclose)
                 }
-                HStack(alignment: .top, spacing: 10) {
+                // **한 판을 가는 선으로 나눈 일곱 칸.** 칸마다 따로 뜬 카드로 세우지 않는다.
+                HStack(alignment: .top, spacing: 0) {
                     ForEach(shownDays) { day in
                         DayColumn(
                             day: day,
@@ -1890,10 +1785,18 @@ struct ContentView: View {
                             showsAllDay: false
                         )
                         .frame(maxWidth: .infinity, alignment: .top)
+                        // 칸 사이의 세로 구분선. (겹쳐 그리는 자리에서는 `Divider` 가 가로로 눕는다)
+                        .overlay(alignment: .leading) {
+                            if day != shownDays.first {
+                                Rectangle().fill(Color.surfaceEdge).frame(width: 1)
+                            }
+                        }
                     }
                 }
                 // 일곱 칸의 키를 가장 긴 칸에 맞춘다 (칸 쪽은 `maxHeight: .infinity`로 늘어난다).
                 .fixedSize(horizontal: false, vertical: true)
+                .background { DashboardSurface() }
+                .clipShape(.soft(Corner.panel))
             }
         }
     }
@@ -1905,8 +1808,8 @@ struct ContentView: View {
     private func importFromCalendar() {
         let bridge = CalendarBridge.shared
         guard bridge.hasAccess, !bridge.selectedIDs.isEmpty else {
-            settingsLeadsWithCalendar = true
-            showingSettings = true
+            SettingsRoute.shared.leadsWithCalendar = true
+            openSettings()
             return
         }
         // 구독 캘린더에 새로 생긴 일정은 받아 온 뒤에야 보인다 — 받아 오면 자동 가져오기가 다시 돈다.
@@ -2551,13 +2454,6 @@ enum CalendarScope: String, CaseIterable, Identifiable {
         }
     }
 
-    var symbol: String {
-        switch self {
-        case .day:  "calendar.day.timeline.left"
-        case .week: "calendar"
-        }
-    }
-
     /// ⌘1 일간 · ⌘2 주간 — 세그먼트의 왼쪽부터.
     var shortcut: KeyEquivalent { self == .day ? "1" : "2" }
 }
@@ -2580,14 +2476,6 @@ enum WeekLens: String, CaseIterable, Identifiable {
         case .day:  String(localized: "시간축으로 보기")
         }
     }
-
-    var symbol: String {
-        switch self {
-        case .plan: "calendar"
-        case .day:  "clock"
-        }
-    }
-
 }
 
 // MARK: Sheet contexts
@@ -2620,115 +2508,6 @@ struct RoutineSheetContext: Identifiable {
     let routine: Routine?
 }
 
-// MARK: Components
-
-struct MetricCard: View {
-    let label: String
-    let value: String
-    let unit: String
-    var subtitle: String? = nil
-
-    var body: some View {
-        VStack(alignment: .leading, spacing: 4) {
-            Text(label)
-                .font(.caption)
-                .foregroundStyle(.secondary)
-            HStack(alignment: .firstTextBaseline, spacing: 2) {
-                Text(value)
-                    .font(.title.weight(.medium))
-                    .monospacedDigit()
-                    // 계획을 올리고 내리면 숫자가 굴러간다.
-                    .contentTransition(.numericText())
-                Text(unit)
-                    .font(.callout)
-                    .foregroundStyle(.secondary)
-            }
-            if let subtitle {
-                Text(subtitle)
-                    .font(.caption)
-                    .foregroundStyle(.secondary)
-            }
-        }
-        .padding(.horizontal, 14)
-        .padding(.vertical, 12)
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .background { DashboardSurface() }
-        .animation(Motion.number, value: value)
-    }
-}
-
-struct WeekBarChart: View {
-    let routineHours: Double
-    let plannedHours: Double
-
-    /// 막대가 다 차올랐는가. 요약을 펴면 왼쪽에서부터 자란다.
-    @State private var drawn = false
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
-
-    private let total = 168.0
-    private var isOverPlanned: Bool { plannedHours > total - routineHours }
-    private var clampedPlanned: Double { min(plannedHours, max(0, total - routineHours)) }
-    private var freeRemaining: Double { max(0, total - routineHours - clampedPlanned) }
-
-    var body: some View {
-        VStack(alignment: .leading, spacing: 8) {
-            GeometryReader { geo in
-                HStack(spacing: 1) {
-                    if routineHours > 0 {
-                        Rectangle()
-                            .fill(Color.secondary.opacity(0.45))
-                            .frame(width: barWidth(geo.size.width, drawn ? routineHours : 0))
-                    }
-                    if clampedPlanned > 0 {
-                        Rectangle()
-                            .fill(isOverPlanned ? Color.red.opacity(0.7) : Color.accentColor.opacity(0.8))
-                            .frame(width: barWidth(geo.size.width, drawn ? clampedPlanned : 0))
-                    }
-                    Rectangle()
-                        .fill(Color.primary.opacity(0.05))
-                        .frame(maxWidth: .infinity)
-                }
-            }
-            .frame(height: 18)
-            .clipShape(Capsule())
-            .overlay(Capsule().strokeBorder(Color.secondary.opacity(0.15), lineWidth: 0.5))
-            // 계획을 올리고 내리면 그만큼 자라고 준다. 툭 바뀌면 무엇이 얼마나 늘었는지
-            // 앞뒤를 견줄 수가 없다.
-            .animation(Motion.chart, value: routineHours)
-            .animation(Motion.chart, value: plannedHours)
-            .onAppear {
-                if reduceMotion { drawn = true; return }
-                withAnimation(Motion.chart.delay(0.08)) { drawn = true }
-            }
-
-            HStack(spacing: 20) {
-                barLegend(color: .secondary.opacity(0.6), label: String(localized: "루틴"), hours: routineHours)
-                barLegend(color: isOverPlanned ? .red : .accentColor, label: String(localized: "계획"), hours: plannedHours)
-                barLegend(color: .secondary.opacity(0.15), label: String(localized: "남은 자유 (계획 없음)"), hours: freeRemaining)
-            }
-            .font(.caption)
-            .foregroundStyle(.secondary)
-        }
-    }
-
-    private func barWidth(_ totalWidth: CGFloat, _ hours: Double) -> CGFloat {
-        CGFloat(hours / total) * totalWidth
-    }
-
-    private func barLegend(color: Color, label: String, hours: Double) -> some View {
-        HStack(spacing: 5) {
-            Circle()
-                .fill(color)
-                .frame(width: 10, height: 10)
-            Text("\(label) \(String(format: "%.0f", hours))h")
-                .contentTransition(.numericText())
-                .animation(Motion.number, value: hours)
-        }
-    }
-}
-
-
-
 /// **모델 컨텍스트에 이 창의 되돌리기 관리자를 물린다.** 이것 하나로 SwiftData의 모든 변경
 /// (옮기기·지우기·체크)이 되돌리기 목록에 쌓이고, 편집 메뉴의 ⌘Z도 같은 목록을 쓴다.
 /// 툴바 단추가 켜지고 꺼질 수 있게 목록이 바뀔 때마다 `canUndo`를 맞춘다.
@@ -2756,14 +2535,4 @@ private struct UndoWiring: ViewModifier {
         let value = undoManager?.canUndo ?? false
         if value != canUndo { canUndo = value }
     }
-}
-
-extension Color {
-    /// 작은 글자에 쓰는 빨강. 밝은 화면의 시스템 빨강은 회색 바탕 위에서 대비가 모자라(약 3.8:1)
-    /// 한 단계 어둡게 쓴다. 어두운 화면에서는 시스템 빨강이 이미 충분히 밝다.
-    static let readableRed = Color(nsColor: NSColor(name: nil) { appearance in
-        appearance.bestMatch(from: [.darkAqua, .aqua]) == .darkAqua
-            ? .systemRed
-            : NSColor(srgbRed: 0.76, green: 0.10, blue: 0.09, alpha: 1)
-    })
 }

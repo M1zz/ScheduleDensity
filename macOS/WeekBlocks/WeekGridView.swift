@@ -142,7 +142,7 @@ struct DayColumn: View {
     var showsAllDay = true
 
     @State private var isDropTargeted = false
-    /// 요일 머리를 가리키는 중. 누르면 그날로 들어간다는 것을 동그라미가 부풀어 말한다.
+    /// 요일 머리를 가리키는 중. 누르면 그날로 들어간다는 것을 날짜 뒤의 옅은 동그라미가 말한다.
     @State private var headerHovering = false
     /// 방금 놓인 칩. 한 번 부풀었다 내려앉는다 (→ LandingTracker).
     @State private var landing = LandingTracker()
@@ -335,17 +335,13 @@ struct DayColumn: View {
                     .background {
                         if isToday {
                             // 오늘은 파랑 — 달력에서 빨강은 공휴일이라, 오늘을 빨갛게 칠하면 쉬는 날로 읽힌다.
-                            Circle()
-                                .fill(Color.blue)
-                                .shadow(color: .blue.opacity(0.35), radius: 5, y: 2)
+                            Circle().fill(Color.blue)
                         } else if headerHovering, onOpenDay != nil {
                             Circle().fill(Color.primary.opacity(0.06))
                         }
                     }
-                    .scaleEffect(headerHovering && onOpenDay != nil ? 1.04 : 1)
             }
             .onHover { headerHovering = $0 }
-            .animation(Motion.squish, value: headerHovering)
             .frame(maxWidth: .infinity, alignment: .center)
             .padding(.bottom, 2)
             // 요일 머리를 누르면 그날 하루를 크게 편다 (→ DayScheduleView).
@@ -412,22 +408,15 @@ struct DayColumn: View {
             .accessibilityLabel(canPlan ? Text("\(day.longLabel)에 블록 추가") : Text("고정 루틴을 먼저 추가하세요"))
         }
         .padding(8)
-        // 이웃 칸과 키를 맞춘다 — 들쭉날쭉한 카드는 대시보드가 아니라 쌓아 둔 종이로 읽힌다.
-        // (가장 긴 칸에 맞추는 것은 부르는 쪽 HStack의 `.fixedSize(vertical:)`다.)
+        // 이웃 칸과 키를 맞춘다 (가장 긴 칸에 맞추는 것은 부르는 쪽 HStack의 `.fixedSize(vertical:)`다).
+        // 칸의 바탕과 칸 사이 선은 부르는 쪽이 한 판으로 깐다 (→ ContentView.weekGridSection).
         .frame(minHeight: 150, maxHeight: .infinity, alignment: .top)
         .background {
-            // 요일 칸 하나하나가 대시보드 위에 올라간 카드다 (→ Surface.swift).
-            DashboardSurface()
+            // 받을 준비가 된 칸은 강조색으로 옅게 물든다.
             if isDropTargeted {
-                RoundedRectangle.soft(Corner.panel)
-                    .fill(Color.accentColor.opacity(0.08))
-                RoundedRectangle.soft(Corner.panel)
-                    .strokeBorder(Color.accentColor.opacity(0.6), lineWidth: 1.5)
+                Rectangle().fill(Color.accentColor.opacity(0.12))
             }
         }
-        // 받을 준비가 되면 칸이 살짝 부푼다.
-        .scaleEffect(isDropTargeted ? 1.01 : 1)
-        .animation(Motion.squish, value: isDropTargeted)
         .dropDestination(for: String.self) { items, _ in
             guard canPlan, let token = items.first else { return false }
             onDropBacklog(token)
@@ -696,23 +685,18 @@ struct BlockChip: View {
             .padding(.leading, 5)
             .padding(.trailing, 8)
             .padding(.vertical, 5)
-            // **옮길 수 있는 것은 떠 있다.** 요일 칸에서 끌어 옮길 수 있는 건 계획 블록뿐이라,
-            // 이것만 흰 바탕 위에 색을 얹고 그림자를 깔아 칸에서 들어 올린다. 루틴 칩은 칸에
-            // 붙은 납작한 색면으로 둔다 — 둘이 같은 높이면 무엇이 잡히는지 끌어 봐야 안다.
-            // 손이 올라가면 한 뼘 더 뜬다(집어 들기 직전).
+            // **옮길 수 있는 것은 테두리가 선다.** 요일 칸에서 끌어 옮길 수 있는 건 계획 블록뿐이라,
+            // 이것만 색면에 가는 테두리를 두른다. 루틴 칩은 테두리 없는 납작한 색면으로 둔다 —
+            // 둘이 같은 모양이면 무엇이 잡히는지 끌어 봐야 안다. 손이 올라가면 테두리가 또렷해진다.
             .background {
                 ZStack {
                     RoundedRectangle.soft(Corner.card).fill(Color.surface)
                     RoundedRectangle.soft(Corner.card).fill(palette.bg.opacity(0.6))
                 }
-                .compositingGroup()
-                .shadow(color: palette.fg.opacity(hovering ? 0.32 : 0.22),
-                        radius: hovering ? 6 : 2.5, y: hovering ? 3 : 1.5)
             }
-            // 검증됐는지는 채움 색(파랑·주황)이 이미 말한다. 테두리는 가리킬 때만 선다.
             .overlay(
                 RoundedRectangle.soft(Corner.card)
-                    .strokeBorder(palette.stroke.opacity(hovering ? 0.8 : 0), lineWidth: 1.2)
+                    .strokeBorder(palette.stroke.opacity(hovering ? 0.8 : 0.4), lineWidth: 1.2)
             )
             .foregroundStyle(palette.fg)
             .offset(y: hovering ? -1 : 0)

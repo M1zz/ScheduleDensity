@@ -29,7 +29,7 @@ enum Corner {
     static let chip: CGFloat = 12
     /// 할 일 카드·루틴 카드·입력 칸·안내 상자.
     static let card: CGFloat = 16
-    /// 요일 칸·요약 카드처럼 다른 것을 담는 판.
+    /// 요일 칸·할 일 묶음처럼 다른 것을 담는 판.
     static let panel: CGFloat = 22
 }
 

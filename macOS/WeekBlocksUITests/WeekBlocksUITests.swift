@@ -3,7 +3,7 @@
 //  WeekBlocksUITests
 //
 //  앱을 실제로 띄워 한 바퀴 돈다 — 켜기 → (첫 안내/새 소식 닫기) → 주 넘기기 → 회고 열고 닫기 →
-//  설정 열고 닫기. 그리고 손쉬운 사용 자동 점검.
+//  설정 창(⌘,) 열고 닫기. 그리고 손쉬운 사용 자동 점검.
 //
 //  ⚠️ `-uiTesting` 으로 띄운다. 그러면 앱은 **메모리 안 스토어로만** 돌고, 사람의 iCloud·캘린더·
 //     위젯·공유 상자에 쓰지 않는다 (→ LaunchEnvironment.swift). 통계도 끈다(`-usage.optOut YES`).
@@ -69,15 +69,12 @@ final class WeekBlocksUITests: XCTestCase {
         app.sheets.buttons["닫기"].firstMatch.click()
         XCTAssertFalse(app.staticTexts["지금은 옮길 것이 없습니다"].waitForExistence(timeout: 2))
 
-        // 설정 — 열고, 주간 계획 묶음이 서 있는지 보고, 완료로 닫는다.
-        let settings = app.toolbars.buttons["설정"]
-        XCTAssertTrue(settings.waitForExistence(timeout: 5))
-        settings.click()
-        let done = app.buttons["완료"]
-        XCTAssertTrue(done.waitForExistence(timeout: 5))
-        XCTAssertTrue(app.staticTexts["주간 계획"].exists)
-        done.click()
-        XCTAssertFalse(done.waitForExistence(timeout: 2))
+        // 설정 — 표준 설정 창(⌘,)을 열고, 주간 계획 묶음이 서 있는지 보고, ⌘W 로 닫는다.
+        app.typeKey(",", modifierFlags: .command)
+        let weekly = app.staticTexts["주간 계획"]
+        XCTAssertTrue(weekly.waitForExistence(timeout: 5))
+        app.typeKey("w", modifierFlags: .command)
+        XCTAssertFalse(weekly.waitForExistence(timeout: 2))
     }
 
     func testAccessibilityAudit() throws {
