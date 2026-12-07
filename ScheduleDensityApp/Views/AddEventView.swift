@@ -7,6 +7,7 @@
 
 import SwiftUI
 import UIKit
+import LeeoKit
 
 struct AddEventView: View {
     @Environment(\.dismiss) var dismiss
@@ -41,6 +42,10 @@ struct AddEventView: View {
     @State private var currentExceptions: Set<Date> = []
     /// 같은 제목 · 같은 기간의 일정이 이미 있어서 한 번 더 묻는 중.
     @State private var confirmingTwin = false
+    /// 새 디자인(설정 ▸ 앞으로 만들 기능)에서만: 넘치는 날 알림과 제안 (→ SeatAdvisor).
+    @AppStorage(LeeoPreview.key("design.new")) private var newDesign = false
+    @State private var seatWarning: SeatAdvisor.Warning?
+    @State private var seatSuggestions: [SeatAdvisor.Suggestion] = []
 
     init(viewModel: ScheduleViewModel, initialDate: Date? = nil, initialStartDate: Date? = nil,
          initialEndDate: Date? = nil, eventToEdit: Event? = nil, showsFieldGuide: Bool = false) {
@@ -161,6 +166,9 @@ struct AddEventView: View {
             }
             .navigationTitle(eventToEdit == nil ? "일정 추가" : "일정 수정")
             .navigationBarTitleDisplayMode(.inline)
+            // 새 디자인: 넘치는 날이 있을 때만 아래에 한 줄. 막지 않는다 (그대로 저장할 수 있다).
+            .safeAreaInset(edge: .bottom, spacing: 0) { seatAdviceBar }
+            .task(id: seatAdviceKey) { updateSeatAdvice() }
             .onAppear {
                 // 초기 분석
                 updateAnalysis()
@@ -926,6 +934,64 @@ struct AddEventView: View {
         }
         if selectedWeekdays.isEmpty { return true }  // 아무것도 안 고르면 매일로 저장된다
         return selectedWeekdays.contains(calendar.component(.weekday, from: date))
+    }
+
+    // MARK: - 넘치는 날 알림과 제안 (새 디자인)
+
+    @ViewBuilder
+    private var seatAdviceBar: some View {
+        if newDesign {
+            SeatAdviceBar(warning: seatWarning, suggestions: seatSuggestions, apply: applySeatSuggestion)
+        }
+    }
+
+    /// 이 값들 가운데 하나라도 바뀌면 다시 본다.
+    private var seatAdviceKey: [AnyHashable] {
+        [newDesign, startDate, endDate, hoursPerDay, selectedWeekdays, useAdvancedPattern,
+         weeklyPattern, repeatWeeks, currentExceptions]
+    }
+
+    private func updateSeatAdvice() {
+        guard newDesign, endDate >= startDate else {
+            seatWarning = nil
+            seatSuggestions = []
+            return
+        }
+        let calendar = Calendar.current
+        let draft = SeatDraft(
+            start: calendar.startOfDay(for: startDate),
+            end: calendar.startOfDay(for: endDate),
+            hoursPerDay: hoursPerDay,
+            doesOn: { date, start in spendsTime(on: date, from: start) },
+            holdsSpan: viewModel.fillSpanToEndDate,
+            canSplit: !useAdvancedPattern && repeatWeeks == 1,
+            skips: Set(currentExceptions.map { calendar.startOfDay(for: $0) }))
+        let advice = viewModel.seatAdvice(for: draft, excluding: eventToEdit)
+        withAnimation(.easeInOut(duration: 0.2)) {
+            seatWarning = advice.warning
+            seatSuggestions = advice.suggestions
+        }
+    }
+
+    /// 제안을 누르면 입력이 그렇게 바뀐다. 저장은 사람이 한다.
+    private func applySeatSuggestion(_ suggestion: SeatAdvisor.Suggestion) {
+        let calendar = Calendar.current
+        switch suggestion {
+        case .moveStart(_, let days):
+            let newStart = calendar.date(byAdding: .day, value: days, to: startDate) ?? startDate
+            let newEnd = calendar.date(byAdding: .day, value: days, to: endDate) ?? endDate
+            endDate = newEnd
+            startDate = newStart
+        case .splitInTwo(let end, let hoursEach):
+            endDate = end
+            hoursPerDay = hoursEach
+            // 요일을 골라 둔 일정이면 두 날의 요일이 모두 '하는 날'이어야 나눈 것이 된다.
+            if !selectedWeekdays.isEmpty {
+                selectedWeekdays.insert(calendar.component(.weekday, from: startDate))
+                selectedWeekdays.insert(calendar.component(.weekday, from: end))
+            }
+        }
+        updateAnalysis()
     }
 
     private func updateAnalysis() {

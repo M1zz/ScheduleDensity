@@ -98,3 +98,94 @@ final class OpenSeatsTests: XCTestCase {
         XCTAssertNil(SeatLoad.overload(claims: 2, totalHours: 16.5, capacityHours: 17))
     }
 }
+
+// MARK: - 넘침 알림과 제안 규칙
+
+final class SeatAdvisorTests: XCTestCase {
+    private let cal = Calendar.current
+    private var day0: Date { cal.startOfDay(for: Date(timeIntervalSince1970: 1_772_600_000)) }
+    private func day(_ n: Int) -> Date { cal.date(byAdding: .day, value: n, to: day0)! }
+
+    /// 0…20번 날의 짐. 적지 않은 날은 비어 있다.
+    private func loads(_ busy: [Int: (claims: Int, hours: Double)], capacity: Double = 17) -> [Date: DayLoad] {
+        var result: [Date: DayLoad] = [:]
+        for n in 0...20 {
+            let b = busy[n] ?? (0, 0)
+            result[day(n)] = DayLoad(date: day(n), claims: b.claims, hours: b.hours, capacity: capacity)
+        }
+        return result
+    }
+
+    private func draft(_ from: Int, _ to: Int, hours: Double = 2, everyDay: Bool = true) -> SeatDraft {
+        SeatDraft(start: day(from), end: day(to), hoursPerDay: hours, doesOn: { _, _ in everyDay })
+    }
+
+    func testNoWarningNoSuggestionWhenThereIsRoom() {
+        let l = loads([0: (6, 10)])
+        XCTAssertNil(SeatAdvisor.warning(for: draft(0, 0), loads: l), "일곱째 자리는 넘침이 아니다")
+        XCTAssertTrue(SeatAdvisor.suggestions(for: draft(0, 0), loads: l).isEmpty, "알릴 것이 없으면 제안도 없다")
+    }
+
+    func testWarnsWhenEighthSeatOrNoFreeTime() {
+        XCTAssertEqual(SeatAdvisor.warning(for: draft(0, 2), loads: loads([1: (7, 3)])),
+                       .init(date: day(1), reason: .seats))
+        XCTAssertEqual(SeatAdvisor.warning(for: draft(0, 2, hours: 3), loads: loads([2: (2, 14)])),
+                       .init(date: day(2), reason: .hours), "14 + 3 = 17시간이면 빈 시간이 0")
+        XCTAssertNil(SeatAdvisor.warning(for: draft(0, 2, hours: 2.5), loads: loads([2: (2, 14)])))
+    }
+
+    func testHeldDayDoesNotAddHours() {
+        // 그날은 걸려만 있다 (손대지 않는다). 시간은 더하지 않으므로 시간 넘침을 말하지 않는다.
+        let held = SeatDraft(start: day(0), end: day(2), hoursPerDay: 5, doesOn: { date, _ in date != self.day(1) })
+        XCTAssertNil(SeatAdvisor.warning(for: held, loads: loads([1: (2, 17)])))
+        // 하지만 자리는 차지한다.
+        XCTAssertEqual(SeatAdvisor.warning(for: held, loads: loads([1: (7, 0)]))?.reason, .seats)
+        // 기간을 칠하지 않는 설정이면 걸려 있는 날은 자리도 안 쓴다.
+        var plain = held
+        plain.holdsSpan = false
+        XCTAssertNil(SeatAdvisor.warning(for: plain, loads: loads([1: (7, 0)])))
+    }
+
+    func testSuggestsNearestLaterStartThatClearsEveryDay() {
+        // 0번 날이 꽉 찼고 1번 날도 꽉 찼다. 2번 날부터는 비어 있다.
+        let l = loads([0: (7, 0), 1: (7, 0)])
+        XCTAssertEqual(SeatAdvisor.suggestions(for: draft(0, 0), loads: l), [.moveStart(to: day(2), byDays: 2)])
+    }
+
+    func testNoMoveSuggestionWhenNothingWithinAWeekHelps() {
+        var busy: [Int: (claims: Int, hours: Double)] = [:]
+        for n in 0...10 { busy[n] = (7, 0) }
+        XCTAssertTrue(SeatAdvisor.suggestions(for: draft(0, 0), loads: loads(busy)).isEmpty)
+    }
+
+    func testNoMoveSuggestionBeyondKnownDays() {
+        // 옮긴 기간의 끝을 모르면 말하지 않는다.
+        var l = loads([0: (7, 0)])
+        l[day(3)] = nil
+        XCTAssertTrue(SeatAdvisor.suggestions(for: draft(0, 2), loads: l).isEmpty)
+    }
+
+    func testSplitInTwoOnlyWhenBothDaysKeepFreeTime() {
+        // 하루 6시간짜리인데 그날 12시간이 차 있다 (17시간 중). 다음 날은 비어 있다.
+        var l = loads([0: (2, 12), 1: (1, 2)])
+        let suggestions = SeatAdvisor.suggestions(for: draft(0, 0, hours: 6), loads: l)
+        XCTAssertTrue(suggestions.contains(.splitInTwo(end: day(1), hoursEach: 3)))
+        XCTAssertTrue(suggestions.contains(.moveStart(to: day(1), byDays: 1)))
+
+        // 다음 날도 반을 못 받으면 나누자고 하지 않는다.
+        l = loads([0: (2, 12), 1: (1, 15)])
+        XCTAssertFalse(SeatAdvisor.suggestions(for: draft(0, 0, hours: 6), loads: l).contains { if case .splitInTwo = $0 { return true } else { return false } })
+
+        // 반으로 나눠도 그날이 넘치면 하지 않는다.
+        l = loads([0: (2, 16), 1: (0, 0)])
+        XCTAssertFalse(SeatAdvisor.suggestions(for: draft(0, 0, hours: 6), loads: l).contains { if case .splitInTwo = $0 { return true } else { return false } })
+
+        // 여러 날짜리 · 반 시간이 30분 단위로 안 떨어지는 것 · 나눌 수 없는 입력에는 하지 않는다.
+        l = loads([0: (2, 12), 1: (1, 2)])
+        XCTAssertFalse(SeatAdvisor.suggestions(for: draft(0, 1, hours: 6), loads: l).contains { if case .splitInTwo = $0 { return true } else { return false } })
+        XCTAssertFalse(SeatAdvisor.suggestions(for: draft(0, 0, hours: 5.5), loads: l).contains { if case .splitInTwo = $0 { return true } else { return false } })
+        var fixed = draft(0, 0, hours: 6)
+        fixed.canSplit = false
+        XCTAssertFalse(SeatAdvisor.suggestions(for: fixed, loads: l).contains { if case .splitInTwo = $0 { return true } else { return false } })
+    }
+}
