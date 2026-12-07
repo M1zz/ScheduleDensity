@@ -313,3 +313,86 @@ extension Event {
     /// 기간 없는 할 일을 묶은 줄인가 (→ TodoRainbowBundle). 고치거나 지울 수 없다.
     var isTodoBundle: Bool { mirrorKey?.hasPrefix(TodoRainbowBundle.keyPrefix) == true }
 }
+
+// MARK: - 날에 놓기 (새 디자인 → SeatPlacement.swift)
+
+extension TodoEventBridge {
+    /// 무지개 뷰모델. 할 일 화면이 '날 정하기'를 열 때 빈 시간을 읽으려고 쓴다.
+    var scheduleModel: ScheduleViewModel? { schedule }
+
+    /// 이 할 일의 줄에서 '하는 날'들 (기간 안, 최대 35일).
+    private func doingDays(of event: Event) -> [Date] {
+        let calendar = Calendar.current
+        var result: [Date] = []
+        var date = event.startDate
+        let end = event.effectiveEndDate()
+        while date <= end, result.count < 400 {
+            if event.occursOn(date: date) { result.append(date) }
+            guard let next = calendar.date(byAdding: .day, value: 1, to: date) else { break }
+            date = next
+        }
+        return result
+    }
+
+    /// 하루를 더할 수 있는 줄인가. 요일 · 회차로 정해 둔 줄에는 하루만 더할 수 없다.
+    private func isPatternLine(_ event: Event) -> Bool {
+        event.weeklyPattern != nil && event.sessionsData == nil && !event.isInfinite
+    }
+
+    /// 이 할 일을 그날에 놓을 수 있는가.
+    func canPlace(_ item: BacklogItem, on day: Date) -> Bool {
+        guard let event = event(for: item) else { return true }
+        guard isPatternLine(event) else { return false }
+        return SeatPlacement.placing(on: day, period: (event.startDate, event.endDate), doing: doingDays(of: event)) != nil
+    }
+
+    /// 그날에 놓는다. 그날 그 일이 서고(하는 날) 빈 시간이 준다.
+    @discardableResult
+    func place(_ item: BacklogItem, on day: Date, hours: Double) -> Bool {
+        guard let schedule else { return false }
+        guard let event = event(for: item) else {
+            return drawRainbow(for: item, from: day, to: day, hours: hours)
+        }
+        guard isPatternLine(event),
+              let plan = SeatPlacement.placing(on: day, period: (event.startDate, event.endDate),
+                                               doing: doingDays(of: event)) else { return false }
+        event.startDate = plan.start
+        event.endDate = plan.end
+        event.weeklyPattern = plan.pattern
+        event.selectedWeekdays = nil
+        event.hoursPerDay = max(0.5, hours)
+        schedule.updateEvent(event)
+        schedule.dataRefreshTrigger = UUID()
+        NotificationCenter.default.post(name: .todoPeriodDidChange, object: nil)
+        return true
+    }
+
+    /// 놓은 것을 거둔다. 그날 하루짜리 줄이면 줄을 지운다.
+    func takeBack(_ item: BacklogItem, from day: Date) async {
+        guard let schedule, let event = event(for: item) else { return }
+        guard isPatternLine(event),
+              let plan = SeatPlacement.takingBack(from: day, period: (event.startDate, event.endDate),
+                                                  doing: doingDays(of: event)) else {
+            if event.startDate == event.endDate { _ = await clearRainbow(for: item) }
+            return
+        }
+        event.weeklyPattern = plan.pattern
+        schedule.updateEvent(event)
+        schedule.dataRefreshTrigger = UUID()
+        NotificationCenter.default.post(name: .todoPeriodDidChange, object: nil)
+    }
+
+    /// 할 일마다 놓아 둔 날들 (오늘부터). 목록의 '오늘 놓아 둔 일'과 줄 끝의 날짜가 여기서 나온다.
+    func placedDaysByToken(today: Date = Date()) -> [String: [Date]] {
+        var byToken: [String: [Event]] = [:]
+        for event in storedEvents() {
+            if let token = event.todoToken { byToken[token, default: []].append(event) }
+        }
+        return byToken.compactMapValues { events in
+            guard let event = pick(events) else { return nil }
+            let days = SeatPlacement.placedDays(period: (event.startDate, event.effectiveEndDate()),
+                                                doing: doingDays(of: event), today: today)
+            return days.isEmpty ? nil : days
+        }
+    }
+}

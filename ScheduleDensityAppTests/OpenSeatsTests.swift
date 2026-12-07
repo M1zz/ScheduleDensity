@@ -189,3 +189,55 @@ final class SeatAdvisorTests: XCTestCase {
         XCTAssertFalse(SeatAdvisor.suggestions(for: fixed, loads: l).contains { if case .splitInTwo = $0 { return true } else { return false } })
     }
 }
+
+// MARK: - 날에 놓기
+
+final class SeatPlacementTests: XCTestCase {
+    private let cal = Calendar.current
+    private var day0: Date { cal.startOfDay(for: Date(timeIntervalSince1970: 1_772_600_000)) }
+    private func day(_ n: Int) -> Date { cal.date(byAdding: .day, value: n, to: day0)! }
+    private func on(_ pattern: [Bool]) -> [Int] { pattern.indices.filter { pattern[$0] } }
+
+    func testPlacingAnUndatedTodoDrawsOneDay() {
+        let plan = SeatPlacement.placing(on: day(3), period: nil, doing: [])
+        XCTAssertEqual(plan?.start, day(3))
+        XCTAssertEqual(plan?.end, day(3))
+        XCTAssertEqual(on(plan!.pattern), [0])
+    }
+
+    func testPlacingKeepsTheDeadlineAndReplacesTheDefaultMark() {
+        // 0번 날부터 9번 날(마감)까지 걸려 있고, 기본 표시로 마감 하루만 하는 날이다.
+        let plan = SeatPlacement.placing(on: day(4), period: (day(0), day(9)), doing: [day(9)])
+        XCTAssertEqual(plan?.start, day(0))
+        XCTAssertEqual(plan?.end, day(9), "마감은 그대로다")
+        XCTAssertEqual(on(plan!.pattern), [4], "놓은 날이 하는 날이 된다")
+        // 이미 놓은 날이 있으면 더한다.
+        let more = SeatPlacement.placing(on: day(6), period: (day(0), day(9)), doing: [day(4)])
+        XCTAssertEqual(on(more!.pattern), [4, 6])
+    }
+
+    func testPlacingBeforeTheStartPullsTheStartEarlier() {
+        let plan = SeatPlacement.placing(on: day(1), period: (day(3), day(9)), doing: [day(9)])
+        XCTAssertEqual(plan?.start, day(1))
+        XCTAssertEqual(on(plan!.pattern), [0])
+    }
+
+    func testCannotPlaceAfterTheDeadlineOrOnALongSpan() {
+        XCTAssertNil(SeatPlacement.placing(on: day(10), period: (day(0), day(9)), doing: [day(9)]))
+        XCTAssertNil(SeatPlacement.placing(on: day(4), period: (day(0), day(40)), doing: []), "35일 이상은 5주 패턴으로 못 적는다")
+    }
+
+    func testTakingBackRestoresTheDefaultMark() {
+        let plan = SeatPlacement.takingBack(from: day(4), period: (day(0), day(9)), doing: [day(4)])
+        XCTAssertEqual(on(plan!.pattern), [9])
+        XCTAssertNil(SeatPlacement.takingBack(from: day(4), period: (day(4), day(4)), doing: [day(4)]),
+                     "하루짜리 줄은 거두면 줄이 없어진다")
+    }
+
+    func testPlacedDaysIgnoreTheDefaultDeadlineMarkUntilThatDay() {
+        XCTAssertEqual(SeatPlacement.placedDays(period: (day(0), day(9)), doing: [day(9)], today: day(2)), [])
+        XCTAssertEqual(SeatPlacement.placedDays(period: (day(0), day(9)), doing: [day(4)], today: day(2)), [day(4)])
+        XCTAssertEqual(SeatPlacement.placedDays(period: (day(0), day(9)), doing: [day(9)], today: day(9)), [day(9)], "마감 날이 오면 오늘 일이다")
+        XCTAssertEqual(SeatPlacement.placedDays(period: (day(4), day(4)), doing: [day(4)], today: day(2)), [day(4)])
+    }
+}

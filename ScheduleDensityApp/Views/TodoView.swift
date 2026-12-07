@@ -83,6 +83,15 @@ struct TodoView: View {
     /// 맥 '무지개 공방' 소개 한 장을 밀어 넣는 중인가 (→ MacCompanionView.swift).
     @State private var showingMacCompanion = false
 
+    // MARK: 새 디자인 (설정 ▸ 앞으로 만들 기능 ▸ 새 디자인). 꺼져 있으면 아래 `myList` 그대로다.
+    @AppStorage(LeeoPreview.key("design.new")) private var newDesign = false
+    /// 할 일마다 놓아 둔 날 (→ TodoEventBridge.placedDaysByToken). '오늘 놓아 둔 일'이 여기서 나온다.
+    @State private var placedDays: [String: [Date]] = [:]
+    /// 오늘 남은 빈 시간. 무지개 쪽 셈을 읽어 온다.
+    @State private var todaySlack: Double?
+    /// '날 정하기'로 열 일.
+    @State private var planTarget: SeatPlanTarget?
+
     private let cal = Calendar(identifier: .iso8601)
     private var weekStart: Date { .currentWeekStart }
 
@@ -167,11 +176,12 @@ struct TodoView: View {
         NavigationStack {
             Group {
                 switch visibleTab {
-                case .mine: myList
+                case .mine:
+                    if newDesign { seatList } else { myList }
                 case .family: familyList
                 }
             }
-            .navigationTitle(visibleTab == .mine ? "이번 주 할 일" : "공유 할 일")
+            .navigationTitle(visibleTab == .mine ? (newDesign ? "할 일" : "이번 주 할 일") : "공유 할 일")
             // 세그먼트를 바 아래로 내리면서 제목도 인라인으로 바꾼다.
             // 큰 제목을 그대로 두면 세그먼트 뒤에 깔려 위쪽에 빈 띠만 남는다.
             .navigationBarTitleDisplayMode(.inline)
@@ -247,6 +257,11 @@ struct TodoView: View {
             WeekLedgerView(weekStart: weekStart, work: remainingSteps)
         }
         .confirmsTodoDeletion($deletionRequest)
+        .sheet(item: $planTarget, onDismiss: { withAnimation { refreshPeriods() } }) { target in
+            if let schedule = TodoEventBridge.shared.scheduleModel {
+                SeatPlanView(viewModel: schedule, initialDay: target.day, focusToken: target.token)
+            }
+        }
         .alert("새 프로젝트", isPresented: Binding(
             get: { newProjectFor != nil },
             set: { if !$0 { newProjectFor = nil } })
@@ -301,6 +316,14 @@ struct TodoView: View {
         // 제어센터에서 '할 일 적기'를 눌렀다 (→ QuickTodoBridge.swift).
         // 콜드 런치는 이 .task 가, 이미 떠 있으면 아래 알림이 받는다.
         .task { await reconcileStepStates() }
+        #if DEBUG
+        .task {
+            // 스크린샷용: 물음 둘 화면까지 연 채로 뜬다 (→ SeatDemo).
+            guard SeatDemo.isOn, SeatDemo.open == "ask" else { return }
+            try? await Task.sleep(for: .milliseconds(1200))
+            pushedTodo = tree.roots.first { tree.hasChildren($0) }
+        }
+        #endif
         .task { consumeQuickAddRequest() }
         .onChange(of: TodoRouter.shared.token, initial: true) { _, _ in consumeOpenRequest() }
         .onReceive(NotificationCenter.default.publisher(for: .quickTodoAddRequested)) { _ in
@@ -532,6 +555,175 @@ struct TodoView: View {
         }
         .onChange(of: addRequest) { _, _ in beginAdding(proxy) }
         }
+    }
+
+    // MARK: - 새 디자인의 목록
+    //
+    // 위에서부터: 오늘 놓아 둔 일 → 5분이 나면(노란 조각) → 시간을 떼어 둘 일(덩어리).
+    // 줄을 가르는 판정과 손짓(밀어서 번개 · 지우기, 길게 눌러 메뉴, 줄을 눌러 상세)은 `myList` 와 같은 것을 쓴다.
+    // 초록 바탕 · 파란 '오늘' · 분류 점 · 날짜 딱지 · 아래 숫자 줄은 여기 없다.
+
+    private var seatList: some View {
+        let tree = self.tree
+        let all = carryoverItems(tree) + openItems(tree)
+        let (allErrands, allMarked, allItems) = splitErrands(all, tree: tree)
+        let marked = urgentFirst(allMarked + markedPicks(all, tree: tree), tree: tree)
+        let others = urgentFirst(allErrands + allItems, tree: tree)
+        let today = Calendar.current.startOfDay(for: Date())
+        let placedToday = others.filter { placedDays[$0.dragToken]?.contains(today) == true }
+        let rest = others.filter { placedDays[$0.dragToken]?.contains(today) != true }
+        let pieces = rest.filter { isFragment($0, tree: tree) }
+        let chunks = rest.filter { !isFragment($0, tree: tree) }
+        let done = doneItems(tree)
+
+        return ScrollViewReader { proxy in
+        List {
+            rainbowPendingSection
+
+            if focusStart == nil, showsBoltHint(items: chunks, errands: pieces) {
+                Section {
+                    BoltHintRow(onDetail: { showingBoltMeaning = true },
+                                onDismiss: { withAnimation { hasSeenBoltOnboarding = true } })
+                        .listRowBackground(Seat.card)
+                }
+            }
+
+            if isAdding || inputFocused || !newTitle.isEmpty {
+                Section { newTodoRow.listRowBackground(Seat.card) }
+            }
+
+            if !placedToday.isEmpty {
+                Section {
+                    ForEach(placedToday) { item in
+                        seatRow(item, tree: tree, kind: .placed)
+                    }
+                } header: {
+                    SeatCaption(todaySlack.map {
+                        String(localized: "오늘 놓아 둔 일") + " · " + String(localized: "빈 시간 \($0 > 0 ? formatDuration($0) : String(localized: "없음"))")
+                    } ?? String(localized: "오늘 놓아 둔 일"))
+                }
+            }
+
+            if !(marked.isEmpty && pieces.isEmpty) {
+                Section {
+                    ForEach(marked) { item in
+                        SeatTodoRow(title: item.title,
+                                    subtitle: tree.parent(of: item)?.title,
+                                    root: tree.root(of: item),
+                                    kind: .piece,
+                                    duration: item.durationHours > 0 ? formatDuration(item.durationHours) : nil,
+                                    onDone: { finish(item, tree: tree) })
+                            .listRowBackground(Seat.piece)
+                            .swipeActions(edge: .leading) {
+                                Button {
+                                    withAnimation {
+                                        item.setFragmentAnswer(nil, for: .start)
+                                        item.setFragmentAnswer(nil, for: .closing)
+                                        save()
+                                    }
+                                } label: {
+                                    Label("표시 거두기", systemImage: "bolt.slash").labelStyle(.iconOnly)
+                                }
+                                .tint(.gray)
+                            }
+                    }
+                    ForEach(pieces) { item in
+                        seatRow(item, tree: tree, kind: .piece)
+                    }
+                } header: {
+                    SeatCaption(String(localized: "5분이 나면"))
+                }
+            }
+
+            if !chunks.isEmpty {
+                Section {
+                    ForEach(chunks) { item in
+                        seatRow(item, tree: tree, kind: .chunk)
+                    }
+                } header: {
+                    SeatCaption(String(localized: "시간을 떼어 둘 일"))
+                }
+            }
+
+            Section {
+                if !done.isEmpty { doneLinkRow(done.count) }
+                if let focusStart,
+                   FirstRunGate.suggestsUnlock(written: tree.roots.count,
+                                               completed: tree.roots.filter(\.isCompleted).count) {
+                    FocusUnlockRow(onUnlock: focusStart.unlock)
+                }
+                if purchases.tier == .pro, let tipJar = purchases.store.tipJar {
+                    LeeoTipAskSlot<ScheduleDensityAppSpec>(
+                        tipJar: tipJar,
+                        reached: RainbowTipMoments.reached(done: tree.roots.filter(\.isCompleted).count))
+                }
+            }
+        }
+        .listStyle(.insetGrouped)
+        .scrollContentBackground(.hidden)
+        .background(Seat.bg.ignoresSafeArea())
+        .overlay {
+            if focusStart != nil, tree.roots.isEmpty, !(isAdding || inputFocused || !newTitle.isEmpty) {
+                FocusEmptyState { addRequest += 1 }
+            }
+        }
+        .animation(.easeInOut(duration: 0.25), value: isAdding)
+        .scrollDismissesKeyboard(.interactively)
+        .onChange(of: inputFocused) { _, focused in
+            if focused {
+                scrollToNewRow(proxy)
+            } else if newTitle.isEmpty {
+                isAdding = false
+            }
+        }
+        .onChange(of: allItems.count) { _, _ in
+            if inputFocused { scrollToNewRow(proxy) }
+        }
+        .onChange(of: addRequest) { _, _ in beginAdding(proxy) }
+        .onChange(of: newDesign, initial: true) { _, _ in refreshPeriods() }
+        }
+    }
+
+    /// 최상위 할 일 한 줄. 쪼갠 일이면 지금 할 단계가 제목이고 그 일 이름이 아래에 선다.
+    private func seatRow(_ item: BacklogItem, tree: TodoTree, kind: SeatTodoRow<AnyView>.Kind) -> some View {
+        let step = tree.currentStep(of: item) ?? item
+        let deadline = periods[item.dragToken]?.end
+        let parts = [step === item ? nil : item.title,
+                     deadline.map { String(localized: "\(Seat.monthDay($0))까지") }].compactMap { $0 }
+        let nextPlaced = placedDays[item.dragToken]?.first
+        return SeatTodoRow(title: step.title,
+                           subtitle: parts.isEmpty ? nil : parts.joined(separator: " · "),
+                           root: item,
+                           kind: kind,
+                           duration: step.durationHours > 0 ? formatDuration(step.durationHours) : nil,
+                           onDone: { advance(item, tree: tree) }) {
+            AnyView(Group {
+                if kind == .chunk {
+                    Button {
+                        planTarget = SeatPlanTarget(token: item.dragToken,
+                                                    day: nextPlaced ?? Calendar.current.startOfDay(for: Date()))
+                    } label: {
+                        HStack(spacing: 2) {
+                            if let nextPlaced {
+                                Text(verbatim: "\(Seat.monthDay(nextPlaced)) \(Seat.shortWeekday(nextPlaced))")
+                            } else {
+                                Text("날 정하기")
+                            }
+                            Image(systemName: "chevron.forward").font(.caption2.weight(.bold))
+                        }
+                        .font(.footnote.weight(.semibold))
+                        .foregroundStyle(nextPlaced == nil ? Seat.ink : Seat.sub)
+                        .frame(minHeight: 44)
+                        .contentShape(Rectangle())
+                    }
+                    .buttonStyle(.plain)
+                }
+            })
+        }
+        .listRowBackground(kind == .piece ? Seat.piece : Seat.card)
+        .swipeActions(edge: .leading) { markButton(for: item, tree: tree) }
+        .asksToDeleteOnSwipe { askToDelete(item, tree: tree) }
+        .contextMenu { itemMenu(for: item, tree: tree) }
     }
 
     // MARK: - 번개 안내
@@ -1452,6 +1644,10 @@ struct TodoView: View {
     /// 목록의 '오늘·이번 주·밀림' 판정이 전부 이 한 벌에서 나온다 (→ `TodoWhen`).
     private func refreshPeriods() {
         periods = TodoEventBridge.shared.periodsByToken()
+        guard newDesign else { return }
+        let today = Calendar.current.startOfDay(for: Date())
+        placedDays = TodoEventBridge.shared.placedDaysByToken(today: today)
+        todaySlack = TodoEventBridge.shared.scheduleModel?.dayLoads(from: today, to: today)[today]?.slackHours
     }
 
     /// 무지개에만 있고 할 일에는 아직 없는 일들을 다시 읽는다.

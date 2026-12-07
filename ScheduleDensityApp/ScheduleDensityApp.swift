@@ -636,6 +636,8 @@ struct ScheduleDensityApp: App {
             .task {
                 IPadScreenshotDemo.seed(events: sharedModelContainer.mainContext, todos: todoContainer.mainContext)
                 if IPadScreenshotDemo.startsOnRainbow { selectedTab = .rainbow }
+                SeatDemo.seed(events: sharedModelContainer.mainContext, todos: todoContainer.mainContext)
+                if SeatDemo.startsOnRainbow { selectedTab = .rainbow }
             }
             #endif
             .leeoSatisfactionCheck(ScheduleDensityAppSpec.self)
@@ -776,7 +778,7 @@ struct ScheduleDensityApp: App {
     private func presentWhatsNewIfNeeded() async {
         guard !LaunchSafety.isSafeMode else { return }
         #if DEBUG
-        if IPadScreenshotDemo.isOn { return }   // 스크린샷에 안내 창이 덮이지 않게
+        if IPadScreenshotDemo.isOn || SeatDemo.isOn { return }   // 스크린샷에 안내 창이 덮이지 않게
         #endif
         let defaults = UserDefaults.standard
         let decision = WhatsNewGate.decide(
