@@ -22,7 +22,7 @@ struct ContentView: View {
     var body: some View {
         NavigationStack {
             TimelineDensityView(viewModel: viewModel)
-                .navigationTitle("일정 밀도")
+                .navigationTitle("주간 플래너")
                 .navigationBarTitleDisplayMode(.inline)
                 .toolbar {
                     ToolbarItem(placement: .navigationBarTrailing) {

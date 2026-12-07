@@ -71,7 +71,7 @@ struct OpenSeatsRainbowView: View {
             .toolbar { toolbar }
             .navigationDestination(isPresented: $showingFull) {
                 TimelineDensityView(viewModel: viewModel)
-                    .navigationTitle("일정 밀도")
+                    .navigationTitle("주간 플래너")
                     .navigationBarTitleDisplayMode(.inline)
             }
             .sheet(isPresented: $viewModel.showingAddEvent, onDismiss: refreshSoon) {
