@@ -262,6 +262,7 @@
 		E9EECFF9A245589DA398B2F3 /* TodoSharing.swift in Sources */ = {isa = PBXBuildFile; fileRef = 03BE51CEC0AC1986944225E1 /* TodoSharing.swift */; };
 		E9EF743EFB4815346BBC22AC /* ColorHex.swift in Sources */ = {isa = PBXBuildFile; fileRef = 57A1E3A39CA1FE8DA1C86EE6 /* ColorHex.swift */; };
 		EB93209C20BF97475DA3BCEB /* EntitlementLatchTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3D7C1BD08EB897B54A581380 /* EntitlementLatchTests.swift */; };
+		EBE4F52AE8E8D2DD91C5EC1E /* SeatEventSheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = C081BCDCDA1C0B84778A0324 /* SeatEventSheet.swift */; };
 		ED911D951C40FF849E750D08 /* UsageStatsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4EAFD4FB51A05E28E98170AF /* UsageStatsView.swift */; };
 		EE6103CD971CCF5B567F08E0 /* ShareTodoView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2835800C474145C1D9D637BB /* ShareTodoView.swift */; };
 		EF1323A6D687C5AF531D3189 /* Corner.swift in Sources */ = {isa = PBXBuildFile; fileRef = D283574BAF62E8D9D56056BA /* Corner.swift */; };
@@ -554,6 +555,7 @@
 		BEB91B4FD6D2CC7AA5218EDE /* RainbowWidget.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RainbowWidget.swift; sourceTree = "<group>"; };
 		BF7E3A066B0FF5DEA93EE935 /* WeekBlocksFlag.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WeekBlocksFlag.swift; sourceTree = "<group>"; };
 		BFFD4A8DC6298DD7E4995B1A /* PreflightReportView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PreflightReportView.swift; sourceTree = "<group>"; };
+		C081BCDCDA1C0B84778A0324 /* SeatEventSheet.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SeatEventSheet.swift; sourceTree = "<group>"; };
 		C253410DEB1C984EA4B031A8 /* TodoShareInbox.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TodoShareInbox.swift; sourceTree = "<group>"; };
 		C47EAAEC27D51E45FEF3278D /* ReflectionTrendsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ReflectionTrendsView.swift; sourceTree = "<group>"; };
 		C54CBC40BDBC7F3EEC31FF92 /* TodoWhen.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TodoWhen.swift; sourceTree = "<group>"; };
@@ -958,6 +960,7 @@
 			children = (
 				631F9E9C5FF0C06FACD1B90D /* OpenSeatsRainbowView.swift */,
 				3215B66DD0A2807FFFC43DED /* SeatBoard.swift */,
+				C081BCDCDA1C0B84778A0324 /* SeatEventSheet.swift */,
 				00D6BB86EA79950F9B947EE7 /* SeatGridView.swift */,
 				19A77D5DCED131939B3FE4F8 /* SeatPalette.swift */,
 			);
@@ -1853,6 +1856,7 @@
 				ADA02A8205E892FA137A4C81 /* ScheduleShareView.swift in Sources */,
 				6074452A987673BB86C0113C /* ScheduleViewModel.swift in Sources */,
 				35C35331C537B563D267064F /* SeatBoard.swift in Sources */,
+				EBE4F52AE8E8D2DD91C5EC1E /* SeatEventSheet.swift in Sources */,
 				9DE0816818C15C0F6A3C534A /* SeatGridView.swift in Sources */,
 				DFABC7D12A6EBF7780855F27 /* SeatPalette.swift in Sources */,
 				DB9522ED4B779C6E4C23F2D6 /* SettingsView.swift in Sources */,

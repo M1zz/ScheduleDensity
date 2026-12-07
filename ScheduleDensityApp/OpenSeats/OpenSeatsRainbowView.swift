@@ -31,6 +31,11 @@ struct OpenSeatsRainbowView: View {
     @State private var showingSettings = false
     @State private var showingFull = false
     @State private var addOn: SeatDayPick?
+    /// 누른 기둥의 일정 (시트로 보인다).
+    @State private var eventToView: Event?
+    @State private var pendingEditEvent: Event?
+    @State private var pendingSplitEvent: Event?
+    @State private var todoToSplit: BacklogItem?
     @AppStorage(MacCompanion.usesMacKey) private var usesMac = false
     @AppStorage(MacCompanion.seenKey) private var seenMacCompanion = false
 
@@ -43,6 +48,7 @@ struct OpenSeatsRainbowView: View {
                     header
                     SeatGridView(board: board,
                                  title: { events[$0]?.title },
+                                 onEvent: { eventToView = events[$0] },
                                  onLongPressOpenSeat: { addOn = SeatDayPick(date: $0.date) },
                                  onDay: { onOpenDay($0.date) })
                     SeatLegend()
@@ -65,6 +71,25 @@ struct OpenSeatsRainbowView: View {
             }
             .sheet(item: $addOn, onDismiss: refreshSoon) { pick in
                 AddEventView(viewModel: viewModel, initialStartDate: pick.date, initialEndDate: pick.date)
+            }
+            // 시트가 다 닫힌 뒤에 다음 화면을 연다 (겹치면 두 번째가 안 뜬다).
+            .sheet(item: $eventToView, onDismiss: afterEventSheet) { event in
+                SeatEventSheet(event: event, viewModel: viewModel) {
+                    pendingEditEvent = event
+                    eventToView = nil
+                } onSplit: {
+                    pendingSplitEvent = event
+                    eventToView = nil
+                } onOpenTodos: {
+                    eventToView = nil
+                    NotificationCenter.default.post(name: .openTodoTabRequested, object: nil)
+                }
+            }
+            .sheet(item: $todoToSplit, onDismiss: refreshSoon) { item in
+                if let container = TodoEventBridge.shared.todoContainer {
+                    NavigationStack { TodoDetailView(root: item) }
+                        .modelContainer(container)
+                }
             }
             .sheet(isPresented: $showingSettings) {
                 SettingsView(viewModel: viewModel)
@@ -160,6 +185,19 @@ struct OpenSeatsRainbowView: View {
         let result = viewModel.seatBoard()
         board = result.board
         events = result.events
+    }
+
+    private func afterEventSheet() {
+        if let event = pendingEditEvent {
+            pendingEditEvent = nil
+            viewModel.eventToEdit = event
+            viewModel.showingAddEvent = true
+        } else if let event = pendingSplitEvent {
+            pendingSplitEvent = nil
+            todoToSplit = TodoEventBridge.shared.makeTodo(for: event)
+        } else {
+            refresh()
+        }
     }
 
     /// 시트가 닫히며 저장이 끝난 뒤에 다시 읽는다.
