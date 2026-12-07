@@ -50,7 +50,7 @@ struct SeatPlanView: View {
                 VStack(alignment: .leading, spacing: 14) {
                     VStack(alignment: .leading, spacing: 2) {
                         Text(verbatim: "\(Seat.monthDay(day)) \(Seat.shortWeekday(day)) · " + String(localized: "빈 시간 \(slackText)"))
-                            .font(.footnote.monospaced())
+                            .font(.footnote.monospacedDigit())
                             .foregroundStyle(Seat.sub)
                         Text("\(day == today ? String(localized: "오늘") : Seat.weekday(day))에 무엇을 할까요?")
                             .font(.title2.weight(.bold))
@@ -185,7 +185,7 @@ struct SeatPlanView: View {
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
                 Text(formatDuration(candidate.hours))
-                    .font(.footnote.monospaced())
+                    .font(.footnote.monospacedDigit())
                     .foregroundStyle(Seat.sub)
                 if placedHere {
                     actionButton(String(localized: "거두기"), filled: false) {

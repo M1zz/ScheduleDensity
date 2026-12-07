@@ -196,8 +196,9 @@ struct TodoDetailView: View {
         .task {
             // 스크린샷용 (→ SeatDemo).
             guard SeatDemo.isOn, SeatDemo.open == "ask" else { return }
-            try? await Task.sleep(for: .milliseconds(900))
-            editing = tree.leaves(of: root).first
+            DispatchQueue.main.asyncAfter(deadline: .now() + 1.2) {
+                editing = tree.leaves(of: root).first
+            }
         }
         #endif
         .sheet(item: $editing) { item in

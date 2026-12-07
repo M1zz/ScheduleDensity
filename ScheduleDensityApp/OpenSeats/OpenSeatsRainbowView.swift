@@ -120,6 +120,8 @@ struct OpenSeatsRainbowView: View {
 
     private var header: some View {
         VStack(alignment: .leading, spacing: 4) {
+            SeatCaption(String(localized: "오늘부터 7일"))
+                .padding(.bottom, 6)
             if let first = board.days.first {
                 Text(first.slackHours > 0
                      ? String(localized: "오늘은 \(Seat.hours(first.slackHours)) 비어요")
@@ -183,11 +185,6 @@ struct OpenSeatsRainbowView: View {
 
     @ToolbarContentBuilder
     private var toolbar: some ToolbarContent {
-        ToolbarItem(placement: .topBarLeading) {
-            Text("오늘부터 7일")
-                .font(.footnote.monospaced())
-                .foregroundStyle(Seat.sub)
-        }
         ToolbarItemGroup(placement: .topBarTrailing) {
             Button { showingSettings = true } label: {
                 Image(systemName: "gearshape")

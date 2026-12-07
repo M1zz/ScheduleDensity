@@ -83,7 +83,7 @@ struct SeatCaption: View {
     init(_ text: String) { self.text = text }
     var body: some View {
         Text(text)
-            .font(.footnote.monospaced())
+            .font(.footnote.monospacedDigit())
             .foregroundStyle(Seat.sub)
             .frame(maxWidth: .infinity, alignment: .leading)
             .accessibilityAddTraits(.isHeader)

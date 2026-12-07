@@ -55,7 +55,7 @@ struct SeatGridView: View {
                             .font(.footnote.weight(.bold))
                             .foregroundStyle(Seat.ink)
                         Text(Seat.monthDay(day.date))
-                            .font(.caption2.monospaced())
+                            .font(.caption2.monospacedDigit())
                             .foregroundStyle(Seat.sub)
                     }
                     .lineLimit(1)
@@ -81,7 +81,7 @@ struct SeatGridView: View {
                     }
                     if day.overflow > 0 {
                         Text(verbatim: "+\(day.overflow)")
-                            .font(.caption2.weight(.bold).monospaced())
+                            .font(.caption2.weight(.bold).monospacedDigit())
                             .foregroundStyle(Seat.ink)
                     }
                     Text(day.slackHours > 0 ? Seat.hours(day.slackHours) : String(localized: "없음"))

@@ -61,7 +61,7 @@ struct SeatTodoRow<Trailing: View>: View {
                     .frame(maxWidth: .infinity, alignment: .leading)
                     if let duration {
                         Text(duration)
-                            .font(.footnote.monospaced())
+                            .font(.footnote.monospacedDigit())
                             .foregroundStyle(sub)
                     }
                 }

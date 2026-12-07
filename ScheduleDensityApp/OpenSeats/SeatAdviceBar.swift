@@ -26,7 +26,7 @@ struct SeatAdviceBar: View {
                         .accessibilityHidden(true)
                     VStack(alignment: .leading, spacing: 1) {
                         Text(Self.dateText(warning.date))
-                            .font(.footnote.monospaced())
+                            .font(.footnote.monospacedDigit())
                             .foregroundStyle(Seat.sub)
                         Text(SeatWording.overload(warning.reason))
                             .font(.subheadline.weight(.semibold))

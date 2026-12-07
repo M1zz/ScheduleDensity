@@ -320,8 +320,11 @@ struct TodoView: View {
         .task {
             // 스크린샷용: 물음 둘 화면까지 연 채로 뜬다 (→ SeatDemo).
             guard SeatDemo.isOn, SeatDemo.open == "ask" else { return }
-            try? await Task.sleep(for: .milliseconds(1200))
-            pushedTodo = tree.roots.first { tree.hasChildren($0) }
+            DispatchQueue.main.asyncAfter(deadline: .now() + 2.0) {
+                let all = (try? context.fetch(FetchDescriptor<BacklogItem>())) ?? []
+                // Siri · Spotlight 로 여는 길과 같은 길로 연다.
+                TodoRouter.shared.token = all.first { $0.parentToken != nil }?.parentToken
+            }
         }
         #endif
         .task { consumeQuickAddRequest() }
@@ -578,8 +581,6 @@ struct TodoView: View {
 
         return ScrollViewReader { proxy in
         List {
-            rainbowPendingSection
-
             if focusStart == nil, showsBoltHint(items: chunks, errands: pieces) {
                 Section {
                     BoltHintRow(onDetail: { showingBoltMeaning = true },
@@ -644,6 +645,9 @@ struct TodoView: View {
                     SeatCaption(String(localized: "시간을 떼어 둘 일"))
                 }
             }
+
+            // 무지개에만 있고 아직 할 일로 안 가져온 일정. 새 디자인에서는 내 할 일 아래에 둔다.
+            rainbowPendingSection
 
             Section {
                 if !done.isEmpty { doneLinkRow(done.count) }
