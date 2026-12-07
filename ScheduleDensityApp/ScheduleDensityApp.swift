@@ -150,6 +150,10 @@ struct ScheduleDensityApp: App {
     /// 일정(무지개) 뷰모델은 앱이 들고 있는다. 할 일 화면에서 데드라인을 정하면
     /// 이 뷰모델을 통해 무지개에 줄이 그어지므로, 무지개 탭을 안 열어도 살아 있어야 한다.
     @State private var schedule: ScheduleViewModel
+    /// 설정 ▸ 앞으로 만들 기능 ▸ 새 디자인 미리 써 보기. 꺼져 있으면 지금 화면(mainTabs) 그대로다.
+    @AppStorage(LeeoPreview.key("design.new")) private var newDesign = false
+    /// 새 디자인에는 '하루' 탭이 없다. 날짜를 누르면 하루 화면이 시트로 뜬다.
+    @State private var daySheet = false
     /// 처음 온 사람이 어디까지 왔는가 (→ FirstRunStart.swift). init 에서 한 번 정한다.
     @AppStorage(FirstRunStage.storageKey) private var firstRunStage = FirstRunStage.full.rawValue
 
@@ -429,7 +433,9 @@ struct ScheduleDensityApp: App {
         ZStack {
             if stage == .full {
                 // 넓은 아이패드도 펼친 아이폰 듀오처럼 탭마다 두 쪽 (→ Views/FoldPanes.swift)
-                WidePadPanes { mainTabs }
+                WidePadPanes {
+                    if newDesign { openSeatsTabs } else { mainTabs }
+                }
             } else {
                 // 처음 온 사람: 탭 막대 없이 할 일 화면 하나 (→ FirstRunStart.swift).
                 TodoView()
@@ -492,6 +498,62 @@ struct ScheduleDensityApp: App {
         .foldTabBar(items: AppTab.foldTabItems(showsShare: showShareTab && purchases.allows(.scheduleShare)),
                     selected: selectedTab == .day ? .rainbow : selectedTab) { selectedTab = $0 }
         .foldDayTabRedirect(selectedTab: $selectedTab)
+        .transition(.opacity)
+    }
+
+    /// 새 디자인의 탭: 할 일 · 무지개 (공유를 켠 사람은 공유까지). 탭바는 시스템 것을 그대로 쓴다.
+    /// 덧칠하지 않고 강조색만 먹색으로 둔다. '하루'는 무지개에서 날짜를 누르면 시트로 뜬다.
+    /// 새 디자인을 모두에게 낼 때 `mainTabs` 를 지우고 이것만 남긴다.
+    private var openSeatsTabs: some View {
+        TabView(selection: $selectedTab) {
+            FoldSplitView {
+                TodoView().timerBar()
+            } result: {
+                FoldTodoResultPane(schedule: schedule)
+            }
+            .modelContainer(todoContainer)
+            .foldTabBarRoom()
+            .tabItem { Label("할 일", systemImage: "checklist") }
+            .tag(AppTab.todo)
+            FoldSplitView {
+                OpenSeatsRainbowView(viewModel: schedule) { date in
+                    dayTabDate = date
+                    if !FoldState.current.isUnfolded, !WidePadState.isWide { daySheet = true }
+                }
+                .timerBar()
+            } result: {
+                DayTab(viewModel: schedule, date: $dayTabDate)
+                    .environment(\.foldLayout, .single)
+            }
+            .foldTabBarRoom()
+            .tabItem { Label("무지개", systemImage: "rainbow") }
+            .tag(AppTab.rainbow)
+            if showShareTab, purchases.allows(.scheduleShare) {
+                FoldSplitView {
+                    ScheduleShareView().timerBar()
+                } result: {
+                    DayTab(viewModel: schedule, date: $dayTabDate)
+                        .environment(\.foldLayout, .single)
+                }
+                .foldTabBarRoom()
+                .tabItem { Label("공유", systemImage: "person.2.circle") }
+                .tag(AppTab.share)
+            }
+        }
+        .tint(Seat.ink)
+        // 접는 아이폰 · 넓은 아이패드에서 두 쪽으로 설 때만 쓰는 막대 (좁은 화면에서는 아무것도 안 그린다).
+        .foldTabBar(items: AppTab.foldTabItems(showsShare: showShareTab && purchases.allows(.scheduleShare)),
+                    selected: selectedTab == .day ? .rainbow : selectedTab) { selectedTab = $0 }
+        // 위젯 · 알림이 '하루'를 열라고 하면 무지개 탭 위에 시트로 띄운다.
+        .onChange(of: selectedTab, initial: true) { _, tab in
+            guard tab == .day else { return }
+            selectedTab = .rainbow
+            if !FoldState.current.isUnfolded, !WidePadState.isWide { daySheet = true }
+        }
+        .sheet(isPresented: $daySheet) {
+            DayTab(viewModel: schedule, date: $dayTabDate)
+                .presentationDragIndicator(.visible)
+        }
         .transition(.opacity)
     }
 

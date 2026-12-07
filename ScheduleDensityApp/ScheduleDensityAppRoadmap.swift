@@ -16,6 +16,9 @@ import LeeoKit
 
 extension ScheduleDensityAppSpec {
     static var roadmap: [LeeoRoadmapItem] {[
+        // 새 디자인 "무지개는 빈자리에 뜬다" 미리 써 보기 (기본 꺼짐).
+        // 모두에게 낼 때 이 줄을 `.shipped` 로 옮기고 앱에서 옛 갈래(mainTabs · ContentView)를 지운다.
+        .newDesign(),
         // MARK: 다음에 만들어요
         .init(id: "timer.control", status: .shipped("1.1.16"),
               title: String(localized: "앱 밖에서 타이머 켜기", comment: "Roadmap item: start the timer from Control Center"),
