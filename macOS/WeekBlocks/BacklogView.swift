@@ -1502,6 +1502,9 @@ struct BacklogBlock: View {
         }
         // 지우기는 모서리에 **얹는다.** 줄 안에 세웠더니 가리키는 순간 제목 폭이 줄어
         // 글자가 '…'로 잘렸다가 손을 떼면 돌아왔다. 얹으면 글씨는 제자리에 그대로다.
+        // ⚠️ **카드 안쪽에 둔다.** 바깥으로 튀어나오게(x: +6, y: -6) 얹었더니 누를 수가 없었다 —
+        //    아래 contentShape 가 누르기 · 가리키기를 둥근 카드 안으로 자르고, 손이 X 로 가는 순간
+        //    카드를 벗어난 것이 되어 X 가 사라졌다 (2026-12-10 사용자 의견).
         .overlay(alignment: .topTrailing) {
             if hovering {
                 Button(action: deleteAnnouncing) {
@@ -1511,9 +1514,11 @@ struct BacklogBlock: View {
                         .frame(width: 18, height: 18)
                         .background(Color.surface, in: Circle())
                         .shadow(color: .black.opacity(0.15), radius: 2, y: 1)
+                        .frame(width: 26, height: 26)
+                        .contentShape(Rectangle())
                 }
                 .buttonStyle(.squish)
-                .offset(x: 6, y: -6)
+                .padding(4)
                 .transition(.pop)
                 .help("삭제")
                 .accessibilityLabel("삭제")
