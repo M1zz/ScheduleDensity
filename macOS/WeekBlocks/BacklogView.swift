@@ -26,6 +26,11 @@ struct BacklogSection: View {
     /// 머리글 아래 목록을 판 안에서 스크롤한다. 일간처럼 판의 키가 바깥(타임라인)에서 정해질 때 켠다 —
     /// 할 일이 늘어도 판이 길어지지 않고, 옆 타임라인 아래가 하얗게 비지 않는다.
     var scrollsContent: Bool = false
+    /// 일간 판 — **오늘 할 것만 펼쳐 두고, 나머지는 접힌 '언젠가' 한 줄로.** (→ dailyList)
+    /// 다 늘어놓았더니 두 달 넘게 묵은 일이 오늘 할 일과 같은 무게로 깔려 보기 어려웠다 (2026-12-10 사용자 의견).
+    var focusesToday: Bool = false
+    /// '언젠가'를 펼쳐 두었는가. 기본은 접힘 — 접고 편 뜻을 기억한다.
+    @AppStorage("backlog.daily.showsSomeday") private var showsSomeday = false
 
     @Query(sort: [SortDescriptor(\BacklogCategory.sortIndex), SortDescriptor(\BacklogCategory.createdAt)])
     private var categories: [BacklogCategory]
@@ -370,7 +375,9 @@ struct BacklogSection: View {
                 let tree = self.tree
                 let colors = itemColorMap
                 let placement = self.placement
-                if let groups = projectGroups(filteredItems) {
+                if focusesToday {
+                    dailyList(tree: tree, colors: colors, placement: placement)
+                } else if let groups = projectGroups(filteredItems) {
                     // **프로젝트별로.** 머리글 아래 그 프로젝트의 카드들.
                     VStack(alignment: .leading, spacing: 16) {
                         if isAdding { cardGrid { newTodoCard } }
@@ -622,6 +629,130 @@ struct BacklogSection: View {
             try? context.save()
         }
         return true
+    }
+
+    // MARK: 일간 — 오늘 / 언젠가
+
+    /// 오늘 할 것인가 — '바로' 표시 · 기한이 오늘이거나 지남 · 오늘 적은 것.
+    /// 오늘 적은 것을 넣는 까닭: 일간 판에서 '새 할 일'로 적자마자 접힌 '언젠가' 안으로 숨으면 안 된다.
+    private func isForToday(_ item: BacklogItem, tree: TodoTree) -> Bool {
+        if tree.lane(of: item) == .now { return true }
+        let endOfToday = cal.date(byAdding: .day, value: 1, to: cal.startOfDay(for: Date())) ?? Date()
+        if let due = deadlineByToken[item.dragToken], due < endOfToday { return true }
+        return cal.isDateInToday(item.createdAt)
+    }
+
+    /// 일간 판의 몸통. 오늘 칸은 카드 그대로, '언젠가'는 접힌 한 줄 — 펼치면 **한 줄짜리 목록**이다.
+    /// 카드 격자는 끌어다 놓을 것이 많은 주간에 맞는 모양이라, 훑어볼 목록으로는 너무 크다.
+    @ViewBuilder
+    private func dailyList(tree: TodoTree, colors: [String: Color],
+                           placement: [String: [DayOfWeek]]) -> some View {
+        let today = filteredItems.filter { isForToday($0, tree: tree) }
+        let someday = filteredItems.filter { !isForToday($0, tree: tree) }
+
+        VStack(alignment: .leading, spacing: 14) {
+            if today.isEmpty && !isAdding {
+                Text("오늘 할 일을 아직 안 골랐습니다. 아래 언젠가에서 ⚡︎ 를 누르거나 시간표로 끌어 놓으세요.")
+                    .font(.body)
+                    .foregroundStyle(.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
+            } else {
+                cardGrid {
+                    if isAdding { newTodoCard }
+                    ForEach(today) { item in
+                        card(item, tree: tree, colors: colors, placement: placement)
+                    }
+                }
+                .animation(Motion.card, value: today.map(\.dragToken))
+            }
+
+            if !someday.isEmpty {
+                somedaySection(someday, tree: tree, colors: colors)
+            }
+        }
+    }
+
+    private func somedaySection(_ items: [BacklogItem], tree: TodoTree, colors: [String: Color]) -> some View {
+        let hours = items.reduce(0) { $0 + $1.durationHours }
+        return VStack(alignment: .leading, spacing: 6) {
+            Button {
+                withAnimation(Motion.disclose) { showsSomeday.toggle() }
+            } label: {
+                HStack(spacing: 8) {
+                    Image(systemName: "chevron.forward")
+                        .font(.body.weight(.semibold))
+                        .disclosureTurn(showsSomeday)
+                        .foregroundStyle(.secondary)
+                        .frame(width: 18)
+                    Text("언젠가")
+                        .font(.body.weight(.semibold))
+                    Text("\(items.count)개 · \(formatDuration(hours))")
+                        .font(.body)
+                        .monospacedDigit()
+                        .foregroundStyle(.secondary)
+                    Spacer()
+                }
+                .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            .pointingCursor()
+            .help(showsSomeday ? String(localized: "접기") : String(localized: "펼치기"))
+
+            if showsSomeday {
+                VStack(alignment: .leading, spacing: 10) {
+                    ForEach(somedayGroups(items)) { group in
+                        VStack(alignment: .leading, spacing: 1) {
+                            // 프로젝트 이름은 글 한 줄로만 — 머리글이 줄보다 커지면 다시 읽기 어려워진다.
+                            if group.project != nil || somedayGroups(items).count > 1 {
+                                HStack(spacing: 6) {
+                                    Circle()
+                                        .fill(group.project?.displayColor ?? Color.secondary.opacity(0.4))
+                                        .frame(width: 8, height: 8)
+                                    Text(group.project?.name ?? String(localized: "프로젝트 없음"))
+                                        .font(.body)
+                                        .foregroundStyle(.secondary)
+                                        .lineLimit(1)
+                                }
+                                .padding(.leading, 4)
+                                .padding(.bottom, 2)
+                            }
+                            ForEach(group.items) { item in
+                                SomedayRow(
+                                    item: item,
+                                    stepTitle: tree.hasChildren(item) ? tree.currentStep(of: item)?.title : nil,
+                                    hours: tree.totalHours(of: item),
+                                    tint: colors[item.dragToken] ?? .secondary,
+                                    onToday: { toggleNow(item) },
+                                    onOpen: { stepsSheetItem = item },
+                                    onDelete: {
+                                        withAnimation(Motion.card) {
+                                            for node in tree.subtree(of: item) { context.delete(node) }
+                                            try? context.save()
+                                        }
+                                    }
+                                )
+                            }
+                        }
+                    }
+                }
+                .transition(.disclose)
+            }
+        }
+    }
+
+    /// 언젠가를 프로젝트별로 — 프로젝트 순서, '프로젝트 없음'은 맨 뒤. 안에서는 **최근에 적은 것이 위**다
+    /// (오래 묵은 것은 아래로 가라앉고 흐려진다 → SomedayRow).
+    private func somedayGroups(_ items: [BacklogItem]) -> [ProjectGroup] {
+        let known = Set(projects.map(\.uuid))
+        var byProject: [String: [BacklogItem]] = [:]
+        var loose: [BacklogItem] = []
+        for item in items.sorted(by: { $0.createdAt > $1.createdAt }) {
+            if let id = item.projectID, known.contains(id) { byProject[id, default: []].append(item) }
+            else { loose.append(item) }
+        }
+        var groups = projects.compactMap { p in byProject[p.uuid].map { ProjectGroup(id: p.uuid, project: p, items: $0) } }
+        if !loose.isEmpty { groups.append(ProjectGroup(id: "none", project: nil, items: loose)) }
+        return groups
     }
 
     private func cardGrid<Content: View>(@ViewBuilder _ content: () -> Content) -> some View {
@@ -1977,6 +2108,85 @@ struct AllBacklogRow: View {
         // 지우기 단추는 가리킬 때만 선다 — VoiceOver·음성 제어에는 줄의 동작으로 둔다.
         .accessibilityElement(children: .combine)
         .accessibilityAction(named: Text("삭제"), onDelete)
+    }
+}
+
+/// 일간 판 '언젠가'의 한 줄 — 색 점 · 제목(· 지금 단계) · 시간 · 묵은 날.
+/// 가리키면 ⚡︎(오늘 하기)가 선다. 누르면 열리고, 끌면 시간표에 놓인다.
+struct SomedayRow: View {
+    let item: BacklogItem
+    let stepTitle: String?
+    let hours: Double
+    let tint: Color
+    let onToday: () -> Void
+    let onOpen: () -> Void
+    let onDelete: () -> Void
+
+    @State private var hovering = false
+
+    /// 만든 지 며칠. 한 달이 안 되면 안 적는다 — 숫자가 모든 줄에 붙으면 아무것도 말하지 않는다.
+    private var ageDays: Int {
+        Calendar.current.dateComponents([.day], from: item.createdAt, to: Date()).day ?? 0
+    }
+
+    var body: some View {
+        HStack(spacing: 8) {
+            Circle().fill(tint).frame(width: 8, height: 8)
+            HStack(spacing: 4) {
+                Text(item.title)
+                    .lineLimit(1)
+                if let stepTitle {
+                    Text(verbatim: "· \(stepTitle)")
+                        .foregroundStyle(.secondary)
+                        .lineLimit(1)
+                }
+            }
+            .font(.body)
+            .frame(maxWidth: .infinity, alignment: .leading)
+
+            if hovering {
+                Button(action: onToday) {
+                    Label("오늘 하기", systemImage: "bolt.fill")
+                        .font(.body)
+                }
+                .buttonStyle(.borderless)
+                .foregroundStyle(BacklogBlock.nowGreen)
+                .help(String(localized: "오늘 할 일로 올린다"))
+                .transition(.opacity)
+            } else if ageDays >= 30 {
+                Text("\(ageDays)일")
+                    .font(.body)
+                    .monospacedDigit()
+                    .foregroundStyle(.tertiary)
+                    .help(String(localized: "적은 지 \(ageDays)일"))
+            }
+            Text(formatDuration(hours))
+                .font(.body)
+                .monospacedDigit()
+                .foregroundStyle(.secondary)
+        }
+        .padding(.horizontal, 6)
+        .padding(.vertical, 5)
+        // 두 달 넘게 묵은 일은 흐리게 — 아래로 가라앉아 있고, 정말 할 일인지 한 번 묻게 된다.
+        .opacity(ageDays >= 60 && !hovering ? 0.6 : 1)
+        .background(Color.primary.opacity(hovering ? 0.05 : 0), in: .soft(Corner.chip))
+        .contentShape(Rectangle())
+        .onTapGesture(perform: onOpen)
+        .onHover { hovering = $0 }
+        .animation(Motion.hover, value: hovering)
+        .draggable(item.dragToken) {
+            Text(item.title).font(.body).padding(6)
+        }
+        .accessibilityElement(children: .combine)
+        .accessibilityAddTraits(.isButton)
+        .accessibilityAction(named: Text("오늘 하기"), onToday)
+        .accessibilityAction(named: Text("삭제"), onDelete)
+        .contextMenu {
+            Button("오늘 하기", action: onToday)
+            Button("열기", action: onOpen)
+            Divider()
+            Button("삭제", role: .destructive, action: onDelete)
+        }
     }
 }
 

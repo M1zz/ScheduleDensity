@@ -1037,7 +1037,9 @@ struct ContentView: View {
                                    externallyTargeted: dayZones.hovering == .backlog,
                                    showsCategoryFilter: false,
                                    // 판의 키는 왼쪽 타임라인이 정한다 — 넘치는 할 일은 판 안에서 스크롤 (→ DayColumnsLayout).
-                                   scrollsContent: shows(.schedule))
+                                   scrollsContent: shows(.schedule),
+                                   // 일간은 오늘 할 것만 펼친다 — 나머지는 접힌 '언젠가' (→ BacklogSection.dailyList).
+                                   focusesToday: true)
                     .frame(maxHeight: .infinity, alignment: .top)
                     .dashboardPanel(padding: 14)
                     .expandable(.backlog, expanded: $expandedPanel)
