@@ -8,6 +8,7 @@
 할 일을 밀어서 지울 때 앱이 닫히던 문제를 고쳤어요
 할 일의 단계를 눌러 바로 고칠 수 있어요
 맥 창이 더 깔끔하고 익숙해졌어요
+맥에서 할 일이 두 번 보이던 문제를 고쳤어요
 
 ### App Store (영어, en)
 
@@ -15,6 +16,7 @@ Add tasks and check what's left with Siri on iPhone
 Fixed a crash when swiping to delete a task
 Tap a task step to edit it right away
 A cleaner, more familiar Mac window
+Fixed tasks showing up twice on Mac
 
 ### App Store (영어(영국), en-GB)
 
@@ -22,6 +24,7 @@ Add tasks and check what's left with Siri on iPhone
 Fixed a crash when swiping to delete a task
 Tap a task step to edit it straight away
 A cleaner, more familiar Mac window
+Fixed tasks showing up twice on Mac
 
 ### App Store (중국어 번체, zh-Hant)
 
@@ -29,6 +32,7 @@ iPhone 上也能用 Siri 新增待辦、查詢剩餘事項
 修正滑動刪除待辦時 App 會關閉的問題
 點一下待辦步驟即可直接編輯
 Mac 視窗更簡潔、更順手
+修正了 Mac 上任務重複顯示的問題
 
 ### App Store (중국어 간체, zh-Hans)
 
@@ -36,6 +40,7 @@ iPhone 上也能用 Siri 添加待办、查询剩余事项
 修复了滑动删除待办时 App 闪退的问题
 点按待办步骤即可直接编辑
 Mac 窗口更简洁、更顺手
+修复了 Mac 上任务重复显示的问题
 
 ### App Store (일본어, ja)
 
@@ -43,6 +48,7 @@ iPhoneでもSiriでタスク追加や残りの確認ができます
 タスクをスワイプで削除すると落ちる問題を修正
 タスクのステップをタップしてすぐ編集できます
 Macのウインドウがすっきり使いやすくなりました
+Macでタスクが二重に表示される問題を修正
 
 ### App Store (독일어, de)
 
@@ -50,6 +56,7 @@ Mit Siri auf dem iPhone Aufgaben hinzufügen und abfragen
 Absturz beim Löschen per Wischen behoben
 Tippe auf einen Schritt, um ihn direkt zu bearbeiten
 Aufgeräumteres, vertrautes Mac-Fenster
+Doppelte Aufgaben auf dem Mac behoben
 
 ### App Store (스페인어, es)
 
@@ -57,6 +64,7 @@ Añade tareas y consulta lo pendiente con Siri en iPhone
 Corregido el cierre al deslizar para borrar una tarea
 Toca un paso de una tarea para editarlo al momento
 Ventana de Mac más limpia y familiar
+Corregidas tareas duplicadas en Mac
 
 ### App Store (프랑스어, fr)
 
@@ -64,6 +72,7 @@ Ajoutez des tâches et voyez le reste avec Siri sur iPhone
 Correction d'un plantage en supprimant une tâche
 Touchez une étape pour la modifier tout de suite
 Une fenêtre Mac plus claire et plus familière
+Tâches en double sur Mac corrigées
 
 ### App Store (이탈리아어, it)
 
@@ -71,6 +80,7 @@ Aggiungi attività e chiedi cosa manca a Siri su iPhone
 Risolto un arresto eliminando un'attività con uno swipe
 Tocca un passaggio per modificarlo subito
 Finestra Mac più pulita e familiare
+Risolte attività doppie su Mac
 
 ### App Store (포르투갈어(브라질), pt-BR)
 
@@ -78,6 +88,7 @@ Adicione tarefas e veja o que falta com a Siri no iPhone
 Corrigimos o fechamento ao deslizar para apagar tarefa
 Toque em uma etapa para editá-la na hora
 Janela do Mac mais limpa e familiar
+Corrigidas tarefas duplicadas no Mac
 
 ### App Store (러시아어, ru)
 
@@ -85,6 +96,7 @@ Janela do Mac mais limpa e familiar
 Исправлен вылет при удалении задачи смахиванием
 Нажмите на шаг задачи, чтобы сразу его изменить
 Окно на Mac стало чище и привычнее
+Исправлены дубли задач на Mac
 
 ### App Store (체코어, cs)
 
@@ -92,6 +104,7 @@ Na iPhonu přidáte úkoly a zjistíte zbytek přes Siri
 Opraven pád při mazání úkolu přejetím
 Klepnutím na krok úkolu ho hned upravíte
 Čistší a známější okno na Macu
+Opraveny zdvojené úkoly na Macu
 
 ### App Store (덴마크어, da)
 
@@ -99,6 +112,7 @@ Tilføj opgaver og spørg om resten med Siri på iPhone
 Rettet nedbrud ved swipe for at slette en opgave
 Tryk på et trin for at redigere det med det samme
 Et renere og mere velkendt Mac-vindue
+Rettet dobbelte opgaver på Mac
 
 ### App Store (그리스어, el)
 
@@ -106,6 +120,7 @@ Et renere og mere velkendt Mac-vindue
 Διορθώθηκε κλείσιμο κατά τη διαγραφή με σάρωση
 Πατήστε ένα βήμα για να το αλλάξετε αμέσως
 Πιο καθαρό και οικείο παράθυρο στο Mac
+Διορθώθηκαν διπλές εργασίες στο Mac
 
 ### App Store (핀란드어, fi)
 
@@ -113,6 +128,7 @@ Lisää tehtäviä ja kysy loput Siriltä iPhonessa
 Korjattu kaatuminen tehtävää pyyhkäistessä pois
 Napauta tehtävän vaihetta ja muokkaa sitä heti
 Selkeämpi ja tutumpi Mac-ikkuna
+Korjattu tuplatehtävät Macissa
 
 ### App Store (인도네시아어, id)
 
@@ -120,6 +136,7 @@ Tambah tugas dan cek sisanya lewat Siri di iPhone
 Perbaikan app tertutup saat geser untuk hapus tugas
 Ketuk langkah tugas untuk langsung mengubahnya
 Jendela Mac lebih rapi dan familier
+Memperbaiki tugas ganda di Mac
 
 ### App Store (노르웨이어, nb)
 
@@ -127,6 +144,7 @@ Legg til oppgaver og spør om resten med Siri på iPhone
 Rettet krasj når du sveiper for å slette en oppgave
 Trykk på et trinn for å endre det med en gang
 Et ryddigere og mer kjent Mac-vindu
+Fikset doble oppgaver på Mac
 
 ### App Store (네덜란드어, nl)
 
@@ -134,6 +152,7 @@ Voeg taken toe en vraag wat er over is via Siri op iPhone
 Crash bij vegen om een taak te wissen opgelost
 Tik op een stap om die meteen te bewerken
 Een rustiger, vertrouwder Mac-venster
+Dubbele taken op de Mac verholpen
 
 ### App Store (폴란드어, pl)
 
@@ -141,6 +160,7 @@ Dodawaj zadania i pytaj o resztę przez Siri na iPhonie
 Naprawiono awarię przy usuwaniu zadania gestem
 Stuknij krok zadania, aby od razu go zmienić
 Czystsze, bardziej znajome okno na Macu
+Naprawiono zdublowane zadania na Macu
 
 ### App Store (스웨덴어, sv)
 
@@ -148,6 +168,7 @@ Lägg till uppgifter och fråga om resten med Siri på iPhone
 Åtgärdat krasch vid svep för att radera en uppgift
 Tryck på ett steg för att ändra det direkt
 Ett renare och mer bekant Mac-fönster
+Åtgärdat dubbla uppgifter på Mac
 
 ### App Store (태국어, th)
 
@@ -155,6 +176,7 @@ Ett renare och mer bekant Mac-fönster
 แก้ปัญหาแอปปิดเมื่อปัดเพื่อลบงาน
 แตะขั้นตอนของงานเพื่อแก้ไขได้ทันที
 หน้าต่างบน Mac ดูสะอาดและคุ้นเคยขึ้น
+แก้งานที่แสดงซ้ำบน Mac
 
 ### App Store (튀르키예어, tr)
 
@@ -162,6 +184,7 @@ iPhone'da Siri ile görev ekleyin, kalanları sorun
 Görevi kaydırarak silerken çökme düzeltildi
 Bir adıma dokunup hemen düzenleyin
 Daha sade ve tanıdık bir Mac penceresi
+Mac'te çift görünen görevler düzeltildi
 
 ### App Store (베트남어, vi)
 
@@ -169,6 +192,7 @@ Thêm việc và hỏi việc còn lại bằng Siri trên iPhone
 Sửa lỗi ứng dụng tắt khi vuốt để xóa việc
 Chạm vào một bước để sửa ngay
 Cửa sổ trên Mac gọn gàng và quen thuộc hơn
+Sửa lỗi việc cần làm hiện hai lần trên Mac
 
 ### App Store (아랍어, ar)
 
@@ -176,6 +200,7 @@ Cửa sổ trên Mac gọn gàng và quen thuộc hơn
 إصلاح إغلاق التطبيق عند السحب لحذف مهمة
 اضغط على خطوة لتعديلها فورًا
 نافذة Mac أنظف وأكثر ألفة
+إصلاح تكرار المهام على Mac
 
 ## 2026.49.2
 
