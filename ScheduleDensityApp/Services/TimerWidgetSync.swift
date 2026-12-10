@@ -26,6 +26,7 @@ enum TimerWidgetSync {
     }
 
     private static func write(_ snap: TimerWidgetSnapshot) {
+        guard !LaunchEnvironment.isUITesting else { return }   // 시험 데이터가 위젯에 서지 않게.
         var snap = snap
         snap.updatedAt = Date()
         TimerWidgetBridge.write(snap)

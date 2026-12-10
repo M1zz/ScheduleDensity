@@ -16,7 +16,8 @@ final class FirstRunUITests: XCTestCase {
     func testTutorialThenFocusThenUnlock() throws {
         continueAfterFailure = false
         let app = XCUIApplication()
-        app.launchArguments += ["-AppleLanguages", "(ko)", "-AppleLocale", "ko_KR"]
+        // ⚠️ `-uiTesting` 을 빼지 말 것 — 없으면 시험이 적은 줄이 진짜 스토어 → iCloud 로 간다 (→ LaunchEnvironment).
+        app.launchArguments += ["-uiTesting", "-AppleLanguages", "(ko)", "-AppleLocale", "ko_KR"]
         app.launch()
 
         let next = app.buttons["다음"]

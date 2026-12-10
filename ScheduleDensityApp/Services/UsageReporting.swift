@@ -46,7 +46,7 @@ enum UsageReporting {
 
     /// 지금 보내도 되는가 — 사람이 켜 두었고(**동의**), 원격으로 막아 두지도 않았다.
     /// ⚠️ 원격 스위치는 사람의 선택을 바꾸지 않는다. 꺼져 있는 동안 안 보낼 뿐, 스위치 값은 그대로다.
-    static var canSend: Bool { isEnabled && RainbowFlag.usageReporting.isOn }
+    static var canSend: Bool { isEnabled && RainbowFlag.usageReporting.isOn && !LaunchEnvironment.isUITesting }
 
     /// 한 번이라도 스위치를 만진 적이 있는가.
     static var hasAnswered: Bool { defaults.bool(forKey: askedKey) }

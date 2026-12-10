@@ -232,6 +232,13 @@ struct ScheduleDensityApp: App {
     let sharedModelContainer: ModelContainer
 
     private static func openEventContainer() -> ModelContainer {
+        // 시험이 띄운 실행은 메모리 안에서만 (→ LaunchEnvironment).
+        if LaunchEnvironment.isUITesting {
+            let memory = ModelConfiguration(schema: Schema([Event.self]),
+                                            isStoredInMemoryOnly: true,
+                                            cloudKitDatabase: .none)
+            if let container = try? ModelContainer(for: Event.self, configurations: memory) { return container }
+        }
         // 이 기기에만 있는 일정(Event) 스토어. iCloud 사본이 없는 유일본이라 열기 **전에** 통째로 떠 둔다
         // (→ DataVault.swift). 아래 복구 갈래가 새 파일을 만들기 전의 바이트가 남는다.
         let support = URL.applicationSupportDirectory
@@ -412,7 +419,10 @@ struct ScheduleDensityApp: App {
         if let shared = AppLog.measure("OpenTodoStore", { WeekBlocksStore.sharedContainer }) {
             CloudDiagnostics.todoContainer = shared
             // 연 **직후**, 어떤 화면이 무엇을 정리하기도 전에 지난번 마지막 벌과 견준다 (→ VaultMonitor.swift).
-            MainActor.assumeIsolated { VaultMonitor.shared.start(container: shared) }
+            // 시험이 띄운 빈 스토어를 금고가 '다 사라졌다'로 읽거나 한 벌로 떠 두지 않게.
+            if !LaunchEnvironment.isUITesting {
+                MainActor.assumeIsolated { VaultMonitor.shared.start(container: shared) }
+            }
             return shared
         }
         // 여기까지 오면 로컬 전용도 실패한 것이다. 할 일을 못 적는 것보다는
@@ -654,7 +664,8 @@ struct ScheduleDensityApp: App {
                 TodoEventBridge.shared.attach(todoContainer: todoContainer)
                 TodoEventBridge.shared.attach(eventContainer: sharedModelContainer)
                 // 세이프 모드에서는 맥과 맞추지 않는다 — 양쪽 스토어를 고치는 자동 경로라 죽은 자리일 수 있다.
-                guard !LaunchSafety.isSafeMode else { return }
+                // 시험이 띄운 실행도 같다 — 다리의 장부는 디스크에 있어, 빈 스토어와 맞추면 진짜 장부가 어긋난다.
+                guard !LaunchSafety.isSafeMode, !LaunchEnvironment.isUITesting else { return }
                 // 무지개 일정을 맥과 함께 쓰는 사본과 맞춘다 (→ RainbowBridge.swift).
                 RainbowBridge.shared.attach(eventContainer: sharedModelContainer, sharedContainer: todoContainer)
                 // 무지개 탭을 한 번도 안 열어도 위젯은 채워져 있어야 한다.
@@ -682,6 +693,8 @@ struct ScheduleDensityApp: App {
             // 스토어가 빈 채로 열렸으면 떠 둔 것으로 되돌린다 — 이 기기에만 있는
             // 유일본이라 스토어가 한 번 비면 되찾을 데가 없다.
             .task {
+                // 시험의 빈 스토어에 진짜 할 일을 되살리지도, 시험이 적은 줄로 안전망을 덮지도 않는다.
+                guard !LaunchEnvironment.isUITesting else { return }
                 await TodoArchive.restoreIfStoreIsEmpty(todoContainer.mainContext)
                 TodoArchive.write(from: todoContainer.mainContext)
             }
@@ -719,7 +732,7 @@ struct ScheduleDensityApp: App {
                 if token != nil { selectedTab = .todo }
             }
             .onChange(of: scenePhase) { _, phase in
-                if phase == .background {
+                if phase == .background, !LaunchEnvironment.isUITesting {
                     Task { await TodoLibrary.reindex(todoContainer) }
                     // 쓰던 것을 안전망에 반영해 둔다. 다음에 스토어가 비어도 여기까지는 남는다.
                     TodoArchive.write(from: todoContainer.mainContext)
@@ -814,6 +827,7 @@ struct ScheduleDensityApp: App {
     /// 공유로 받아둔 할 일을 실제 줄로 만들고, 생겼으면 '할 일' 탭을 열어 보여준다.
     /// 공유할 때 앱이 뜨지는 않으므로, 다음에 앱을 열었을 때 그 결과가 바로 보이는 게 맞다.
     private func intakeSharedTodos() {
+        guard !LaunchEnvironment.isUITesting else { return }   // 받아 둔 진짜 할 일을 메모리 스토어로 비워 버리지 않게.
         let added = TodoShareIntake.drain(into: todoContainer.mainContext)
         if added > 0 { selectedTab = .todo }
     }

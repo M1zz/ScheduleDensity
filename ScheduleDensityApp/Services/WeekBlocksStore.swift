@@ -104,6 +104,12 @@ final class WeekBlocksStore {
     }
 
     static let sharedContainer: ModelContainer? = {
+        // 시험이 띄운 실행은 메모리 안에서만 — 디스크의 스토어도 iCloud 도 건드리지 않는다 (→ LaunchEnvironment).
+        if LaunchEnvironment.isUITesting {
+            CloudDiagnostics.todoStoreMode = .memory
+            let memory = ModelConfiguration(schema: schema, isStoredInMemoryOnly: true, cloudKitDatabase: .none)
+            return try? ModelContainer(for: schema, configurations: [memory])
+        }
         // 열기 **전에** 파일을 통째로 떠 둔다 — 업데이트 뒤 첫 실행이면 반드시 (→ DataVault.swift).
         DataVault.copyStoreFilesBeforeOpen(storeFileURLs)
         resetMirrorIfTokenChanged()
@@ -447,4 +453,19 @@ final class WeekBlocksStore {
             return event
         }
     }
+}
+
+// MARK: - 시험이 띄운 실행
+
+/// **UI 시험이 띄운 실행인가** (`XCUIApplication.launchArguments` 에 `-uiTesting`).
+///
+/// UI 시험은 앱을 진짜로 띄워 할 일을 적는다. 표시가 없으면 그 줄이 **진짜 스토어**에 들어가고,
+/// 그 스토어는 iCloud 로 맥 · 다른 아이폰과 이어져 있어 시험이 적은 'UI 시험 12345' 가
+/// 사람의 할 일 목록에 선다 (2026-12, 실제로 그랬다).
+///
+/// 그래서 시험이 띄운 실행은 두 스토어를 **메모리 안에서만** 열고, 앱 밖으로 쓰는 길
+/// (iCloud · 백업 금고 · 할 일 안전망 · 맥과 잇는 다리 · 위젯 · 공유 상자 · 사용 통계)을 닫는다.
+/// 맥 앱의 같은 이름 파일과 같은 규칙이다 (→ macOS/WeekBlocks/LaunchEnvironment.swift).
+enum LaunchEnvironment {
+    static let isUITesting = ProcessInfo.processInfo.arguments.contains("-uiTesting")
 }

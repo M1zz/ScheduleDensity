@@ -18,6 +18,9 @@ final class CoreFlowUITests: XCTestCase {
         // 한국어 화면으로 고정하고, 처음 한 번 뜨는 안내들은 이미 본 것으로 둔다
         // (UserDefaults 인자 도메인 — 앱 코드에 시험용 갈래를 두지 않는다).
         app.launchArguments += [
+            // ⚠️ 빼지 말 것. 이 표시가 없으면 시험이 적은 줄이 진짜 스토어 → iCloud → 사람의 기기로 간다
+            //    (→ LaunchEnvironment, WeekBlocksStore.swift).
+            "-uiTesting",
             "-AppleLanguages", "(ko)", "-AppleLocale", "ko_KR",
             "-hasSeenRainbowOnboarding", "YES",
             "-hasSeenBoltOnboarding", "YES",
@@ -64,6 +67,22 @@ final class CoreFlowUITests: XCTestCase {
         let close = app.buttons["whatsNew.close"]
         XCTAssertTrue(close.waitForExistence(timeout: 5))
         close.tap()
+
+        // 4. 시험이 적은 줄은 시험이 지운다. 스토어는 `-uiTesting` 으로 메모리에만 있지만,
+        //    그 표시가 빠지는 날에도 'UI 시험 N' 이 사람의 목록에 남지 않게 (2026-11-27 에 실제로 남았다).
+        let done = app.navigationBars.buttons["완료"]
+        XCTAssertTrue(done.waitForExistence(timeout: 5))
+        done.tap()
+        app.tabBars.buttons["할 일"].tap()
+        let row = app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@ AND NOT (label CONTAINS %@)",
+                                                   title, "끝내기")).firstMatch
+        XCTAssertTrue(row.waitForExistence(timeout: 5))
+        row.swipeLeft()
+        app.buttons["삭제"].firstMatch.tap()
+        let confirm = app.alerts.buttons["삭제"]
+        XCTAssertTrue(confirm.waitForExistence(timeout: 5))
+        confirm.tap()
+        XCTAssertTrue(row.waitForNonExistence(timeout: 5), "시험이 적은 줄을 지웠다")
     }
 
     /// 사용자 의견: "밀어서 지우면 앱이 죽는다". 단계와 할 일을 밀어서 지워도 앱이 살아 있어야 한다.

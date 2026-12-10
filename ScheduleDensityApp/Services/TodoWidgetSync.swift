@@ -13,6 +13,7 @@ enum TodoWidgetSync {
     /// 스냅샷에 남을 수 있다. 저장이 끝난 context를 다시 읽으면 항상 현재 상태다.
     @MainActor
     static func refresh(context: ModelContext) {
+        guard !LaunchEnvironment.isUITesting else { return }   // 시험이 적은 줄이 위젯에 서지 않게.
         do {
             // 정렬은 TodoView의 @Query와 같게 맞춘다 — 위젯과 앱의 순서가 달라지면 헷갈린다.
             let items = try context.fetch(FetchDescriptor<BacklogItem>(

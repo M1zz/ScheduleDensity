@@ -10,6 +10,7 @@ enum RainbowWidgetSync {
     /// 위젯의 색과 앱의 색이 어긋나지 않는다.
     @MainActor
     static func refresh(from viewModel: ScheduleViewModel) {
+        guard !LaunchEnvironment.isUITesting else { return }   // 시험 데이터가 위젯에 서지 않게.
         // 레인 배정을 먼저 돌려야 eventLaneAssignments가 채워진다.
         _ = viewModel.assignLanesToEvents()
         let snapshot = makeSnapshot(events: viewModel.fetchEvents(),
