@@ -1,5 +1,6 @@
 import Foundation
 import SwiftData
+import CoreData
 import SwiftUI
 
 //  Stores.swift
@@ -63,6 +64,32 @@ enum StoreBootstrap {
         // 켤 때 한 번 정리하고, 늦게 도착하는 것은 아래 판정이 한 번 더 본다.
         StoreBootstrap.dedupeAll()
         TodoStore.shared.scheduleArchiveReconcile()
+        dedupeAfterRemoteChanges()
+    }
+
+    private static var remoteObserver: NSObjectProtocol?
+    private static var remoteDedupe: Task<Void, Never>?
+
+    /// **iCloud 에서 늦게 내려온 두 벌도 정리한다.**
+    ///
+    /// 켤 때 한 번만 정리하면, 켜고 몇 초 뒤에 내려오는 것은 다음에 켤 때까지 두 벌로 선다.
+    /// 2026-12-10: 켜고 18초 뒤 다른 기기가 올린 한 벌(할 일 53 · 블록 71 · 분류 · 프로젝트)이
+    /// 통째로 내려와, 할 일 판에 같은 프로젝트 · 같은 할 일이 두 번씩 섰다.
+    /// 내려오기가 잦아들 때까지 20초 기다렸다가 한 번 — 내려오는 도중에 고르면 반쪽만 보고 고른다.
+    private static func dedupeAfterRemoteChanges() {
+        guard remoteObserver == nil else { return }
+        remoteObserver = NotificationCenter.default.addObserver(
+            forName: .NSPersistentStoreRemoteChange, object: nil, queue: .main
+        ) { _ in
+            MainActor.assumeIsolated {
+                remoteDedupe?.cancel()
+                remoteDedupe = Task { @MainActor in
+                    try? await Task.sleep(nanoseconds: 20_000_000_000)
+                    guard !Task.isCancelled else { return }
+                    dedupeAll()
+                }
+            }
+        }
     }
 
     /// 겹쳐 들어온 것들을 한 번에 정리한다. 켤 때, 그리고 내려받기가 자리 잡은 뒤 한 번 더.
