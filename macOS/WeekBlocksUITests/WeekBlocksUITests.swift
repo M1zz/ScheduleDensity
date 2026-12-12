@@ -19,8 +19,10 @@ final class WeekBlocksUITests: XCTestCase {
     override func setUpWithError() throws {
         continueAfterFailure = false
         app = XCUIApplication()
-        app.launchArguments += ["-uiTesting", "-usage.optOut", "YES",
-                                "-AppleLanguages", "(ko)", "-AppleLocale", "ko_KR"]
+        // `-uiTesting` 은 값이 없어서 맨 끝에 둔다 — 앞에 두면 다음 인자를 제 값으로 삼켜 "YES" 가
+        // 홀로 남고, macOS 가 그것을 열 파일로 받아들여 창 없이 켜진다.
+        app.launchArguments += ["-usage.optOut", "YES",
+                                "-AppleLanguages", "(ko)", "-AppleLocale", "ko_KR", "-uiTesting"]
         app.launch()
         dismissLaunchSheets()
     }
