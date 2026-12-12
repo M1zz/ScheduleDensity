@@ -657,6 +657,9 @@ struct ScheduleDensityApp: App {
             .leeoFeedbackReplyNotice(ScheduleDensityAppSpec.self)
             // 화면의 다른 데를 톡 치면 키보드가 내려간다 (→ KeyboardDismiss.swift).
             .task { KeyboardDismissOnTap.install() }
+            // UI 시험 동안에는 LeeoKit 의 아래쪽 카드(Siri 문구 · 새 버전)가 뜨지 않게 프롬프트 자리를 잡아 둔다.
+            // 카드가 화면을 덮으면 접근성 점검이 앱 화면이 아니라 그 반투명 카드의 대비를 잰다. 본 것으로 치지는 않는다.
+            .task { if LaunchEnvironment.isUITesting { _ = LeeoPromptStage.shared.begin("uitest", .notice) } }
             // 할 일 ↔ 무지개를 잇는 다리에 양쪽 스토어를 넘긴다 (→ TodoEventBridge.swift).
             .task {
                 schedule.setModelContext(sharedModelContainer.mainContext)
