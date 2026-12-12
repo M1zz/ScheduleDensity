@@ -69,14 +69,17 @@ final class WeekBlocksUITests: XCTestCase {
         XCTAssertTrue(app.staticTexts["지금은 옮길 것이 없습니다"].waitForExistence(timeout: 5))
         // 안내 띠의 X 도 "닫기" 라 시트 안의 것으로 짚는다.
         app.sheets.buttons["닫기"].firstMatch.click()
-        XCTAssertFalse(app.staticTexts["지금은 옮길 것이 없습니다"].waitForExistence(timeout: 2))
+        // 닫히는 데 한 박자가 걸린다 — "지금 없다" 가 아니라 "곧 사라진다" 를 본다.
+        XCTAssertTrue(app.staticTexts["지금은 옮길 것이 없습니다"].waitForNonExistence(timeout: 5))
 
         // 설정 — 표준 설정 창(⌘,)을 열고, 주간 계획 묶음이 서 있는지 보고, ⌘W 로 닫는다.
         app.typeKey(",", modifierFlags: .command)
         let weekly = app.staticTexts["주간 계획"]
         XCTAssertTrue(weekly.waitForExistence(timeout: 5))
+        // 단축키는 맨 앞 앱이 받는다 — 그사이 다른 앱이 앞으로 나왔으면 남의 창이 닫힌다.
+        app.activate()
         app.typeKey("w", modifierFlags: .command)
-        XCTAssertFalse(weekly.waitForExistence(timeout: 2))
+        XCTAssertTrue(weekly.waitForNonExistence(timeout: 5))
     }
 
     func testAccessibilityAudit() throws {
@@ -88,9 +91,11 @@ final class WeekBlocksUITests: XCTestCase {
             // 걸러 내는 것은 사람이 짚지 않는 것뿐이다.
             //  - 도움말 풍선: 마우스가 올라가 있으면 시스템이 그린다.
             //  - 이름 없는 묶음(창 전체 · 나뉜 칸): 안의 요소들이 저마다 이름을 갖고, 묶음 자체는 읽히지 않는다.
-            print("AUDIT", issue.auditType.rawValue, issue.compactDescription, issue.element?.label ?? "-", issue.element?.frame ?? .zero)
+            print("AUDIT", issue.auditType.rawValue, issue.compactDescription, issue.element?.label ?? "-", issue.element?.frame ?? .zero, issue.element?.elementType.rawValue ?? 0)
             guard let type = issue.element?.elementType else { return false }
             if type == .helpTag { return true }
+            //  - 메뉴 단추: 표준 Menu 는 '누르기' 가 아니라 '메뉴 보기' 동작으로 열린다. 점검은 누르기만 센다.
+            if type == .menuButton && issue.auditType == .action { return true }
             return issue.auditType == .sufficientElementDescription && (type == .group || type == .splitGroup)
         }
     }

@@ -1230,7 +1230,7 @@ struct BacklogSection: View {
         HStack(spacing: 8) {
             Text("고정 루틴을 먼저 추가하면 할 일을 계획할 수 있습니다.")
                 .font(.callout)
-                .foregroundStyle(.secondary)
+                .foregroundStyle(Color.secondaryText)
             Spacer()
         }
         .padding(.horizontal, 10)

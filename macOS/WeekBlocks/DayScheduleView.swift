@@ -1244,7 +1244,7 @@ struct DayScheduleView: View {
             }()
             Text(text)
                 .font(.system(size: 10.5, weight: aimed || c.size == .open ? .semibold : .medium))
-                .foregroundStyle(aimed || hovered ? Color.accentColor : (c.size == .open ? Color.secondary : Color(nsColor: .tertiaryLabelColor)))
+                .foregroundStyle(aimed || hovered ? Color.accentColor : Color.secondaryText)
                 .lineLimit(1)
                 .fixedSize()
                 .padding(.horizontal, aimed || hovered ? 7 : 0)
@@ -1277,7 +1277,8 @@ struct DayScheduleView: View {
                     Text(formatHour(Double(h)))
                         .font(.system(size: 10, weight: h % 3 == 0 ? .semibold : .regular, design: .rounded))
                         .monospacedDigit()
-                        .foregroundStyle(h % 3 == 0 ? .secondary : .tertiary)
+                        // 굵은 시각과 가는 시각은 굵기로 가른다 — 색까지 흐리면 가는 쪽이 안 읽힌다.
+                        .foregroundStyle(Color.secondaryText)
                         .frame(width: Self.gutter - 10, alignment: .trailing)
                     Rectangle()
                         .fill(Color.secondary.opacity(0.07))

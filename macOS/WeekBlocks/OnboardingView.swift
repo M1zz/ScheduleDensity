@@ -476,7 +476,7 @@ struct NextStepBanner: View {
                     .font(.system(size: 14, weight: .semibold))
                 Text(step.detail)
                     .font(.system(size: 12))
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(Color.secondaryText)
                     .fixedSize(horizontal: false, vertical: true)
             }
 

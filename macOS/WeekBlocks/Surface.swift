@@ -16,6 +16,10 @@ extension Color {
     /// 한 묶음을 담는 판의 바탕. 목록·글 상자와 같은 시스템 내용 바탕색.
     static let surface = Color(nsColor: .controlBackgroundColor)
 
+    /// **작은 보조 글씨.** 시스템 `.secondary` 는 흰 바탕에서 대비가 4:1 에 못 미쳐, 10~13pt 글씨는
+    /// 손쉬운 사용 점검의 기준(4.5:1)에 걸린다. 본문보다 물러나 보이되 읽히는 만큼만 흐리다.
+    static let secondaryText = Color.primary.opacity(0.8)
+
     /// 판의 가장자리. 시스템 구분선 색.
     static let surfaceEdge = Color(nsColor: .separatorColor)
 }

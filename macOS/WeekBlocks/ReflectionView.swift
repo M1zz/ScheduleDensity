@@ -651,7 +651,7 @@ struct DayReflectionPanel: View {
                         .foregroundStyle(.tertiary)
                     Text("이 날은 계획한 블록이 없습니다")
                         .font(.callout.weight(.medium))
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(Color.secondaryText)
                     if canPlan {
                         Text("아래 할 일을 여기로 끌어다 놓으면 이 날에 올라갑니다.")
                             .font(.caption)
@@ -723,16 +723,18 @@ struct StatBadge: View {
             Image(systemName: symbol)
                 .font(.system(size: 10, weight: .semibold))
                 .symbolEffect(.bounce, value: value)
+                .foregroundStyle(color)
+                .opacity(value == 0 ? 0.45 : 1)
+            // 숫자는 색을 입히지 않는다 — 노랑·초록 글씨는 옅은 바탕에서 안 읽힌다. 뜻은 기호의 색이 말한다.
             Text("\(value)")
                 .font(.system(size: 11, weight: .semibold))
                 .monospacedDigit()
                 .contentTransition(.numericText())
+                .foregroundStyle(value == 0 ? Color.secondaryText : Color.primary)
         }
-        .foregroundStyle(color)
         .padding(.horizontal, 6)
         .padding(.vertical, 2)
-        .background(color.opacity(0.12), in: Capsule())
-        .opacity(value == 0 ? 0.45 : 1)
+        .background(color.opacity(value == 0 ? 0.06 : 0.12), in: Capsule())
         .help(Text(label))
     }
 }
