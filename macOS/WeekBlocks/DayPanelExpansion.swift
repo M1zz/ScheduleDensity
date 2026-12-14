@@ -177,3 +177,69 @@ struct DayColumnsLayout: Layout {
         }
     }
 }
+
+
+// MARK: - 오늘 하루 ↔ 한 주
+//
+// **오늘 하루가 한 주로 펼쳐진다.**
+//
+// '계획 보기'를 켜면 화면을 갈아 끼우지 않는다. 오늘 하루가 이번 주의 그 요일 칸 폭으로
+// 좁아지며 물러나고, 한 주는 바로 그 칸에서부터 양옆으로 열린다 — 보던 하루가 한 주의
+// 어디에 있는지 눈이 따라간다. 닫을 때는 거꾸로 한 주가 그 칸으로 모여 하루가 된다.
+
+enum DayWeekExpansion {
+    /// 오늘 하루 — 오늘 칸 폭으로 좁아지며 흐려진다.
+    static func today(column: Int) -> AnyTransition {
+        .modifier(active: Collapse(progress: 0, column: column),
+                  identity: Collapse(progress: 1, column: column))
+    }
+
+    /// 한 주 — 오늘 칸에서부터 양옆으로 열린다.
+    static func week(column: Int) -> AnyTransition {
+        .modifier(active: Reveal(progress: 0, column: column),
+                  identity: Reveal(progress: 1, column: column))
+    }
+
+    /// 칸 하나의 폭과 그 가운데 (전체 폭에 대한 비율).
+    fileprivate static let columnWidth: CGFloat = 1 / 7
+    fileprivate static func center(of column: Int) -> CGFloat { (CGFloat(column) + 0.5) / 7 }
+
+    private struct Collapse: ViewModifier, Animatable {
+        var progress: CGFloat
+        let column: Int
+        var animatableData: CGFloat {
+            get { progress }
+            set { progress = newValue }
+        }
+
+        func body(content: Content) -> some View {
+            content
+                .scaleEffect(x: columnWidth + (1 - columnWidth) * progress, y: 1,
+                             anchor: UnitPoint(x: center(of: column), y: 0))
+                .opacity(Double(progress))
+        }
+    }
+
+    private struct Reveal: ViewModifier, Animatable {
+        var progress: CGFloat
+        let column: Int
+        var animatableData: CGFloat {
+            get { progress }
+            set { progress = newValue }
+        }
+
+        func body(content: Content) -> some View {
+            content
+                .mask {
+                    GeometryReader { geo in
+                        let width = geo.size.width
+                        let left = (center(of: column) - columnWidth / 2) * (1 - progress)
+                        Rectangle()
+                            .frame(width: width * (columnWidth + (1 - columnWidth) * progress))
+                            .offset(x: width * left)
+                    }
+                }
+                .opacity(0.4 + 0.6 * Double(progress))
+        }
+    }
+}

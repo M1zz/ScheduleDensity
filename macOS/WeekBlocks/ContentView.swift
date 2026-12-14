@@ -197,6 +197,9 @@ struct ContentView: View {
         ScrollViewReader { scrollProxy in
         ScrollView {
             VStack(alignment: .leading, spacing: 22) {
+                // 오늘 하루와 계획은 **겹쳐 세운다** — 바뀌는 동안 위아래로 나란히 서지 않고,
+                // 오늘 칸이 한 주의 그 요일 칸으로 줄며 나머지 요일이 양옆으로 펼쳐진다 (→ DayWeekExpansion).
+                ZStack(alignment: .topLeading) {
                 if !showsBoard {
                     // **매일 여는 사람 눈에는 오늘 하나만 — 오늘 하루의 시간표.**
                     // 오늘의 계획 · 할 일은 '할 일' 단추로 옆에 펼친다 (→ showsDaySides).
@@ -206,8 +209,9 @@ struct ContentView: View {
                     // 높이는 창에 맞춘다 (바깥 여백 36 을 뺀다) — 창은 스크롤되지 않고 하루만 판 안에서.
                     todayBoard
                         .containerRelativeFrame(.vertical) { height, _ in max(420, height - 36) }
-                        .transition(.opacity)
+                        .transition(reduceMotion ? .opacity : DayWeekExpansion.today(column: todayColumn))
                 } else {
+                VStack(alignment: .leading, spacing: 22) {
                 // 날짜 · 넘기기 · 보는 자리 고르기는 창의 도구 막대에 있다 (→ toolbar).
                 // 막 열린 기능을 알린다. 다른 안내보다 먼저 — 지금 막 생긴 일이다.
                 if let unlocked = featureStage.justUnlocked {
@@ -292,6 +296,9 @@ struct ContentView: View {
                     ReceivedSchedulesSection()
                         .dashboardPanel()
                         .transition(.disclose)
+                }
+                }
+                .transition(reduceMotion ? .opacity : DayWeekExpansion.week(column: todayColumn))
                 }
                 }
             }
@@ -1025,6 +1032,14 @@ struct ContentView: View {
                 proxy.scrollTo(DayScheduleView.nowAnchorID, anchor: UnitPoint(x: 0, y: 0.3))
             }
         }
+    }
+
+    /// 이번 주에서 오늘이 몇째 칸인가 (0...6). 오늘 하루가 펼쳐지고 접히는 자리다.
+    private var todayColumn: Int {
+        let start = Date().shownWeekStart(sundayFirst: weekStartsOnSunday)
+        let days = Calendar.current.dateComponents([.day], from: Calendar.current.startOfDay(for: start),
+                                                   to: Calendar.current.startOfDay(for: Date())).day ?? 0
+        return min(max(days, 0), 6)
     }
 
     private func setScope(_ s: CalendarScope) {
