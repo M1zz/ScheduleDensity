@@ -104,6 +104,12 @@ struct BacklogSection: View {
     @State private var volumeOffer: MacVolumeOffer?
     @State private var showingDraftPeriod = false
     @FocusState private var addFocused: Bool
+    /// 오래 걸린다고 고른 할 일 — 그 아래가 한 번 더 늘어나 단계를 적게 한다 (→ sized).
+    @State private var splitItem: BacklogItem?
+    /// 그때 고른 전체 시간. 적는 단계들이 이 시간을 나눠 갖는다.
+    @State private var splitHours: Double = 0
+    @State private var stepTitle = ""
+    @FocusState private var stepFocused: Bool
     /// 단계(뎁스)를 들여다보는 시트.
     @State private var stepsSheetItem: BacklogItem?
 
@@ -1226,6 +1232,7 @@ struct BacklogSection: View {
     /// 고르니, 같은 할 일을 정하는 중이라는 느낌이 끊겼다. 이제 그 할 일의 칸이 아래로 자란다.
     private func sized<Row: View>(_ item: BacklogItem, @ViewBuilder _ row: () -> Row) -> some View {
         let asking = sizingItem?.dragToken == item.dragToken
+        let splitting = splitItem?.dragToken == item.dragToken
         return VStack(alignment: .leading, spacing: 0) {
             row()
             if asking {
@@ -1236,10 +1243,93 @@ struct BacklogSection: View {
                 .padding(.horizontal, 8)
                 .padding(.vertical, 8)
                 .transition(.disclose)
+            } else if splitting {
+                splitPrompt(for: item)
+                    .padding(.horizontal, 10)
+                    .padding(.vertical, 8)
+                    .transition(.disclose)
             }
         }
-        .background(asking ? Color.primary.opacity(0.05) : .clear, in: .soft(Corner.panel))
+        .background(asking || splitting ? Color.primary.opacity(0.05) : .clear, in: .soft(Corner.panel))
         .transition(.card)
+    }
+
+    /// **오래 걸리는 일은 적은 자리에서 바로 쪼갠다.**
+    ///
+    /// 반나절·하루짜리 한 줄은 어디서 시작할지 몰라 미뤄진다. 시간을 고른 그 칸에서
+    /// "한 자리에서 끝낼 단계"를 이어 적게 한다 — 창을 열지 않는다. 안 적고 닫아도 된다.
+    private func splitPrompt(for item: BacklogItem) -> some View {
+        let steps = tree.children(of: item)
+        return VStack(alignment: .leading, spacing: 6) {
+            Text("오래 걸리는 일은 한 자리에서 끝낼 수 있는 단계로 나눠 두면 시작하기 쉽습니다.")
+                .font(.body)
+                .foregroundStyle(.secondary)
+                .fixedSize(horizontal: false, vertical: true)
+            ForEach(steps) { step in
+                HStack(alignment: .firstTextBaseline, spacing: 6) {
+                    Image(systemName: "arrow.turn.down.right")
+                        .foregroundStyle(.secondary)
+                    Text(step.title)
+                        .lineLimit(2)
+                    Spacer(minLength: 4)
+                    Text(formatDuration(step.durationHours))
+                        .monospacedDigit()
+                        .foregroundStyle(.secondary)
+                }
+                .font(.body)
+            }
+            HStack(alignment: .firstTextBaseline, spacing: 6) {
+                Image(systemName: "arrow.turn.down.right")
+                    .font(.body)
+                    .foregroundStyle(.secondary)
+                TextField("다음에 할 단계", text: $stepTitle, axis: .vertical)
+                    .lineLimit(1...3)
+                    .textFieldStyle(.plain)
+                    .font(.body)
+                    .focused($stepFocused)
+                    // 빈 줄에서 Enter = 다 적었다.
+                    .onSubmit(addInlineStep)
+                    .onExitCommand(perform: endSplit)
+                Button(action: endSplit) {
+                    Image(systemName: "xmark").font(.body)
+                }
+                .buttonStyle(.plain)
+                .foregroundStyle(.secondary)
+                .help(String(localized: "닫기"))
+                .accessibilityLabel("닫기")
+            }
+        }
+    }
+
+    private func addInlineStep() {
+        let title = stepTitle.trimmingCharacters(in: .whitespaces)
+        guard let root = splitItem, !root.isDeleted, !title.isEmpty else {
+            endSplit()
+            return
+        }
+        let tree = self.tree
+        let step = TodoTree.makeStep(under: root, title: title, sortIndex: tree.nextSortIndex(under: root))
+        withAnimation(Motion.row) {
+            context.insert(step)
+            // 고른 전체 시간을 단계들이 고르게 나눠 갖는다 (15분 단위). 자세한 몫은 단계 창에서 고친다.
+            let steps = tree.children(of: root) + [step]
+            let share = max(0.25, (splitHours / Double(steps.count) * 4).rounded() / 4)
+            for one in steps where !one.isCompleted { one.durationHours = share }
+            TodoTree(allItems + [step]).rollUp(from: step)
+            try? context.save()
+        }
+        stepTitle = ""
+        stepFocused = true
+    }
+
+    /// 단계 적기를 닫는다. 미뤄 둔 "이때 하면 어때요?" 제안은 이제 낸다.
+    private func endSplit() {
+        guard let item = splitItem else { return }
+        let hours = splitHours
+        stepTitle = ""
+        stepFocused = false
+        withAnimation(Motion.card) { splitItem = nil }
+        if !item.isDeleted { offerPlan(for: item, hours: hours) }
     }
 
     private func pickVolume(_ choice: VolumeChoice, for item: BacklogItem) {
@@ -1248,9 +1338,21 @@ struct BacklogSection: View {
             try? context.save()
             sizingItem = nil
         }
-        guard VolumePlanner.suggests(volume: choice.hours) else { return }
+        // 한 자리에서 안 닫히는 크기면 먼저 쪼개자고 한다. 언제 할지는 그다음이다.
+        if choice.hours > TodoSplitAdvisor.tooBigHours {
+            splitHours = choice.hours
+            stepTitle = ""
+            withAnimation(Motion.card) { splitItem = item }
+            stepFocused = true
+            return
+        }
+        offerPlan(for: item, hours: choice.hours)
+    }
+
+    private func offerPlan(for item: BacklogItem, hours: Double) {
+        guard VolumePlanner.suggests(volume: hours) else { return }
         let used = usedHours(days: VolumePlanner.searchDays + 1)
-        guard let plan = VolumePlanner.plan(volume: choice.hours, used: { used[$0] ?? 0 }) else { return }
+        guard let plan = VolumePlanner.plan(volume: hours, used: { used[$0] ?? 0 }) else { return }
         withAnimation(Motion.card) { volumeOffer = MacVolumeOffer(item: item, plan: plan, used: used) }
     }
 

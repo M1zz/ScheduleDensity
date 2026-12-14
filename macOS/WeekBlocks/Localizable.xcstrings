@@ -172072,6 +172072,154 @@
           }
         }
       }
+    },
+    "오래 걸리는 일은 한 자리에서 끝낼 수 있는 단계로 나눠 두면 시작하기 쉽습니다." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "يسهل البدء في المهام الطويلة عند تقسيمها إلى خطوات يمكن إنهاء كل منها في جلسة واحدة."
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dlouhé úkoly se snáz začínají, když je rozdělíte na kroky, které zvládnete na jedno posezení."
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lange opgaver er nemmere at gå i gang med, når du deler dem op i trin, du kan gøre færdige på én gang."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lange Aufgaben lassen sich leichter beginnen, wenn du sie in Schritte teilst, die du in einem Zug schaffst."
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Οι μεγάλες εργασίες ξεκινούν πιο εύκολα όταν τις χωρίζετε σε βήματα που ολοκληρώνονται με τη μία."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Long tasks are easier to start when you break them into steps you can finish in one sitting."
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Long tasks are easier to start when you break them into steps you can finish in one sitting."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Las tareas largas son más fáciles de empezar si las divides en pasos que puedas terminar de una sentada."
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pitkä tehtävä on helpompi aloittaa, kun jaat sen vaiheisiin, jotka saat valmiiksi yhdellä kertaa."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Une longue tâche est plus facile à commencer si vous la découpez en étapes réalisables d’une seule traite."
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tugas yang lama lebih mudah dimulai jika dipecah menjadi langkah-langkah yang bisa selesai sekali duduk."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le attività lunghe sono più facili da iniziare se le dividi in passaggi che puoi finire in una sola volta."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "時間のかかる作業は、一度で終えられるステップに分けておくと始めやすくなります。"
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lange oppgaver er lettere å starte på når du deler dem i trinn du kan fullføre i én økt."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lange taken zijn makkelijker te beginnen als je ze opsplitst in stappen die je in één keer kunt afmaken."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Długie zadania łatwiej zacząć, gdy podzielisz je na kroki, które da się skończyć za jednym razem."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tarefas longas ficam mais fáceis de começar quando você as divide em etapas que dá para concluir de uma vez."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Долгие дела проще начать, если разбить их на шаги, которые можно закончить за один присест."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Långa uppgifter är lättare att börja med om du delar upp dem i steg som du kan göra klart i ett svep."
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "งานที่ใช้เวลานานจะเริ่มได้ง่ายขึ้น เมื่อแบ่งเป็นขั้นตอนที่ทำเสร็จได้ในคราวเดียว"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Uzun işlere başlamak, onları tek oturuşta bitirebileceğiniz adımlara bölünce kolaylaşır."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Việc tốn nhiều thời gian sẽ dễ bắt đầu hơn khi bạn chia thành các bước làm xong trong một lần ngồi."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "耗时长的事情，拆成一次能做完的步骤会更容易开始。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "耗時長的事情，拆成一次能做完的步驟會更容易開始。"
+          }
+        }
+      }
     }
   },
   "version" : "1.1"
