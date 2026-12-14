@@ -421,7 +421,19 @@ struct ContentView: View {
             }
             ToolbarItemGroup(placement: .primaryAction) {
                 // 할 일만 ↔ 계획까지. 상태 그림은 사람이 원할 때만 연다.
-                Toggle(isOn: $showsBoard) {
+                // 켜면 오늘 하루가 **이번 주로 펼쳐진다.** 지난번에 일간으로 닫았어도 다시 하루만 서면
+                // 오늘 화면과 다를 것이 없다 — 하루는 그 안에서 날을 눌러 들어간다 (→ openDay).
+                Toggle(isOn: Binding(
+                    get: { showsBoard },
+                    set: { open in
+                        if open {
+                            scopeRaw = CalendarScope.week.rawValue
+                            if weekOffset != 0 {
+                                shiftWeek(to: Date().shownWeekStart(sundayFirst: weekStartsOnSunday))
+                            }
+                        }
+                        showsBoard = open
+                    })) {
                     Label("계획 보기", systemImage: "calendar")
                 }
                 .keyboardShortcut("b", modifiers: .command)
