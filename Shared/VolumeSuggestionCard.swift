@@ -131,25 +131,87 @@ struct VolumeBlocksView: View {
 /// 볼륨 칩 한 줄 — 금방 · 30분 · 1시간 · 2시간 · 반나절 · 하루 종일.
 struct VolumeChipsRow: View {
     var accent: Color = .accentColor
+    /// 좁은 칸(맥의 할 일 카드 아래)에서는 옆으로 밀지 않고 다음 줄로 넘긴다.
+    var wraps = false
+    /// 주어지면 칩 끝에 '안 정하기' ✕ 가 선다.
+    var onDismiss: (() -> Void)? = nil
     let onPick: (VolumeChoice) -> Void
 
     var body: some View {
-        ScrollView(.horizontal, showsIndicators: false) {
-            HStack(spacing: 8) {
-                ForEach(VolumeChoice.allCases) { choice in
-                    Button { onPick(choice) } label: {
-                        Text(choice.label)
-                            .font(.body.weight(.medium))
-                            .padding(.horizontal, 12)
-                            .padding(.vertical, 7)
-                            .background(accent.opacity(0.12), in: Capsule())
-                            .foregroundStyle(accent)
-                    }
-                    .buttonStyle(.plain)
+        Group {
+            if wraps {
+                ChipFlow(spacing: 6) { chips }
+            } else {
+                ScrollView(.horizontal, showsIndicators: false) {
+                    HStack(spacing: 8) { chips }
                 }
             }
         }
         .accessibilityElement(children: .contain)
         .accessibilityLabel(Text("걸리는 시간"))
+    }
+
+    @ViewBuilder
+    private var chips: some View {
+        ForEach(VolumeChoice.allCases) { choice in
+            Button { onPick(choice) } label: {
+                Text(choice.label)
+                    .font(.body.weight(.medium))
+                    .padding(.horizontal, 12)
+                    .padding(.vertical, 7)
+                    .background(accent.opacity(0.12), in: Capsule())
+                    .foregroundStyle(accent)
+                    .contentShape(Capsule())
+            }
+            .buttonStyle(.plain)
+        }
+        if let onDismiss {
+            Button(action: onDismiss) {
+                Image(systemName: "xmark")
+                    .font(.body)
+                    .padding(7)
+                    .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            .foregroundStyle(.secondary)
+            .accessibilityLabel(Text("닫기"))
+        }
+    }
+}
+
+/// 칩을 왼쪽부터 놓고, 자리가 모자라면 다음 줄로 넘긴다.
+private struct ChipFlow: Layout {
+    var spacing: CGFloat = 6
+
+    func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
+        let width = proposal.width ?? .infinity
+        let (frames, height) = place(subviews, in: width)
+        let used = frames.map(\.maxX).max() ?? 0
+        return CGSize(width: width.isFinite ? width : used, height: height)
+    }
+
+    func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
+        let (frames, _) = place(subviews, in: bounds.width)
+        for (view, frame) in zip(subviews, frames) {
+            view.place(at: CGPoint(x: bounds.minX + frame.minX, y: bounds.minY + frame.midY),
+                       anchor: .leading, proposal: ProposedViewSize(frame.size))
+        }
+    }
+
+    private func place(_ subviews: Subviews, in width: CGFloat) -> ([CGRect], CGFloat) {
+        var frames: [CGRect] = []
+        var x: CGFloat = 0, y: CGFloat = 0, rowHeight: CGFloat = 0
+        for view in subviews {
+            let size = view.sizeThatFits(.unspecified)
+            if x > 0, x + size.width > width {
+                x = 0
+                y += rowHeight + spacing
+                rowHeight = 0
+            }
+            frames.append(CGRect(origin: CGPoint(x: x, y: y), size: size))
+            x += size.width + spacing
+            rowHeight = max(rowHeight, size.height)
+        }
+        return (frames, y + rowHeight)
     }
 }

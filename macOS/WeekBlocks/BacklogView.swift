@@ -98,7 +98,7 @@ struct BacklogSection: View {
     @State private var newTitle = ""
     /// 적는 중인 할 일의 기간 (시작 ~ 마감). 담을 때 이어진 장기 플랜으로 선다 (→ TodoPeriod).
     @State private var draftPeriod: ClosedRange<Date>?
-    /// 방금 적은 할 일 — 걸리는 시간을 고르는 칩이 판 위에 선다 (→ VolumeChipsRow).
+    /// 방금 적은 할 일 — 걸리는 시간을 고르는 칩이 그 할 일 아래에 선다 (→ sized, VolumeChipsRow).
     @State private var sizingItem: BacklogItem?
     /// 고른 볼륨으로 낸 제안 — "이때 하면 어때요?" 와 블록 그림 (→ VolumeSuggestionCard).
     @State private var volumeOffer: MacVolumeOffer?
@@ -410,7 +410,7 @@ struct BacklogSection: View {
                                 if !collapsed.contains(key) {
                                     cardGrid {
                                         ForEach(group.items) { item in
-                                            card(item, tree: tree, colors: colors, placement: placement)
+                                            sized(item) { card(item, tree: tree, colors: colors, placement: placement) }
                                         }
                                     }
                                     .transition(.disclose)
@@ -447,7 +447,7 @@ struct BacklogSection: View {
                         // 그 칸에 적으면 그게 곧 할 일이 된다.
                         if isAdding { newTodoCard }
                         ForEach(filteredItems) { item in
-                            card(item, tree: tree, colors: colors, placement: placement)
+                            sized(item) { card(item, tree: tree, colors: colors, placement: placement) }
                         }
                     }
                     // 카드가 스스로 늘고 주는 자리다(@Query·다른 기기의 동기화까지).
@@ -708,7 +708,7 @@ struct BacklogSection: View {
                 VStack(alignment: .leading, spacing: 6) {
                     if isAdding { newTodoCard }
                     ForEach(today) { item in
-                        todayRow(item, tree: tree, colors: colors)
+                        sized(item) { todayRow(item, tree: tree, colors: colors) }
                     }
                 }
                 .animation(Motion.card, value: today.map(\.dragToken))
@@ -716,7 +716,7 @@ struct BacklogSection: View {
                 cardGrid {
                     if isAdding { newTodoCard }
                     ForEach(today) { item in
-                        card(item, tree: tree, colors: colors, placement: placement)
+                        sized(item) { card(item, tree: tree, colors: colors, placement: placement) }
                     }
                 }
                 .animation(Motion.card, value: today.map(\.dragToken))
@@ -833,7 +833,7 @@ struct BacklogSection: View {
 
     private func cardGrid<Content: View>(@ViewBuilder _ content: () -> Content) -> some View {
         LazyVGrid(
-            columns: [GridItem(.adaptive(minimum: 150, maximum: 240), spacing: 8)],
+            columns: [GridItem(.adaptive(minimum: 150, maximum: 240), spacing: 8, alignment: .top)],
             alignment: .leading,
             spacing: 8,
             content: content
@@ -1034,7 +1034,7 @@ struct BacklogSection: View {
     ///
     /// 예전에는 목록 위에 입력 줄이 따로 열리고 Enter로 '추가'해야 했다.
     /// 적는 것과 목록이 다른 물건처럼 보여서, 한 줄 적을 때마다 절차를 밟는 느낌이었다.
-    /// 지금은 목록 안에 빈 칸이 하나 생길 뿐이다 — 카드 모양도 크기도 옆의 할 일과 같다.
+    /// 지금은 목록 안에 빈 칸이 하나 생길 뿐이다 — 한 줄 높이로 열리고 글이 길어지면 자란다.
     ///
     /// 받는 것은 이름 하나뿐이다. 분류는 위에서 고른 버튼을 따라가고,
     /// 시간·단계는 나중에 카드에서 고친다. 적는 순간에 정할 것을 늘리면 적기를 그만두게 된다.
@@ -1045,7 +1045,9 @@ struct BacklogSection: View {
                 .strokeBorder(draftTint.opacity(0.6), style: StrokeStyle(lineWidth: 2, dash: [3, 3]))
                 .frame(width: 30, height: 30)
 
-            TextField("할 일", text: $newTitle)
+            // 한 줄로 시작해 글이 길어지면 아래로 자란다.
+            TextField("할 일", text: $newTitle, axis: .vertical)
+                .lineLimit(1...6)
                 .textFieldStyle(.plain)
                 .font(.system(size: 14, weight: .medium))
                 .focused($addFocused)
@@ -1083,8 +1085,8 @@ struct BacklogSection: View {
         }
         .padding(.horizontal, 10)
         .padding(.vertical, 9)
-        .frame(maxWidth: .infinity, minHeight: BacklogBlock.cardHeight, maxHeight: BacklogBlock.cardHeight,
-               alignment: .topLeading)
+        // 카드 높이(96)로 세우지 않는다 — 빈 칸이 한 줄 글보다 훨씬 커서 어색했다.
+        .frame(maxWidth: .infinity, alignment: .topLeading)
         .background(draftTint.opacity(0.10), in: .soft(Corner.panel))
         .overlay(
             RoundedRectangle.soft(Corner.panel)
@@ -1201,7 +1203,7 @@ struct BacklogSection: View {
 
     // MARK: 볼륨과 제안
 
-    /// 방금 적은 일의 칩 줄, 또는 고른 뒤의 제안 한 장. 판 맨 위, 목록 바로 위에 선다.
+    /// 시간을 고른 뒤의 제안 한 장. 판 맨 위, 목록 바로 위에 선다 (칩은 그 할 일 아래 → sized).
     @ViewBuilder
     private var volumeArea: some View {
         if let offer = volumeOffer {
@@ -1215,29 +1217,29 @@ struct BacklogSection: View {
             .padding(12)
             .background(Color.primary.opacity(0.04), in: .soft(Corner.card))
             .transition(.disclose)
-        } else if let item = sizingItem, !item.isDeleted {
-            VStack(alignment: .leading, spacing: 8) {
-                HStack {
-                    Text(item.title)
-                        .font(.body)
-                        .foregroundStyle(.secondary)
-                        .lineLimit(1)
-                    Spacer()
-                    Button {
-                        withAnimation(Motion.card) { sizingItem = nil }
-                    } label: {
-                        Image(systemName: "xmark")
-                    }
-                    .buttonStyle(.plain)
-                    .foregroundStyle(.secondary)
-                    .help(String(localized: "닫기"))
-                }
-                VolumeChipsRow { pickVolume($0, for: item) }
-            }
-            .padding(12)
-            .background(Color.primary.opacity(0.04), in: .soft(Corner.card))
-            .transition(.disclose)
         }
+    }
+
+    /// **방금 적은 할 일은 그 아래가 늘어나 걸리는 시간을 묻는다.**
+    ///
+    /// 예전에는 칩이 판 위에 따로 선 칸에 떴다. 적은 것은 목록에 있는데 시간은 다른 칸에서
+    /// 고르니, 같은 할 일을 정하는 중이라는 느낌이 끊겼다. 이제 그 할 일의 칸이 아래로 자란다.
+    private func sized<Row: View>(_ item: BacklogItem, @ViewBuilder _ row: () -> Row) -> some View {
+        let asking = sizingItem?.dragToken == item.dragToken
+        return VStack(alignment: .leading, spacing: 0) {
+            row()
+            if asking {
+                VolumeChipsRow(wraps: true,
+                               onDismiss: { withAnimation(Motion.card) { sizingItem = nil } }) {
+                    pickVolume($0, for: item)
+                }
+                .padding(.horizontal, 8)
+                .padding(.vertical, 8)
+                .transition(.disclose)
+            }
+        }
+        .background(asking ? Color.primary.opacity(0.05) : .clear, in: .soft(Corner.panel))
+        .transition(.card)
     }
 
     private func pickVolume(_ choice: VolumeChoice, for item: BacklogItem) {
