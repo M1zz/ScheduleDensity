@@ -29,9 +29,16 @@ struct RainbowMeaningView: View {
 
     // MARK: - 그림
 
-    /// 방금 만든 줄을 그대로 다시 그린다. 날짜와 진하기가 실제 화면과 같아야
-    /// "아, 아까 그거" 하고 이어진다.
+    /// 방금 만든 줄을 그대로 다시 그린다. 날짜와 칠이 실제 화면과 같아야
+    /// "아, 아까 그거" 하고 이어진다. 아래 견본이 칸 세 가지를 글 대신 말한다.
     private var diagram: some View {
+        VStack(spacing: 20) {
+            column
+            RainbowLegend()
+        }
+    }
+
+    private var column: some View {
         HStack(alignment: .center, spacing: 16) {
             VStack(spacing: 4) {
                 ForEach(days, id: \.date) { day in
@@ -45,9 +52,16 @@ struct RainbowMeaningView: View {
 
             VStack(spacing: 4) {
                 ForEach(days, id: \.date) { day in
-                    RoundedRectangle(cornerRadius: 6, style: .continuous)
-                        .fill(accent.opacity(day.isWorkDay ? 1 : 0.2))
-                        .frame(width: 52, height: 30)
+                    let shape = RoundedRectangle(cornerRadius: 6, style: .continuous)
+                    // 하는 날은 회색, 걸려만 있는 날은 빗금 회색 — 무지개 칸과 같은 칠.
+                    Group {
+                        if day.isWorkDay {
+                            shape.fill(RainbowInk.taken)
+                        } else {
+                            SeatHatch().clipShape(shape)
+                        }
+                    }
+                    .frame(width: 52, height: 30)
                 }
             }
 
@@ -67,7 +81,7 @@ struct RainbowMeaningView: View {
 
     private struct DayCell {
         let date: Date
-        /// 실제로 시간을 쓰는 날인지 (진한 칸).
+        /// 실제로 시간을 쓰는 날인지 (회색 칸, 아니면 빗금).
         let isWorkDay: Bool
     }
 
@@ -107,11 +121,6 @@ struct RainbowMeaningView: View {
                 icon: "arrow.up.and.down",
                 heading: String(localized: "세로로 이어진 길이"),
                 body: String(localized: "이 일에 매여 있는 기간입니다. 손을 대지 않는 날도 아직 끝나지 않았다면 여전히 나를 붙잡고 있어요. 그 무게가 보이라고 끝까지 이어 칠합니다.")
-            ),
-            MeaningParagraph(
-                icon: "square.fill.on.square.fill",
-                heading: String(localized: "진한 칸과 옅은 칸"),
-                body: String(localized: "진한 칸은 실제로 시간을 쓰는 날, 옅은 칸은 매여만 있는 날입니다. 스터디가 화요일에만 모여도 끝나는 날까지 계속 옅게 이어지는 이유예요.")
             ),
             MeaningParagraph(
                 icon: "arrow.left.and.right",

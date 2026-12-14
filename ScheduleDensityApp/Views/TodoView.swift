@@ -91,6 +91,11 @@ struct TodoView: View {
     @State private var todaySlack: Double?
     /// '날 정하기'로 열 일.
     @State private var planTarget: SeatPlanTarget?
+    /// 방금 적은 할 일 — 걸리는 시간을 고르는 칩이 그 아래 선다 (→ VolumeChipsRow).
+    @State private var sizingItem: BacklogItem?
+    /// 고른 볼륨으로 낸 제안 — "이때 하면 어때요?" 와 블록 그림 (→ VolumeSuggestionCard).
+    @State private var volumeOffer: VolumeOffer?
+    @State private var showingSettings = false
 
     private let cal = Calendar(identifier: .iso8601)
     private var weekStart: Date { .currentWeekStart }
@@ -216,6 +221,25 @@ struct TodoView: View {
                 if visibleTab == .family {
                     ToolbarItem(placement: .topBarTrailing) { familyShareMenu }
                 }
+                // 상태를 보는 그림(무지개)은 늘 떠 있지 않다 — 보고 싶을 때 여기서 연다.
+                if focusStart == nil, visibleTab == .mine {
+                    ToolbarItem(placement: .topBarLeading) {
+                        Button { showingSettings = true } label: {
+                            Image(systemName: "gearshape")
+                        }
+                        .accessibilityLabel("설정")
+                        .accessibilityInputLabels([Text("설정")])
+                    }
+                    ToolbarItem(placement: .topBarTrailing) {
+                        Button {
+                            NotificationCenter.default.post(name: .openRainbowRequested, object: nil)
+                        } label: {
+                            Image(systemName: "rainbow")
+                        }
+                        .accessibilityLabel("무지개")
+                        .accessibilityInputLabels([Text("무지개"), Text("무지개 보기")])
+                    }
+                }
                 // 적는 자리는 목록 맨 위에 열린다. 그래서 버튼도 그 바로 위,
                 // 오른쪽 끝에 둔다 — 누른 곳과 생긴 곳이 한 눈에 들어와야
                 // "눌렀더니 줄이 하나 내려왔다"로 읽힌다.
@@ -255,6 +279,11 @@ struct TodoView: View {
         listStack
         .sheet(isPresented: $showingLedger) {
             WeekLedgerView(weekStart: weekStart, work: remainingSteps)
+        }
+        .sheet(isPresented: $showingSettings) {
+            if let schedule = TodoEventBridge.shared.scheduleModel {
+                SettingsView(viewModel: schedule)
+            }
         }
         .confirmsTodoDeletion($deletionRequest)
         .sheet(item: $planTarget, onDismiss: { withAnimation { refreshPeriods() } }) { target in
@@ -345,7 +374,10 @@ struct TodoView: View {
             }
         }
         // 맥에서 배정/해제한 결과가 CloudKit으로 내려오면 위젯도 따라 바뀐다.
-        .onReceive(NotificationCenter.default.publisher(for: .NSPersistentStoreRemoteChange)) { _ in
+        // ⚠️ 이 알림은 iCloud 가 **뒤 스레드**에서 보낸다. 그대로 받으면 메인 컨텍스트를 두 스레드가
+        //    함께 읽다가 fetch 안에서 EXC_BAD_ACCESS 로 죽는다 (2026-12-14). 다른 곳처럼 메인에서 받는다.
+        .onReceive(NotificationCenter.default.publisher(for: .NSPersistentStoreRemoteChange)
+                    .receive(on: DispatchQueue.main)) { _ in
             syncWidget()
         }
         // 상세에서 날짜를 고치면 '오늘 · 이번 주 · 밀림'이 통째로 다시 답해져야 한다.
@@ -443,6 +475,9 @@ struct TodoView: View {
                             insertion: .push(from: .top).combined(with: .opacity),
                             removal: .opacity))
                 }
+
+                // 2-1. 방금 적은 일의 볼륨 — 칩 하나 누르면 끝. 1시간이 넘으면 제안과 블록 그림이 뜬다.
+                volumeRows
 
                 // 3. 바로 하면 되는 일 — 표시해 둔 줄과 단계. 차례를 안 기다린다.
                 ForEach(marked) { item in
@@ -590,7 +625,10 @@ struct TodoView: View {
             }
 
             if isAdding || inputFocused || !newTitle.isEmpty {
-                Section { newTodoRow.listRowBackground(Seat.card) }
+                Section {
+                    newTodoRow.listRowBackground(Seat.card)
+                    volumeRows
+                }
             }
 
             if !placedToday.isEmpty {
@@ -865,44 +903,12 @@ struct TodoView: View {
             // 완료한 것만 남았다. 그 개수는 바로 위 '완료한 것 N개' 줄이 말하니 여기서 또 세지 않는다.
             EmptyView()
         } else {
-            HStack(spacing: 14) {
-                if !marked.isEmpty {
-                    countChip("bolt.fill", marked.count, String(localized: "바로 하면 되는 일"), Self.nowGreen)
-                }
-                if !errands.isEmpty {
-                    countChip("circle.dashed", errands.count, String(localized: "그냥 하면 되는 것"), chipInk)
-                }
-                if !items.isEmpty {
-                    countChip("clock", items.count, String(localized: "시간 잡은 일"), chipInk)
-                }
-                Spacer(minLength: 0)
-            }
-            .padding(.top, 2)
+            // 셈줄(번개 · 점선 원 · 시계마다 개수)은 뺐다. 목록은 할 일만 보이고,
+            // 얼마나 찼는지 같은 상태는 사람이 무지개를 열 때 본다.
+            EmptyView()
         }
     }
 
-    /// 기호 하나와 숫자 하나. 기호는 그 줄들이 목록에서 쓰는 것과 같은 것이라
-    /// 무엇을 센 건지 위를 보면 안다 — 번개는 바로 하면 되는 일, 점선 원은 적기만 한 줄.
-    /// 셈 숫자의 색. 목록 꼬리말의 회색 바탕 위에서 시스템 회색은 대비가 모자랐다(접근성 자동 점검).
-    private var chipInk: Color {
-        contrast == .increased ? .primary : Color.primary.opacity(0.72)
-    }
-
-    private func countChip(_ symbol: String, _ count: Int,
-                           _ label: String, _ tint: Color) -> some View
-    {
-        HStack(spacing: 3) {
-            Image(systemName: symbol)
-                .scaledFont(size: 10, weight: .semibold)
-            Text("\(count)")
-                .font(.footnote.weight(.semibold))
-                .monospacedDigit()
-        }
-        .foregroundStyle(tint)
-        // 기호는 소리로 안 읽힌다. 세던 말을 여기 그대로 남긴다.
-        .accessibilityElement(children: .ignore)
-        .accessibilityLabel("\(label) \(count)개")
-    }
 
     /// **급한 순** — 칸 안에서 줄이 서는 하나의 규칙.
     ///
@@ -1209,6 +1215,60 @@ struct TodoView: View {
     // 줄에 적으면 '목록에 한 줄 더 얹는' 느낌이 된다. 엔터를 치면 그 줄이 확정되고
     // 빈 줄이 다시 와서 계속 이어 적을 수 있다. 빈 줄에서 엔터를 치면 다 적었다고 보고
     // 키보드를 내린다.
+
+    // MARK: - 볼륨과 제안
+
+    /// 방금 적은 일 아래의 칩 줄, 또는 고른 뒤의 제안 한 장.
+    @ViewBuilder
+    private var volumeRows: some View {
+        if let offer = volumeOffer, !offer.item.isDeleted, offer.item.modelContext != nil {
+            VolumeSuggestionCard(
+                title: offer.item.title,
+                plan: offer.plan,
+                used: { offer.used[$0] ?? 0 },
+                taken: Seat.taken,
+                onAccept: { acceptVolumeOffer(offer) },
+                onLater: { withAnimation { volumeOffer = nil } }
+            )
+            .padding(.vertical, 8)
+            .transition(.opacity.combined(with: .move(edge: .top)))
+        } else if let item = sizingItem, !item.isDeleted, item.modelContext != nil {
+            VStack(alignment: .leading, spacing: 8) {
+                Text(item.title)
+                    .font(.body)
+                    .foregroundStyle(.secondary)
+                    .lineLimit(1)
+                VolumeChipsRow { pickVolume($0, for: item) }
+            }
+            .padding(.vertical, 4)
+            .transition(.opacity.combined(with: .move(edge: .top)))
+        }
+    }
+
+    private func pickVolume(_ choice: VolumeChoice, for item: BacklogItem) {
+        withAnimation {
+            item.durationHours = choice.hours
+            save()
+            sizingItem = nil
+        }
+        guard VolumePlanner.suggests(volume: choice.hours),
+              let schedule = TodoEventBridge.shared.scheduleModel else { return }
+        let cal = Calendar.current
+        let today = cal.startOfDay(for: Date())
+        let last = cal.date(byAdding: .day, value: VolumePlanner.searchDays + 1, to: today) ?? today
+        let used = schedule.dayLoads(from: today, to: last).mapValues(\.hours)
+        guard let plan = VolumePlanner.plan(volume: choice.hours, used: { used[$0] ?? 0 }) else { return }
+        inputFocused = false
+        withAnimation { volumeOffer = VolumeOffer(item: item, plan: plan, used: used) }
+    }
+
+    private func acceptVolumeOffer(_ offer: VolumeOffer) {
+        TodoEventBridge.shared.drawRainbow(for: offer.item, plan: offer.plan)
+        withAnimation {
+            volumeOffer = nil
+            refreshPeriods()
+        }
+    }
 
     private var newTodoRow: some View {
         HStack(spacing: 12) {
@@ -1534,6 +1594,9 @@ struct TodoView: View {
                 TodoSharing.stamp(fresh)
                 context.insert(fresh)
                 save()
+                // 걸리는 시간은 적은 **뒤에** 칩 하나로 — 고르지 않으면 그냥 하면 되는 것으로 남는다.
+                sizingItem = fresh
+                volumeOffer = nil
             }
             RainbowFunnel.reach(.firstTodo)
         }
@@ -1960,3 +2023,11 @@ private struct FamilyTodoRow: View {
 }
 
 /// 새로 열린 입력 줄의 자리 (목록 좌표계). 잉크가 그 자리에서 번지게 하려고 잰다.
+
+/// 볼륨을 고른 뒤 낸 제안 — 어느 할 일에, 어떤 계획을, 그때의 짐을 보고 냈는가.
+struct VolumeOffer {
+    let item: BacklogItem
+    let plan: VolumePlan
+    /// 날마다 이미 잡힌 시간 (그날 0시).
+    let used: [Date: Double]
+}

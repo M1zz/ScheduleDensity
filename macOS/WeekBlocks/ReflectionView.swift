@@ -887,6 +887,11 @@ struct ReflectionRow: View {
                         .scaleEffect(hovering ? 1 : 0.8)
                 }
             }
+            // **오늘의 계획 → 할 일로 끌어 내리기.** 할 일 판은 블록을 받으면 목록으로 되돌린다
+            // (→ BacklogSection.returnToBacklog). 줄을 끌 수 없어 그 길이 막혀 있었다.
+            // 손에 들리는 것은 할 일 카드와 같은 그림자 진 알약이다 — 들었다는 것이 눈에 보이게.
+            // 루틴 줄은 할 일이 아니므로 끌지 않는다. 회고 칸이 아니라 제목 줄에만 단다(글 고르기와 안 겹치게).
+            .modifier(ReflectionRowDrag(block: block, enabled: reviewable))
 
             if isOverdue && reviewable {
                 overdueActions
@@ -1131,6 +1136,30 @@ enum WeekBlocksTipMoments {
             LeeoTipMoment(id: "done.\(threshold)",
                           message: String(localized: "지금까지 계획한 일을 \(count)개 해냈어요",
                                           comment: "팁 부탁 카드: 회고에서 달성으로 찍은 할 일 수"))
+        }
+    }
+}
+
+
+/// 오늘의 계획 줄을 끌 수 있게 — 할 일 줄일 때만. 들리는 모습은 할 일 카드와 같은 알약 (→ DragPreviewCard).
+private struct ReflectionRowDrag: ViewModifier {
+    let block: PlanBlock
+    let enabled: Bool
+
+    @ViewBuilder
+    func body(content: Content) -> some View {
+        if enabled {
+            content
+                .contentShape(Rectangle())
+                .draggable(block.dragToken) {
+                    DragPreviewCard(title: block.title,
+                                    hours: block.durationHours,
+                                    color: .accentColor,
+                                    symbol: block.symbol)
+                }
+                .grabCursor()
+        } else {
+            content
         }
     }
 }

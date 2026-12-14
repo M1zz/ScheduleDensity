@@ -607,7 +607,11 @@ struct BlockChip: View {
             // ⚠️ 순서가 중요하다. `.onTapGesture`를 먼저 붙이면 탭이 안쪽(우선순위 높은)
             //    제스처가 되어 마우스를 눌러 끄는 동안 드래그가 시작되지 못한다.
             //    드래그를 안쪽에 두면, 움직이지 않은 클릭만 바깥의 탭으로 떨어진다.
-            .draggable(block.dragToken)
+            // 들리는 모습은 할 일 카드와 같은 그림자 진 알약 (→ DragPreviewCard).
+            .draggable(block.dragToken) {
+                DragPreviewCard(title: block.title, hours: block.durationHours,
+                                color: tint ?? palette.fg, symbol: block.symbol)
+            }
             .onTapGesture(perform: onTap)
             .onHover { hovering = $0 }
             .hoverLift(hovering)

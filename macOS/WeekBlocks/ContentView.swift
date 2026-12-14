@@ -96,6 +96,18 @@ struct ContentView: View {
 
     /// 무지개(겹친 무지개 일정의 밀도)를 펼쳐 두었는가. 타이머 옆 단추로 여닫고, 상태를 기억한다.
     @AppStorage("showsRainbow") private var showsRainbow = false
+    /// **창은 할 일 목록 하나로 시작한다.** 시간표 · 요일 칸 · 무지개 같은 상태 그림은
+    /// 도구 막대의 '계획 보기'로 열 때만 선다 (아이폰의 무지개 단추와 같은 생각).
+    /// 정하는 순간의 그림은 새 할 일의 볼륨 제안이 보인다 (→ VolumeSuggestionCard).
+    @AppStorage("showsBoard") private var showsBoard = false
+    /// 하루 옆의 '오늘의 계획' · '할 일' 판. 기본은 접혀 있어 하루 시간표 한 장만 선다 —
+    /// 도구 막대의 '할 일' 단추로 옆에 펼친다 (사용자 의견, 2026-12-14).
+    /// 오늘 할 일은 하루 옆에 **기본으로 펼친다** — 오늘 하루와 해야 할 일이 한눈에 (사용자 의견, 2026-12-14).
+    /// 예전 키(기본 접힘)를 남긴 사람도 한 번은 펼쳐진 채로 보게 새 키를 쓴다.
+    @AppStorage("showsDaySides.v2") private var showsDaySides = true
+    /// 기본 화면의 두 판을 잇는 끈 — 가리킨 블록, 옆 판에서 눌러 시간축을 굴릴 블록.
+    @State private var linkedBlock: String?
+    @State private var revealBlock: String?
     /// 움직임 줄이기를 켠 사람에게는 펴지는 대신 나타나기만 한다.
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
@@ -182,8 +194,20 @@ struct ContentView: View {
     private var placedBlockCount: Int { allBlocks.filter { $0.calendarEventID == nil }.count }
 
     var body: some View {
+        ScrollViewReader { scrollProxy in
         ScrollView {
             VStack(alignment: .leading, spacing: 22) {
+                if !showsBoard {
+                    // **매일 여는 사람 눈에는 오늘 하나만 — 오늘 하루의 시간표.**
+                    // 오늘의 계획 · 할 일은 '할 일' 단추로 옆에 펼친다 (→ showsDaySides).
+                    // 한 주가 얼마나 찼는지, 내일이 비었는지 같은 그림은 여기 두지 않는다 —
+                    // '계획 보기'(⌘B)로 원할 때 연다 (사용자 의견, 2026-12-14).
+                    // 하루와 할 일 두 판이면 1100, 하루만이면 720 — 넓은 창에서 줄이 끝없이 늘어나지 않게.
+                    // 높이는 창에 맞춘다 (바깥 여백 36 을 뺀다) — 창은 스크롤되지 않고 하루만 판 안에서.
+                    todayBoard
+                        .containerRelativeFrame(.vertical) { height, _ in max(420, height - 36) }
+                        .transition(.opacity)
+                } else {
                 // 날짜 · 넘기기 · 보는 자리 고르기는 창의 도구 막대에 있다 (→ toolbar).
                 // 막 열린 기능을 알린다. 다른 안내보다 먼저 — 지금 막 생긴 일이다.
                 if let unlocked = featureStage.justUnlocked {
@@ -269,6 +293,7 @@ struct ContentView: View {
                         .dashboardPanel()
                         .transition(.disclose)
                 }
+                }
             }
             .padding(.horizontal, 24)
             .padding(.top, 18)
@@ -285,8 +310,26 @@ struct ContentView: View {
             .animation(.panelSpring, value: showsRainbow)
             .animation(Motion.screen, value: weekLensRaw)
             .animation(Motion.screen, value: scopeRaw)
+            .animation(Motion.screen, value: showsBoard)
+            .animation(Motion.screen, value: showsDaySides)
+            // 계획을 닫으면 '오늘'로 돌아온다 — 기본 화면은 언제나 오늘 하루다.
+            .onChange(of: showsBoard) { _, open in if !open, dayOffset != 0 { showToday() } }
+        }
+        // 오늘 하루를 열면 지금으로 — 지나간 일정도 위에 그대로 있다.
+        .onAppear { scrollToNow(scrollProxy) }
+        .onChange(of: showsBoard) { _, open in if !open { scrollToNow(scrollProxy) } }
+        .onChange(of: selectedDay) { _, _ in if dayOffset == 0 { scrollToNow(scrollProxy) } }
         }
         .modifier(UndoWiring(context: context, undoManager: undoManager, canUndo: $canUndo))
+        #if DEBUG
+        // 화면 확인용: 시험 모드(메모리 스토어)로 띄우며 `-seedSample` 을 주면 견본을 깐다.
+        .task {
+            guard LaunchEnvironment.isUITesting,
+                  ProcessInfo.processInfo.arguments.contains("-seedSample"),
+                  routines.isEmpty else { return }
+            addSampleData()
+        }
+        #endif
         .frame(minWidth: 980, minHeight: 700)
         // 마우스 없이도 보는 자리를 바꾼다 (⌘1 · ⌘2), 타이머는 창이 가려져도 일정에 맞춘다.
         .background {
@@ -294,13 +337,29 @@ struct ContentView: View {
                 scopeShortcuts
                 timerSync
             }
+            // 할 일 판을 접어 둔 채 ⌘N — 판을 펼치고 곧바로 빈 칸을 연다.
+            // (펼쳐져 있으면 판 안의 '새 할 일' 단추가 ⌘N 을 받는다.)
+            // 할 일 판이 화면에 없을 때만 — 주간은 늘 판이 있고, 일간은 옆 판을 펼쳤을 때 있다.
+            if !(showsBoard && scope == .week), !shows(.backlog) {
+                Button {
+                    withAnimation(Motion.screen) { showsDaySides = true }
+                    DispatchQueue.main.asyncAfter(deadline: .now() + 0.15) {
+                        BacklogAddRequest.shared.request()
+                    }
+                } label: { EmptyView() }
+                .keyboardShortcut("n", modifiers: .command)
+                .opacity(0)
+                .allowsHitTesting(false)
+                .accessibilityHidden(true)
+            }
         }
         // **창 제목이 곧 보고 있는 기간이다.** 창 안에 날짜 줄을 따로 세우지 않는다.
-        .navigationTitle(scope == .day ? dayTitleString : weekRangeString)
-        .navigationSubtitle(windowSubtitle)
+        .navigationTitle(showsBoard ? (scope == .day ? dayTitleString : weekRangeString) : String(localized: "오늘"))
+        .navigationSubtitle(showsBoard ? windowSubtitle : Date().formatted(.dateTime.month().day().weekday(.wide)))
         .toolbar {
             // 넘기기 — 일간이면 하루, 주간이면 한 주.
             ToolbarItemGroup(placement: .navigation) {
+                if showsBoard {
                 Button { step(-1) } label: {
                     Label { scope == .day ? Text("전날") : Text("지난주") } icon: { Image(systemName: "chevron.backward") }
                 }
@@ -316,6 +375,7 @@ struct ContentView: View {
                 Button("오늘") { showNow() }
                     .disabled(isAtNow)
                     .help(scope == .day ? Text("오늘로") : Text("이번 주로"))
+                }
             }
             ToolbarItem(placement: .navigation) {
                 // **되돌리기.** 끌어 옮기고, 지우고, 체크한 것을 한 걸음씩 되돌린다.
@@ -333,7 +393,7 @@ struct ContentView: View {
             // 하루 / 한 주, 그리고 한 주를 보는 두 자리(블록 · 시간축).
             // 일간 · 시간축은 '일간 · 시간축 · 타이머' 단계에서 열린다 (→ FeatureLevel.views).
             ToolbarItem(placement: .principal) {
-                if level >= .views {
+                if showsBoard, level >= .views {
                     HStack(spacing: 10) {
                         Picker("", selection: scopeBinding) {
                             ForEach(CalendarScope.allCases) { s in
@@ -360,6 +420,25 @@ struct ContentView: View {
                 }
             }
             ToolbarItemGroup(placement: .primaryAction) {
+                // 할 일만 ↔ 계획까지. 상태 그림은 사람이 원할 때만 연다.
+                Toggle(isOn: $showsBoard) {
+                    Label("계획 보기", systemImage: "calendar")
+                }
+                .keyboardShortcut("b", modifiers: .command)
+                .help("계획 보기 (⌘B)")
+                .accessibilityInputLabels([Text("계획 보기"), Text("계획"), Text("시간표")])
+
+                // 하루 옆에 오늘의 계획 · 할 일을 펼친다. 하루를 보고 있을 때만.
+                if !showsBoard || scope == .day {
+                    Toggle(isOn: $showsDaySides.animation(Motion.screen)) {
+                        Label("할 일", systemImage: "sidebar.right")
+                    }
+                    .keyboardShortcut("t", modifiers: [.command, .option])
+                    .help("할 일")
+                    .accessibilityInputLabels([Text("할 일"), Text("오늘의 계획")])
+                }
+
+                if showsBoard {
                 // 처음 쓰는 사람에게는 단추를 하나씩 세운다 (→ FeatureLevel).
                 // 설정은 도구 막대에 없다 — 앱 메뉴 ▸ 설정… (⌘,) 의 표준 설정 창이다 (→ WeekBlocksApp).
                 if level >= .views {
@@ -466,6 +545,7 @@ struct ContentView: View {
                     Label("더 보기", systemImage: "ellipsis.circle")
                 }
                 .accessibilityInputLabels([Text("더 보기"), Text("메뉴")])
+                }
                 }
             }
         }
@@ -697,6 +777,140 @@ struct ContentView: View {
                                             extraProtected: drawn, hideSleep: true)
     }
 
+    /// 하루 시간표 — 일간(계획 보기)과 기본 화면('오늘')이 같은 재료로 쓴다.
+    /// `scrollsTimeline`: 판 안에서만 스크롤한다 (기본 화면은 창이 스크롤되지 않는다 → todayBoard).
+    /// 오늘 시간표에 올린 블록 — 시간축에 선 그 자리 · 그 색 그대로 (→ BacklogSection.scheduled).
+    /// 자정을 넘겨 두 조각이 된 블록은 앞 조각 하나만.
+    private var scheduledToday: [ScheduledBlock] {
+        var seen = Set<String>()
+        return daySegments(on: selectedDay)
+            .filter { !$0.isGhost }
+            .sorted { $0.logicalStart < $1.logicalStart }
+            .compactMap { seg in
+                guard case .planBlock(let blk) = seg.source, seen.insert(blk.dragToken).inserted else { return nil }
+                return ScheduledBlock(block: blk, color: seg.color,
+                                      start: seg.logicalStart, duration: seg.logicalDuration)
+            }
+    }
+
+    private func dayScheduleView(scrollsTimeline: Bool) -> DayScheduleView {
+        let cal = Calendar(identifier: .iso8601)
+        return DayScheduleView(
+                    day: selectedDay,
+                    date: dayDate(selectedDay),
+                    routines: fixedRoutines(on: selectedDay),
+                    blocks: weekBlocks.filter { $0.day == selectedDay },
+                    quotaRoutines: routines.filter { $0.kind == .quota },
+                    hiddenRoutines: hiddenFixedRoutines(on: selectedDay),
+                    occurrences: allOccurrences.filter {
+                        $0.day == selectedDay && cal.isDate($0.weekStartDate, inSameDayAs: storedWeek(for: selectedDay))
+                    },
+                    quotaPlacements: allQuotaPlacements.filter {
+                        $0.day == selectedDay && cal.isDate($0.weekStartDate, inSameDayAs: storedWeek(for: selectedDay))
+                    },
+                    weekStart: storedWeek(for: selectedDay),
+                    window: timelineWindow(on: [selectedDay]),
+                    sleepNote: sleepFoldNote(on: selectedDay),
+                    canPlan: canPlanTodos,
+                    
+                    onDropBacklog: { token, hour in
+                        dropBacklogItem(token: token, day: selectedDay, atHour: hour)
+                    },
+                    onEditBlock: { block in
+                        blockSheet = BlockSheetContext(day: selectedDay, block: block)
+                    },
+                    onEditRoutine: { routine, action in
+                        routineDetailSheet = RoutineDetailContext(routine: routine, dayAction: action)
+                    },
+                    onEditRoutineSchedule: { routine in
+                        routineSheet = RoutineSheetContext(routine: routine)
+                    },
+                    candidates: gapCandidates,
+                    onAddBlock: { hour, hours, title in
+                        blockSheet = BlockSheetContext(day: selectedDay, block: nil,
+                                                       startHour: hour, duration: hours,
+                                                       title: title)
+                    },
+                    onFillGap: { token, hour, duration in
+                        dropBacklogItem(token: token, day: selectedDay, atHour: hour, duration: duration)
+                    },
+                    onDrawBlock: { hour, hours, title in
+                        // 손으로 그은 길이다 — 두 시간으로 깎지 않는다.
+                        blockSheet = BlockSheetContext(day: selectedDay, block: nil,
+                                                       startHour: hour, duration: hours,
+                                                       title: title,
+                                                       durationIsExplicit: true)
+                    },
+                    // 루틴 띠 안에 겹쳐 세운다 — 회사 시간 안의 회의. 자유 시간은 안 깎인다.
+                    onAddWithinRoutine: { hour, hours in
+                        blockSheet = BlockSheetContext(day: selectedDay, block: nil,
+                                                       startHour: hour, duration: hours,
+                                                       durationIsExplicit: true,
+                                                       withinRoutine: true)
+                    },
+                    zones: dayZones,
+                    onReturnToBacklog: { block in
+                        BacklogSection.returnToBacklog(block, allItems: backlogItems,
+                                                       weekStart: selectedWeek, context: context)
+                    },
+                    onClearTime: { block in
+                        // 시각만 무른다. 그날의 계획에는 남고, 시간표에서는 시간대 자리로 돌아간다.
+                        Haptic.snap()
+                        withAnimation(Motion.squish) {
+                            block.startHour = -1
+                            try? context.save()
+                        }
+                    },
+                    todoLoad: todoLoad(on: selectedDay),
+                    allDaySpans: allDaySpans(on: selectedDay),
+                    plans: dayPlans(on: selectedDay),
+                    onOpenPlan: { plan in rainbowSheet = RainbowEditContext(event: plan) },
+                    showsLayoutMenu: showsBoard,
+                    // 기본 화면('오늘')에서는 배경(수면 · 회사 같은 고정 루틴)을 옅은 띠로 물리고
+                    // 할 일만 카드로 세운다 (사용자 의견, 2026-12-14).
+                    quietsBackground: !showsBoard,
+                    scrollsTimeline: scrollsTimeline,
+                    linkedBlock: scrollsTimeline ? $linkedBlock : nil,
+                    revealBlock: scrollsTimeline ? $revealBlock : nil
+                )
+    }
+
+    /// **기본 화면 — 오늘 하루와 오늘 할 일을 한눈에.**
+    /// 창 높이에 맞춰 두 판을 나란히 세운다. 창 전체가 스크롤되면 위에 있는 할 일 카드가
+    /// 지금 시각으로 내려간 하루를 따라 화면 밖으로 밀려났다 — 하루만 판 안에서 스크롤한다.
+    private var todayBoard: some View {
+        HStack(alignment: .top, spacing: 14) {
+            dayScheduleView(scrollsTimeline: true)
+                .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
+                .dashboardPanel(padding: 14)
+                .zIndex(dayZones.isDragging ? 10 : 0)
+            if showsDaySides {
+                BacklogSection(allItems: backlogItems,
+                               weekStart: selectedWeek,
+                               weekBlocks: weekBlocks,
+                               canPlan: canPlanTodos,
+                               externallyTargeted: dayZones.hovering == .backlog,
+                               showsCategoryFilter: false,
+                               isSimple: true,
+                               scrollsContent: true,
+                               focusesToday: true,
+                               listsToday: true,
+                               scheduled: scheduledToday,
+                               linkedBlock: $linkedBlock,
+                               onRevealBlock: { revealBlock = $0 })
+                .frame(width: 400)
+                .frame(maxHeight: .infinity, alignment: .top)
+                .dashboardPanel(padding: 14)
+                .reportGlobalFrame { dayZones.backlogFrame = $0 }
+                .transition(.panelAside)
+            }
+        }
+        .frame(maxWidth: showsDaySides ? 1100 : 720)
+        .frame(maxWidth: .infinity)
+        .onAppear { if dayOffset != 0 { showToday() } }
+        .onChange(of: showsDaySides) { _, on in if !on { dayZones.backlogFrame = .zero } }
+    }
+
     /// 수면을 숨기라고 했는데 그날 다 접지 못했다면 **왜인지** 한 줄로. 다 접었으면 nil.
     /// 말없이 도로 펼쳐 두면 설정이 안 먹는 것처럼 보인다.
     private func sleepFoldNote(on day: DayOfWeek) -> String? {
@@ -792,7 +1006,18 @@ struct ContentView: View {
         .accessibilityHidden(true)
     }
 
+    /// 하루 시간표의 지금 자리로 스크롤한다. 판이 다 선 다음 차례에 — 먼저 부르면 과녁이 아직 없다.
+    private func scrollToNow(_ proxy: ScrollViewProxy) {
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.35) {
+            withAnimation(reduceMotion ? nil : Motion.screen) {
+                proxy.scrollTo(DayScheduleView.nowAnchorID, anchor: UnitPoint(x: 0, y: 0.3))
+            }
+        }
+    }
+
     private func setScope(_ s: CalendarScope) {
+        // 할 일만 보던 중에 ⌘1 · ⌘2 를 눌렀다 — 보이지 않는 곳에서 바뀌지 않게 계획을 함께 연다.
+        if !showsBoard { withAnimation(Motion.screen) { showsBoard = true } }
         guard s != scope else { return }
         withAnimation(Motion.screen) { scopeRaw = s.rawValue }
     }
@@ -885,6 +1110,9 @@ struct ContentView: View {
 
     /// **하루를 크게 편 자리** (→ DayScheduleView).
     /// 위에 한 주의 요일 줄을 둔다 — 하루를 보다가 옆 날로 건너가려고 주간까지 돌아가지 않게.
+    /// 일간 맨 위의 '내일 미리 보기 · 요일 띠'. 지금은 세우지 않는다 — 되살릴 때 여기 하나만 바꾼다.
+    private static let showsDayGlance = false
+
     private var daySection: some View {
         let cal = Calendar(identifier: .iso8601)
         return VStack(alignment: .leading, spacing: 12) {
@@ -892,6 +1120,9 @@ struct ContentView: View {
                 conflictBanner(notice)
             }
             // 저녁엔 내일을 닫고, 아침엔 첫 걸음 하나만 (→ PreDecision.swift).
+            // 일간은 그날 하나만 — 내일이 비었는지 · 한 주가 얼마나 찼는지(요일 띠)는 세우지 않는다
+            // (사용자 의견, 2026-12-14). 날은 도구 막대의 ‹ › 로 넘긴다.
+            if Self.showsDayGlance {
             TimelineView(.everyMinute) { ctx in
                 PreDecisionBanner(
                     now: ctx.date,
@@ -913,6 +1144,7 @@ struct ContentView: View {
             .simultaneousGesture(TapGesture().onEnded { collapsePanel() })
             dayStrip
                 .simultaneousGesture(TapGesture().onEnded { collapsePanel() })
+            }
 
             // **반은 하루, 반은 그날의 회고와 아직 안 정한 할 일.** 하루 옆에 그날 계획해 둔 블록마다
             // 했는지를 찍는 칸을 두고(→ DayReflectionPanel, 주간 회고와 같은 표시), 그 아래에
@@ -920,77 +1152,7 @@ struct ContentView: View {
             DayColumnsLayout(spacing: 14) {
                 if shows(.schedule) {
                 ZStack(alignment: .topLeading) {
-                    DayScheduleView(
-                    day: selectedDay,
-                    date: dayDate(selectedDay),
-                    routines: fixedRoutines(on: selectedDay),
-                    blocks: weekBlocks.filter { $0.day == selectedDay },
-                    quotaRoutines: routines.filter { $0.kind == .quota },
-                    hiddenRoutines: hiddenFixedRoutines(on: selectedDay),
-                    occurrences: allOccurrences.filter {
-                        $0.day == selectedDay && cal.isDate($0.weekStartDate, inSameDayAs: storedWeek(for: selectedDay))
-                    },
-                    quotaPlacements: allQuotaPlacements.filter {
-                        $0.day == selectedDay && cal.isDate($0.weekStartDate, inSameDayAs: storedWeek(for: selectedDay))
-                    },
-                    weekStart: storedWeek(for: selectedDay),
-                    window: timelineWindow(on: [selectedDay]),
-                    sleepNote: sleepFoldNote(on: selectedDay),
-                    canPlan: canPlanTodos,
-                    
-                    onDropBacklog: { token, hour in
-                        dropBacklogItem(token: token, day: selectedDay, atHour: hour)
-                    },
-                    onEditBlock: { block in
-                        blockSheet = BlockSheetContext(day: selectedDay, block: block)
-                    },
-                    onEditRoutine: { routine, action in
-                        routineDetailSheet = RoutineDetailContext(routine: routine, dayAction: action)
-                    },
-                    onEditRoutineSchedule: { routine in
-                        routineSheet = RoutineSheetContext(routine: routine)
-                    },
-                    candidates: gapCandidates,
-                    onAddBlock: { hour, hours, title in
-                        blockSheet = BlockSheetContext(day: selectedDay, block: nil,
-                                                       startHour: hour, duration: hours,
-                                                       title: title)
-                    },
-                    onFillGap: { token, hour, duration in
-                        dropBacklogItem(token: token, day: selectedDay, atHour: hour, duration: duration)
-                    },
-                    onDrawBlock: { hour, hours, title in
-                        // 손으로 그은 길이다 — 두 시간으로 깎지 않는다.
-                        blockSheet = BlockSheetContext(day: selectedDay, block: nil,
-                                                       startHour: hour, duration: hours,
-                                                       title: title,
-                                                       durationIsExplicit: true)
-                    },
-                    // 루틴 띠 안에 겹쳐 세운다 — 회사 시간 안의 회의. 자유 시간은 안 깎인다.
-                    onAddWithinRoutine: { hour, hours in
-                        blockSheet = BlockSheetContext(day: selectedDay, block: nil,
-                                                       startHour: hour, duration: hours,
-                                                       durationIsExplicit: true,
-                                                       withinRoutine: true)
-                    },
-                    zones: dayZones,
-                    onReturnToBacklog: { block in
-                        BacklogSection.returnToBacklog(block, allItems: backlogItems,
-                                                       weekStart: selectedWeek, context: context)
-                    },
-                    onClearTime: { block in
-                        // 시각만 무른다. 그날의 계획에는 남고, 시간표에서는 시간대 자리로 돌아간다.
-                        Haptic.snap()
-                        withAnimation(Motion.squish) {
-                            block.startHour = -1
-                            try? context.save()
-                        }
-                    },
-                    todoLoad: todoLoad(on: selectedDay),
-                    allDaySpans: allDaySpans(on: selectedDay),
-                    plans: dayPlans(on: selectedDay),
-                    onOpenPlan: { plan in rainbowSheet = RainbowEditContext(event: plan) }
-                )
+                    dayScheduleView(scrollsTimeline: false)
                     .frame(maxHeight: .infinity, alignment: .top)
                     .dashboardPanel(padding: 14)
                     .expandable(.schedule, expanded: $expandedPanel)
@@ -1072,7 +1234,13 @@ struct ContentView: View {
     }
 
     /// 이 판이 지금 서 있는가 — 하나를 크게 펴면 나머지는 비켜선다.
-    private func shows(_ panel: DayPanel) -> Bool { expandedPanel == nil || expandedPanel == panel }
+    private func shows(_ panel: DayPanel) -> Bool {
+        // 옆 판을 접어 두면 하루 시간표 한 장만 (→ showsDaySides).
+        if panel != .schedule, !showsDaySides { return false }
+        // 기본 화면('오늘')의 옆에는 할 일만 — 그날의 회고(오늘의 계획)는 계획 보기에서.
+        if panel == .plan, !showsBoard { return false }
+        return expandedPanel == nil || expandedPanel == panel
+    }
 
     private func collapsePanel() {
         guard expandedPanel != nil else { return }

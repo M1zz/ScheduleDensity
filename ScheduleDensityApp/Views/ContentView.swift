@@ -18,6 +18,8 @@ struct ContentView: View {
     // (→ MacCompanionView.swift). 소개를 한 번 열면 내린다.
     @AppStorage(MacCompanion.usesMacKey) private var usesMac = false
     @AppStorage(MacCompanion.seenKey) private var seenMacCompanion = false
+    /// 무지개는 할 일 화면의 단추로 여는 시트다 — 닫는 단추가 있어야 한다 (끌어내리기만으로는 모자라다).
+    @Environment(\.dismiss) private var dismiss
 
     var body: some View {
         NavigationStack {
@@ -25,6 +27,9 @@ struct ContentView: View {
                 .navigationTitle("주간 플래너")
                 .navigationBarTitleDisplayMode(.inline)
                 .toolbar {
+                    ToolbarItem(placement: .cancellationAction) {
+                        Button("닫기") { dismiss() }
+                    }
                     ToolbarItem(placement: .navigationBarTrailing) {
                         Button(action: {
                             showingSettings = true

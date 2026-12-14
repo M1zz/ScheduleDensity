@@ -141,11 +141,15 @@ class ScheduleViewModel {
     var dataRefreshTrigger = UUID()
 
     // 이벤트별 레인 할당 정보 저장
-    var eventLaneAssignments: [String: Int] = [:]  // Event.laneKey를 key로 사용
+    // ⚠️ 아래 셋과 캐시들은 지켜보지 않는다(@ObservationIgnored). 무지개 격자를 **그리는 도중**
+    //    assignLanesToEvents · fetchEvents 가 이 값을 고치는데, 지켜보는 값이면 SwiftUI 가
+    //    그리는 중에 바뀌었다며 앱을 멈춘다(AttributeGraph precondition, 2026-12-14).
+    //    같은 그리기에서 고친 뒤에 읽으므로 지켜보지 않아도 늘 새 값이다.
+    @ObservationIgnored var eventLaneAssignments: [String: Int] = [:]  // Event.laneKey를 key로 사용
 
     // 레인 내 이벤트 인덱스 정보 (색상 변형용)
-    var eventIndexInLane: [String: Int] = [:]  // Event.laneKey -> 레인 내 인덱스 (0부터 시작)
-    var laneEventCounts: [Int: Int] = [:]      // lane -> 총 이벤트 수
+    @ObservationIgnored var eventIndexInLane: [String: Int] = [:]  // Event.laneKey -> 레인 내 인덱스 (0부터 시작)
+    @ObservationIgnored var laneEventCounts: [Int: Int] = [:]      // lane -> 총 이벤트 수
 
     // 현재 로드된 날짜 범위 추적
     var currentStartDate: Date
@@ -172,24 +176,24 @@ class ScheduleViewModel {
     // 할 일 탭에서 '오늘로 배정'할 때도 같은 인스턴스에 쓴다(컨테이너 중복 생성 금지).
     private let weekBlocksStore = WeekBlocksStore.shared
     // 매 fetchEvents 호출마다 CloudKit 스토어를 다시 읽지 않도록 dataRefreshTrigger 기준 캐시.
-    private var weekBlocksCache: [Event] = []
-    private var weekBlocksCacheToken: UUID? = nil
+    @ObservationIgnored private var weekBlocksCache: [Event] = []
+    @ObservationIgnored private var weekBlocksCacheToken: UUID? = nil
     /// 기간 없는 할 일 묶음(→ TodoRainbowBundle). 새로 고침 신호와 **날짜**로 캐시한다 —
     /// 자정을 넘기면 어제 칸에 서 있던 묶음이 오늘로 옮겨 가야 한다.
-    private var todoBundleCache: [Event] = []
-    private var todoBundleCacheKey: (token: UUID, day: Date)? = nil
-    private var todoSaveObserver: NSObjectProtocol?
+    @ObservationIgnored private var todoBundleCache: [Event] = []
+    @ObservationIgnored private var todoBundleCacheKey: (token: UUID, day: Date)? = nil
+    @ObservationIgnored private var todoSaveObserver: NSObjectProtocol?
     /// 캘린더 미러(→ CalendarMirror). 새로 고침 신호로 캐시한다.
-    private var calendarCache: [Event] = []
-    private var calendarCacheToken: UUID? = nil
-    private var calendarObserver: NSObjectProtocol?
+    @ObservationIgnored private var calendarCache: [Event] = []
+    @ObservationIgnored private var calendarCacheToken: UUID? = nil
+    @ObservationIgnored private var calendarObserver: NSObjectProtocol?
     // CloudKit 원격 변경(첫 동기화·다른 기기 변경) 시 화면을 갱신하기 위한 옵저버.
-    private var remoteChangeObserver: NSObjectProtocol?
+    @ObservationIgnored private var remoteChangeObserver: NSObjectProtocol?
     // 앱 안에서 '오늘로 배정'해 계획이 바뀐 경우의 옵저버.
-    private var planChangeObserver: NSObjectProtocol?
+    @ObservationIgnored private var planChangeObserver: NSObjectProtocol?
     // 원격 변경 알림 디바운스 — 앱 내 4개 스토어의 저장·동기화 이벤트마다 알림이 오므로
     // 몰아서 한 번만 갱신한다 (없으면 124일치 밀도 재계산이 초 단위로 반복됨).
-    private var remoteChangeDebounce: DispatchWorkItem?
+    @ObservationIgnored private var remoteChangeDebounce: DispatchWorkItem?
 
     // 레인별 색상 (무지개 순서)
     /// 위젯도 같은 색을 써야 해서 팔레트는 공유 파일에 둔다 (→ ColorHex.swift).
@@ -731,10 +735,68 @@ class ScheduleViewModel {
 
     // MARK: - Density Calculation
 
+    // MARK: - 무지개 계산 보관
+    //
+    // 무지개는 이제 탭이 아니라 여닫는 시트라, 열 때마다 화면이 새로 서고 넉 달치 밀도와
+    // 레인 배치를 처음부터 다시 셌다 — 그동안 '로딩 중'이 떴다 (사용자 의견, 2026-12-14).
+    // 일정이 그대로면 답도 그대로다. **일정 지문**이 같으면 지난 답을 돌려준다.
+    // 무엇이 바뀌었든(앱 안 · 맥 · 캘린더 · 설정 · 날짜) 지문에 닿으므로 따로 지우는 곳이 없다.
+
+    /// 마지막으로 센 밀도. 시트가 새로 설 때 이것부터 그려 '로딩 중' 없이 연다.
+    /// 그사이 지워진 일정이 섞여 있으면 비운 것을 돌려준다 — 지운 일정을 그리면 죽는다.
+    var cachedDensityData: [DayDensity] {
+        let fresh = densityCacheStore.allSatisfy { day in (day.events + day.spanEvents).allSatisfy { !$0.isDeleted } }
+        return fresh ? densityCacheStore : []
+    }
+    @ObservationIgnored private var densityCacheStore: [DayDensity] = []
+    @ObservationIgnored private var densityCacheKey: Int?
+    @ObservationIgnored private var laneCache: (key: Int, events: [Event])?
+
+    /// 무지개 답을 가르는 모든 것의 지문 — 일정의 내용, 보는 기간, 설정, 오늘 날짜.
+    private func rainbowSignature(of events: [Event]) -> Int {
+        var h = Hasher()
+        h.combine(currentStartDate)
+        h.combine(currentEndDate)
+        h.combine(showPastEvents)
+        h.combine(fillSpanToEndDate)
+        h.combine(showWeekBlocksPlans)
+        h.combine(sleepHoursPerDay)
+        h.combine(Calendar.current.startOfDay(for: Date()))
+        h.combine(events.count)
+        for e in events {
+            h.combine(e.laneKey)
+            h.combine(e.title)
+            h.combine(e.startDate)
+            h.combine(e.endDate)
+            h.combine(e.color)
+            h.combine(e.hoursPerDay)
+            h.combine(e.selectedWeekdays)
+            h.combine(e.weeklyPatternData)
+            h.combine(e.repeatWeeks)
+            h.combine(e.sessionsData)
+            h.combine(e.importanceRaw)
+            h.combine(e.isInfinite)
+            h.combine(e.excludedDatesData)
+            h.combine(e.todoToken)
+        }
+        return h.finalize()
+    }
+
+    /// 앱이 켜진 뒤 한가할 때 미리 세어 둔다 — 처음 여는 무지개도 곧바로 선다.
+    func prewarmRainbow() {
+        _ = getAllDensityData()
+        _ = assignLanesToEvents()
+    }
+
     func getAllDensityData() -> [DayDensity] {
         AppLog.schedule.debug("🔄 [ViewModel] getAllDensityData 호출됨")
         // 무지개 탭을 열 때마다 도는 가장 무거운 계산 — 조회와 밀도 계산을 따로 잰다.
         let events = AppLog.measure("FetchEvents") { fetchEvents() }
+        let key = rainbowSignature(of: events)
+        if key == densityCacheKey {
+            AppLog.schedule.debug("♻️ [ViewModel] 일정이 그대로라 지난 밀도를 쓴다")
+            return densityCacheStore
+        }
 
         // 이벤트가 없어도 날짜 범위는 생성
         let densities = AppLog.measure("DensityCalculation") {
@@ -745,6 +807,8 @@ class ScheduleViewModel {
             )
         }
         AppLog.schedule.debug("📈 [ViewModel] 밀도 데이터 계산 완료: \(densities.count)일치 (이벤트 \(events.count)개)")
+        densityCacheStore = densities
+        densityCacheKey = key
         return densities
     }
 
@@ -838,6 +902,16 @@ class ScheduleViewModel {
         let events = fetchEvents()
 
         guard !events.isEmpty else { return [] }
+
+        // 일정이 그대로면 배치도 그대로다 — 레인 배정 표(eventLaneAssignments 등)도 그때 것이 남아 있다.
+        let key = rainbowSignature(of: events)
+        if let laneCache, laneCache.key == key { return laneCache.events }
+        let placed = packLanes(events)
+        laneCache = (key, placed)
+        return placed
+    }
+
+    private func packLanes(_ events: [Event]) -> [Event] {
 
         laneLog("\n" + String(repeating: "=", count: 60))
         laneLog("📌 [Lane Packing] 시작 - 총 \(events.count)개 일정")

@@ -317,14 +317,14 @@ struct AddEventView: View {
         } footer: {
             Text(useAdvancedPattern
                 ? "5주 단위로 반복되는 패턴을 설정하세요. 격주 스터디처럼 홀수/짝수 주가 다른 일도 적을 수 있습니다."
-                : "기간 안에서 실제로 시간을 쓰는 요일만 고르세요. 고르지 않은 날도 기간 안이면 무지개에 옅게 남습니다.")
+                : "실제로 시간 쓰는 요일만 고르세요.")
         }
     }
 
     /// 맥에서 적은 회차(보기만).
     @ViewBuilder
     private var sessionsSection: some View {
-        // 맥에서 적은 회차 — 여기서는 보기만 한다. 회차가 있으면 요일 대신 이 날들만 진하게 선다.
+        // 맥에서 적은 회차 — 여기서는 보기만 한다. 회차가 있으면 요일 대신 이 날들만 회색으로 선다.
         if let event = eventToEdit, !event.sessions.isEmpty {
             Section {
                 ForEach(Array(event.sessions.enumerated()), id: \.element.id) { i, session in
@@ -344,7 +344,7 @@ struct AddEventView: View {
             } header: {
                 Text("회차")
             } footer: {
-                Text("회차는 맥에서 고칩니다. 회차가 있으면 요일 대신 이 날들만 진하게 섭니다.")
+                Text("회차는 맥에서 고칩니다.")
             }
         }
     }
@@ -724,7 +724,9 @@ struct AddEventView: View {
                     Text("이 기간에 실제로 하는 날이 하루도 없습니다. 아래 '시간 쓰는 날'에서 요일을 골라주세요.")
                         .foregroundColor(.red)
                 } else {
-                    Text("끝나는 날은 반드시 정합니다. 스터디처럼 화요일에만 모이더라도, 그 스터디가 끝나는 날까지는 계속 매여 있는 시간이니까요.\n무지개에는 매여 있는 기간이 옅게, 실제로 시간을 쓰는 날이 진하게 칠해집니다.")
+                    // 끝나는 날까지 무엇이 어떻게 칠해지는지는 글 대신 견본으로.
+                    RainbowLegend()
+                        .padding(.top, 4)
                 }
             }
     }

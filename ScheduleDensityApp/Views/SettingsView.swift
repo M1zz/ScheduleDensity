@@ -490,9 +490,7 @@ struct SettingsView: View {
                             VStack(alignment: .leading, spacing: 4) {
                                 Text("종료일까지 이어서 표시")
                                     .font(.headline)
-                                Text("주 1회 연습이라도 두 달 뒤 공연이면 그 두 달이 매여 있는 시간입니다.\n기간 전체를 옅게 깔고, 실제로 하는 날만 진하게 표시합니다.")
-                                    .font(.caption)
-                                    .foregroundColor(.secondary)
+                                RainbowLegend()
                             }
                         }
                     }

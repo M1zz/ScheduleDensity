@@ -477,6 +477,24 @@ enum TodoPeriod {
     }
 }
 
+extension TodoPeriod {
+    /// 볼륨 제안(→ VolumePlanner)을 받아들였다 — 제안한 날들만 하는 날로 한 줄.
+    /// 아이폰(TodoEventBridge.drawRainbow(for:plan:))과 같은 꼴이라 두 기기의 무지개가 같다.
+    static func draw(for item: BacklogItem, plan: VolumePlan, context: ModelContext) {
+        let cal = Calendar.current
+        let event = RainbowEvent(title: item.title)
+        event.startDate = cal.startOfDay(for: plan.start)
+        event.endDate = cal.startOfDay(for: plan.end)
+        event.hoursPerDay = max(0.25, plan.hoursPerDay)
+        event.todoToken = item.dragToken
+        event.originInstallID = TodoSharing.installID
+        let rule = plan.doingRule(calendar: cal)
+        event.weeklyPattern = rule.pattern
+        if let weekdays = rule.weekdays { event.selectedWeekdays = weekdays }
+        context.insert(event)
+    }
+}
+
 /// 새 할 일 칸에서 여는 기간 고르기 — 시작과 마감.
 struct TodoPeriodPicker: View {
     @Binding var period: ClosedRange<Date>?
