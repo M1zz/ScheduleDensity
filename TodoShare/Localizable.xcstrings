@@ -1,6 +1,468 @@
 {
   "sourceLanguage" : "ko",
   "strings" : {
+    "‘%@’은(는) 한 번에 안 끝납니다" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "«%@» لن تنتهي دفعة واحدة"
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "„%@“ se nestihne najednou"
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "“%@” bliver ikke færdig i ét hug"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "„%@“ wird nicht in einem Rutsch fertig"
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Το «%@» δεν τελειώνει με μία φορά"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "'%@' won't finish in one go"
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "'%@' won't finish in one go"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "“%@” no se termina de una vez"
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "”%@” ei valmistu yhdellä kertaa"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "« %@ » ne se termine pas d’une traite"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "“%@” tidak akan selesai sekali jalan"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "“%@” non si chiude in una volta sola"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "「%@」は一度では終わりません"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "‘%@’은(는) 한 번에 안 끝납니다"
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "«%@» blir ikke ferdig i én omgang"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "‘%@’ is niet in één keer klaar"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "„%@” nie da się skończyć za jednym razem"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "“%@” não termina de uma vez"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "«%@» не сделать за один раз"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "”%@” blir inte klar i ett svep"
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "“%@” ทำครั้งเดียวไม่จบ"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "“%@” tek seferde bitmez"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "“%@” không xong được trong một lần"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "“%@”无法一次完成"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "「%@」無法一次完成"
+          }
+        }
+      }
+    },
+    "‘%@’이(가) ‘%@’보다 뒤입니다. 정해지지 않은 채 시작한 작업은 조각에서도 덩어리에서도 닫히지 않습니다. 결정 단계를 앞으로 옮기세요." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "«%@» تأتي بعد «%@». العمل الذي يبدأ قبل اتخاذ القرار لا يُغلق في قطعة صغيرة ولا في كتلة. انقل خطوة القرار إلى وقت أبكر."
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "„%1$@“ je až za „%2$@“. Práce začatá dřív, než je rozhodnuto, se nedokončí ve střípku ani v souvislém čase. Posuňte rozhodovací krok dopředu."
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "“%1$@” kommer efter “%2$@”. Arbejde, du begynder på, før noget er besluttet, lukker hverken i en tidslomme eller i en fokusblok. Flyt beslutningen frem."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "„%1$@“ steht hinter „%2$@“. Arbeit, die du beginnst, bevor etwas entschieden ist, schließt weder in einem Splitter noch in Fokuszeit ab. Zieh den Entscheidungsschritt nach vorn."
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Το «%1$@» έρχεται μετά το «%2$@». Δουλειά που ξεκινά πριν παρθεί η απόφαση δεν κλείνει ούτε σε κομμάτι ούτε σε συνεχές διάστημα. Μετακίνησε νωρίτερα το βήμα της απόφασης."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "'%@' comes after '%@'. Work started before the decision is made won't close in a fragment or in a block. Move the decision earlier."
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "'%@' comes after '%@'. Work started before the decision is made won't close in a fragment or in a block. Move the decision earlier."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "“%1$@” va después de “%2$@”. Lo que empiezas sin haberlo decidido no se cierra ni en un fragmento ni en un tramo. Adelanta el paso de la decisión."
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "”%1$@” tulee vasta kohdan ”%2$@” jälkeen. Ennen päätöstä aloitettu työ ei valmistu pätkässä eikä jaksossa. Siirrä päättävä vaihe aiemmaksi."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "« %1$@ » arrive après « %2$@ ». Un travail commencé avant que ce soit décidé ne se boucle ni dans un fragment ni dans une plage de concentration. Placez l’étape de décision plus tôt."
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "“%1$@” berada setelah “%2$@”. Pekerjaan yang dimulai sebelum ada keputusan tidak akan tuntas, baik di kepingan maupun di sesi fokus. Pindahkan langkah keputusannya ke depan."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "“%1$@” viene dopo “%2$@”. Il lavoro iniziato prima che la decisione sia presa non si chiude né in un frammento né nel tempo di concentrazione. Sposta prima la fase della decisione."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "「%1$@」が「%2$@」より後ろにあります。決まらないまま始めた作業は、かけらでもまとまった時間でも閉じられません。決めるステップを前に移しましょう。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "‘%@’이(가) ‘%@’보다 뒤입니다. 정해지지 않은 채 시작한 작업은 조각에서도 덩어리에서도 닫히지 않습니다. 결정 단계를 앞으로 옮기세요."
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "«%1$@» kommer etter «%2$@». Arbeid du starter på før noe er bestemt, blir verken avsluttet i en tidslomme eller i en fokusblokk. Flytt beslutningen tidligere."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "‘%1$@’ komt na ‘%2$@’. Werk waaraan je begint voordat het besluit valt, rond je niet af in een fragment en ook niet in een brok. Zet de beslisstap eerder."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "„%1$@” jest po „%2$@”. Praca zaczęta przed podjęciem decyzji nie zamknie się ani w okruchu, ani w ciągłym odcinku. Przesuń krok z decyzją wcześniej."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "“%1$@” vem depois de “%2$@”. Um trabalho começado antes da decisão não se fecha nem num fragmento nem num período contínuo. Adiante a etapa da decisão."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "«%1$@» стоит после «%2$@». Работа, начатая до принятия решения, не закроется ни в кусочке, ни в цельном отрезке. Перенесите шаг с решением раньше."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "”%1$@” kommer efter ”%2$@”. Arbete som du börjar innan beslutet är fattat blir inte klart, varken i ett ministeg eller i fokustid. Flytta beslutssteget tidigare."
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "“%1$@” อยู่หลัง “%2$@” งานที่เริ่มก่อนตัดสินใจจะไม่จบทั้งในชิ้นย่อยและในช่วงเวลายาว ย้ายขั้นตอนที่ต้องตัดสินใจขึ้นไปก่อน"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "“%1$@”, “%2$@” adımından sonra geliyor. Karar verilmeden başlanan iş ne bir parçada ne de bir odak süresinde kapanır. Karar adımını öne alın."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "“%1$@” nằm sau “%2$@”. Việc bắt đầu khi chưa quyết định xong sẽ không khép lại được, dù trong mảnh hay trong quãng. Hãy đưa bước quyết định lên trước."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "“%@”排在“%@”之后。还没决定就开始的工作，不论在碎片或整块时间都无法收尾。请把决定的步骤往前移。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "「%@」排在「%@」之後。還沒決定就開始的工作，不論在碎片或整塊時間都無法收尾。請把決定的步驟往前移。"
+          }
+        }
+      }
+    },
+    "'보내기·발행하기·제출하기'처럼 끝을 닫는 단계를 마지막에 두세요. 90% 끝난 일의 마지막 10%는 조각의 가장 좋은 용도이고, 닫아두면 그 뒤의 덩어리 시간까지 깨끗해집니다." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ضع خطوة الإغلاق في النهاية، مثل الإرسال أو النشر أو التقديم. آخر 10% من عمل أُنجز منه 90% هو أفضل استخدام لقطعة صغيرة، وإغلاقه يُبقي وقت الكتلة التالي نظيفًا."
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zakončete to krokem, který věc uzavře – odeslat, zveřejnit, podat. Posledních 10 % práce, která je z 90 % hotová, je nejlepší možné využití střípku, a když ji uzavřete, zůstane následující souvislý čas čistý."
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Slut med et trin, der lukker opgaven – send, udgiv, indsend. De sidste 10 % af en opgave, der er 90 % færdig, er den bedst tænkelige brug af en tidslomme, og når den er lukket, er de næste fokusblokke rene."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Beende es mit einem Schritt, der den Abschluss bildet – senden, veröffentlichen, einreichen. Die letzten 10 % einer Arbeit, die zu 90 % erledigt ist, sind die beste Verwendung für einen Splitter, und wer abschließt, hält die folgende Fokuszeit frei."
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Βάλε στο τέλος ένα βήμα που το κλείνει: αποστολή, δημοσίευση, υποβολή. Το τελευταίο 10% μιας δουλειάς που έχει γίνει κατά 90% είναι η καλύτερη χρήση ενός κομματιού, και όταν την κλείνεις, το συνεχές διάστημα που ακολουθεί μένει καθαρό."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Put a closing step last — send it, publish it, submit it. The final 10% of a job that's 90% done is the best possible use of a fragment, and closing it leaves the block of time after it clean."
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Put a closing step last — send it, publish it, submit it. The final 10% of a job that's 90% done is the best possible use of a fragment, and closing it leaves the block of time after it clean."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Termina con un paso que lo cierre: enviar, publicar, entregar. El último 10% de un trabajo hecho al 90% es el mejor uso posible de un fragmento, y cerrarlo deja limpio el tramo que viene después."
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Päätä vaiheeseen, joka saa asian valmiiksi: lähetä, julkaise, palauta. Työn viimeinen 10 %, kun 90 % on tehty, on paras mahdollinen käyttö pätkälle, ja kun asia on valmis, seuraavat jaksot pysyvät puhtaina."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Terminez par une étape qui clôt le travail : envoyer, publier, soumettre. Les derniers 10 % d’un travail fini à 90 % sont le meilleur usage d’un fragment, et le boucler libère les plages de concentration qui suivent."
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Akhiri dengan langkah yang menuntaskannya — kirim, terbitkan, serahkan. 10% terakhir dari pekerjaan yang sudah 90% adalah pemakaian kepingan terbaik, dan menuntaskannya membuat sesi fokus berikutnya tetap bersih."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Concludi con una fase che chiude il lavoro: inviare, pubblicare, consegnare. L’ultimo 10% di un lavoro fatto al 90% è l’uso migliore di un frammento, e chiuderlo lascia pulito il tempo di concentrazione che segue."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "「送信・公開・提出」のように、締めくくるステップを最後に置きましょう。9割終わった仕事の残り1割は、かけらの最高の使い道です。閉じておけば、その後のまとまった時間もすっきりします。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "'보내기·발행하기·제출하기'처럼 끝을 닫는 단계를 마지막에 두세요. 90% 끝난 일의 마지막 10%는 조각의 가장 좋은 용도이고, 닫아두면 그 뒤의 덩어리 시간까지 깨끗해집니다."
+          }
+        },
+        "nb" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Avslutt med et trinn som lukker oppgaven – send, publiser, lever. De siste 10 % av en jobb som er 90 % ferdig, er den beste bruken av en tidslomme du kan få, og når den er lukket, er fokusblokkene etterpå ryddige."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sluit af met een stap die het werk afrondt — versturen, publiceren, indienen. De laatste 10% van een klus die voor 90% af is, is de beste besteding van een fragment, en wie het afrondt, houdt de brok tijd daarna schoon."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zakończ krokiem, który domyka sprawę: wyślij, opublikuj, złóż. Ostatnie 10% pracy zrobionej w 90% to najlepsze, na co można wydać okruch, a domknięta sprawa zostawia czyste kolejne odcinki."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Termine com uma etapa que feche o trabalho — enviar, publicar, entregar. Os últimos 10% de algo 90% pronto são o melhor uso possível de um fragmento, e fechá-lo deixa limpo o período contínuo seguinte."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Закончите шагом, который закрывает дело: отправить, опубликовать, сдать. Последние 10% почти готовой работы — лучшее, на что можно потратить кусочек, а закрытое дело освобождает следующие отрезки."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Avsluta med ett steg som stänger arbetet – skicka, publicera, lämna in. De sista 10 % av ett jobb som är klart till 90 % är det bästa sättet att använda ett ministeg, och när det är avslutat blir fokustiden efteråt ren."
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ปิดท้ายด้วยขั้นตอนที่ทำให้งานจบ เช่น ส่ง เผยแพร่ ยื่น งาน 10% สุดท้ายของงานที่เสร็จไปแล้ว 90% คือการใช้ชิ้นย่อยที่คุ้มที่สุด และเมื่อปิดงานได้ ช่วงเวลายาวถัดไปก็จะโล่ง"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Son adım işi kapatan bir adım olsun: göndermek, yayımlamak, teslim etmek. Yüzde 90’ı bitmiş bir işin son yüzde 10’u, bir parçayı kullanmanın en iyi yoludur; işi kapatmak sonraki odak sürelerini de temiz bırakır."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hãy kết thúc bằng một bước khép việc lại: gửi, đăng, nộp. 10% cuối của một việc đã xong 90% là cách dùng mảnh thời gian tốt nhất, và khép nó lại giúp các quãng phía sau được gọn gàng."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "把“发送、发布、提交”这类收尾的步骤放在最后。完成 90% 的事剩下的 10%，是碎片最好的用途；收完尾，之后的整块时间也会清爽许多。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "把「寄出、發布、提交」這類收尾的步驟放在最後。完成 90% 的事剩下的 10%，是碎片最好的用途；收完尾，之後的整塊時間也會清爽許多。"
+          }
+        }
+      }
+    },
     "%@ 실제로 하기" : {
       "localizations" : {
         "ar" : {
@@ -1233,160 +1695,6 @@
         }
       }
     },
-    "'보내기·발행하기·제출하기'처럼 끝을 닫는 단계를 마지막에 두세요. 90% 끝난 일의 마지막 10%는 조각의 가장 좋은 용도이고, 닫아두면 그 뒤의 덩어리 시간까지 깨끗해집니다." : {
-      "localizations" : {
-        "ar" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "ضع خطوة الإغلاق في النهاية، مثل الإرسال أو النشر أو التقديم. آخر 10% من عمل أُنجز منه 90% هو أفضل استخدام لقطعة صغيرة، وإغلاقه يُبقي وقت الكتلة التالي نظيفًا."
-          }
-        },
-        "cs" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Zakončete to krokem, který věc uzavře – odeslat, zveřejnit, podat. Posledních 10 % práce, která je z 90 % hotová, je nejlepší možné využití střípku, a když ji uzavřete, zůstane následující souvislý čas čistý."
-          }
-        },
-        "da" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Slut med et trin, der lukker opgaven – send, udgiv, indsend. De sidste 10 % af en opgave, der er 90 % færdig, er den bedst tænkelige brug af en tidslomme, og når den er lukket, er de næste fokusblokke rene."
-          }
-        },
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Beende es mit einem Schritt, der den Abschluss bildet – senden, veröffentlichen, einreichen. Die letzten 10 % einer Arbeit, die zu 90 % erledigt ist, sind die beste Verwendung für einen Splitter, und wer abschließt, hält die folgende Fokuszeit frei."
-          }
-        },
-        "el" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Βάλε στο τέλος ένα βήμα που το κλείνει: αποστολή, δημοσίευση, υποβολή. Το τελευταίο 10% μιας δουλειάς που έχει γίνει κατά 90% είναι η καλύτερη χρήση ενός κομματιού, και όταν την κλείνεις, το συνεχές διάστημα που ακολουθεί μένει καθαρό."
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Put a closing step last — send it, publish it, submit it. The final 10% of a job that's 90% done is the best possible use of a fragment, and closing it leaves the block of time after it clean."
-          }
-        },
-        "en-GB" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Put a closing step last — send it, publish it, submit it. The final 10% of a job that's 90% done is the best possible use of a fragment, and closing it leaves the block of time after it clean."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Termina con un paso que lo cierre: enviar, publicar, entregar. El último 10% de un trabajo hecho al 90% es el mejor uso posible de un fragmento, y cerrarlo deja limpio el tramo que viene después."
-          }
-        },
-        "fi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Päätä vaiheeseen, joka saa asian valmiiksi: lähetä, julkaise, palauta. Työn viimeinen 10 %, kun 90 % on tehty, on paras mahdollinen käyttö pätkälle, ja kun asia on valmis, seuraavat jaksot pysyvät puhtaina."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Terminez par une étape qui clôt le travail : envoyer, publier, soumettre. Les derniers 10 % d’un travail fini à 90 % sont le meilleur usage d’un fragment, et le boucler libère les plages de concentration qui suivent."
-          }
-        },
-        "id" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Akhiri dengan langkah yang menuntaskannya — kirim, terbitkan, serahkan. 10% terakhir dari pekerjaan yang sudah 90% adalah pemakaian kepingan terbaik, dan menuntaskannya membuat sesi fokus berikutnya tetap bersih."
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Concludi con una fase che chiude il lavoro: inviare, pubblicare, consegnare. L’ultimo 10% di un lavoro fatto al 90% è l’uso migliore di un frammento, e chiuderlo lascia pulito il tempo di concentrazione che segue."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "「送信・公開・提出」のように、締めくくるステップを最後に置きましょう。9割終わった仕事の残り1割は、かけらの最高の使い道です。閉じておけば、その後のまとまった時間もすっきりします。"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "'보내기·발행하기·제출하기'처럼 끝을 닫는 단계를 마지막에 두세요. 90% 끝난 일의 마지막 10%는 조각의 가장 좋은 용도이고, 닫아두면 그 뒤의 덩어리 시간까지 깨끗해집니다."
-          }
-        },
-        "nb" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Avslutt med et trinn som lukker oppgaven – send, publiser, lever. De siste 10 % av en jobb som er 90 % ferdig, er den beste bruken av en tidslomme du kan få, og når den er lukket, er fokusblokkene etterpå ryddige."
-          }
-        },
-        "nl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Sluit af met een stap die het werk afrondt — versturen, publiceren, indienen. De laatste 10% van een klus die voor 90% af is, is de beste besteding van een fragment, en wie het afrondt, houdt de brok tijd daarna schoon."
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Zakończ krokiem, który domyka sprawę: wyślij, opublikuj, złóż. Ostatnie 10% pracy zrobionej w 90% to najlepsze, na co można wydać okruch, a domknięta sprawa zostawia czyste kolejne odcinki."
-          }
-        },
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Termine com uma etapa que feche o trabalho — enviar, publicar, entregar. Os últimos 10% de algo 90% pronto são o melhor uso possível de um fragmento, e fechá-lo deixa limpo o período contínuo seguinte."
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Закончите шагом, который закрывает дело: отправить, опубликовать, сдать. Последние 10% почти готовой работы — лучшее, на что можно потратить кусочек, а закрытое дело освобождает следующие отрезки."
-          }
-        },
-        "sv" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Avsluta med ett steg som stänger arbetet – skicka, publicera, lämna in. De sista 10 % av ett jobb som är klart till 90 % är det bästa sättet att använda ett ministeg, och när det är avslutat blir fokustiden efteråt ren."
-          }
-        },
-        "th" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "ปิดท้ายด้วยขั้นตอนที่ทำให้งานจบ เช่น ส่ง เผยแพร่ ยื่น งาน 10% สุดท้ายของงานที่เสร็จไปแล้ว 90% คือการใช้ชิ้นย่อยที่คุ้มที่สุด และเมื่อปิดงานได้ ช่วงเวลายาวถัดไปก็จะโล่ง"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Son adım işi kapatan bir adım olsun: göndermek, yayımlamak, teslim etmek. Yüzde 90’ı bitmiş bir işin son yüzde 10’u, bir parçayı kullanmanın en iyi yoludur; işi kapatmak sonraki odak sürelerini de temiz bırakır."
-          }
-        },
-        "vi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Hãy kết thúc bằng một bước khép việc lại: gửi, đăng, nộp. 10% cuối của một việc đã xong 90% là cách dùng mảnh thời gian tốt nhất, và khép nó lại giúp các quãng phía sau được gọn gàng."
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "把“发送、发布、提交”这类收尾的步骤放在最后。完成 90% 的事剩下的 10%，是碎片最好的用途；收完尾，之后的整块时间也会清爽许多。"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "把「寄出、發布、提交」這類收尾的步驟放在最後。完成 90% 的事剩下的 10%，是碎片最好的用途；收完尾，之後的整塊時間也會清爽許多。"
-          }
-        }
-      }
-    },
     "5분 안에 끝까지 가나요?" : {
       "localizations" : {
         "ar" : {
@@ -1691,314 +1999,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "沒有能在五分鐘空檔拿起來做的步驟"
-          }
-        }
-      }
-    },
-    "‘%@’은(는) 한 번에 안 끝납니다" : {
-      "localizations" : {
-        "ar" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "«%@» لن تنتهي دفعة واحدة"
-          }
-        },
-        "cs" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "„%@“ se nestihne najednou"
-          }
-        },
-        "da" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "“%@” bliver ikke færdig i ét hug"
-          }
-        },
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "„%@“ wird nicht in einem Rutsch fertig"
-          }
-        },
-        "el" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Το «%@» δεν τελειώνει με μία φορά"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "'%@' won't finish in one go"
-          }
-        },
-        "en-GB" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "'%@' won't finish in one go"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "“%@” no se termina de una vez"
-          }
-        },
-        "fi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "”%@” ei valmistu yhdellä kertaa"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "« %@ » ne se termine pas d’une traite"
-          }
-        },
-        "id" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "“%@” tidak akan selesai sekali jalan"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "“%@” non si chiude in una volta sola"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "「%@」は一度では終わりません"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "‘%@’은(는) 한 번에 안 끝납니다"
-          }
-        },
-        "nb" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "«%@» blir ikke ferdig i én omgang"
-          }
-        },
-        "nl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "‘%@’ is niet in één keer klaar"
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "„%@” nie da się skończyć za jednym razem"
-          }
-        },
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "“%@” não termina de uma vez"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "«%@» не сделать за один раз"
-          }
-        },
-        "sv" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "”%@” blir inte klar i ett svep"
-          }
-        },
-        "th" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "“%@” ทำครั้งเดียวไม่จบ"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "“%@” tek seferde bitmez"
-          }
-        },
-        "vi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "“%@” không xong được trong một lần"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "“%@”无法一次完成"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "「%@」無法一次完成"
-          }
-        }
-      }
-    },
-    "‘%@’이(가) ‘%@’보다 뒤입니다. 정해지지 않은 채 시작한 작업은 조각에서도 덩어리에서도 닫히지 않습니다. 결정 단계를 앞으로 옮기세요." : {
-      "localizations" : {
-        "ar" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "«%@» تأتي بعد «%@». العمل الذي يبدأ قبل اتخاذ القرار لا يُغلق في قطعة صغيرة ولا في كتلة. انقل خطوة القرار إلى وقت أبكر."
-          }
-        },
-        "cs" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "„%1$@“ je až za „%2$@“. Práce začatá dřív, než je rozhodnuto, se nedokončí ve střípku ani v souvislém čase. Posuňte rozhodovací krok dopředu."
-          }
-        },
-        "da" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "“%1$@” kommer efter “%2$@”. Arbejde, du begynder på, før noget er besluttet, lukker hverken i en tidslomme eller i en fokusblok. Flyt beslutningen frem."
-          }
-        },
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "„%1$@“ steht hinter „%2$@“. Arbeit, die du beginnst, bevor etwas entschieden ist, schließt weder in einem Splitter noch in Fokuszeit ab. Zieh den Entscheidungsschritt nach vorn."
-          }
-        },
-        "el" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Το «%1$@» έρχεται μετά το «%2$@». Δουλειά που ξεκινά πριν παρθεί η απόφαση δεν κλείνει ούτε σε κομμάτι ούτε σε συνεχές διάστημα. Μετακίνησε νωρίτερα το βήμα της απόφασης."
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "'%@' comes after '%@'. Work started before the decision is made won't close in a fragment or in a block. Move the decision earlier."
-          }
-        },
-        "en-GB" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "'%@' comes after '%@'. Work started before the decision is made won't close in a fragment or in a block. Move the decision earlier."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "“%1$@” va después de “%2$@”. Lo que empiezas sin haberlo decidido no se cierra ni en un fragmento ni en un tramo. Adelanta el paso de la decisión."
-          }
-        },
-        "fi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "”%1$@” tulee vasta kohdan ”%2$@” jälkeen. Ennen päätöstä aloitettu työ ei valmistu pätkässä eikä jaksossa. Siirrä päättävä vaihe aiemmaksi."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "« %1$@ » arrive après « %2$@ ». Un travail commencé avant que ce soit décidé ne se boucle ni dans un fragment ni dans une plage de concentration. Placez l’étape de décision plus tôt."
-          }
-        },
-        "id" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "“%1$@” berada setelah “%2$@”. Pekerjaan yang dimulai sebelum ada keputusan tidak akan tuntas, baik di kepingan maupun di sesi fokus. Pindahkan langkah keputusannya ke depan."
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "“%1$@” viene dopo “%2$@”. Il lavoro iniziato prima che la decisione sia presa non si chiude né in un frammento né nel tempo di concentrazione. Sposta prima la fase della decisione."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "「%1$@」が「%2$@」より後ろにあります。決まらないまま始めた作業は、かけらでもまとまった時間でも閉じられません。決めるステップを前に移しましょう。"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "‘%@’이(가) ‘%@’보다 뒤입니다. 정해지지 않은 채 시작한 작업은 조각에서도 덩어리에서도 닫히지 않습니다. 결정 단계를 앞으로 옮기세요."
-          }
-        },
-        "nb" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "«%1$@» kommer etter «%2$@». Arbeid du starter på før noe er bestemt, blir verken avsluttet i en tidslomme eller i en fokusblokk. Flytt beslutningen tidligere."
-          }
-        },
-        "nl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "‘%1$@’ komt na ‘%2$@’. Werk waaraan je begint voordat het besluit valt, rond je niet af in een fragment en ook niet in een brok. Zet de beslisstap eerder."
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "„%1$@” jest po „%2$@”. Praca zaczęta przed podjęciem decyzji nie zamknie się ani w okruchu, ani w ciągłym odcinku. Przesuń krok z decyzją wcześniej."
-          }
-        },
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "“%1$@” vem depois de “%2$@”. Um trabalho começado antes da decisão não se fecha nem num fragmento nem num período contínuo. Adiante a etapa da decisão."
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "«%1$@» стоит после «%2$@». Работа, начатая до принятия решения, не закроется ни в кусочке, ни в цельном отрезке. Перенесите шаг с решением раньше."
-          }
-        },
-        "sv" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "”%1$@” kommer efter ”%2$@”. Arbete som du börjar innan beslutet är fattat blir inte klart, varken i ett ministeg eller i fokustid. Flytta beslutssteget tidigare."
-          }
-        },
-        "th" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "“%1$@” อยู่หลัง “%2$@” งานที่เริ่มก่อนตัดสินใจจะไม่จบทั้งในชิ้นย่อยและในช่วงเวลายาว ย้ายขั้นตอนที่ต้องตัดสินใจขึ้นไปก่อน"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "“%1$@”, “%2$@” adımından sonra geliyor. Karar verilmeden başlanan iş ne bir parçada ne de bir odak süresinde kapanır. Karar adımını öne alın."
-          }
-        },
-        "vi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "“%1$@” nằm sau “%2$@”. Việc bắt đầu khi chưa quyết định xong sẽ không khép lại được, dù trong mảnh hay trong quãng. Hãy đưa bước quyết định lên trước."
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "“%@”排在“%@”之后。还没决定就开始的工作，不论在碎片或整块时间都无法收尾。请把决定的步骤往前移。"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "「%@」排在「%@」之後。還沒決定就開始的工作，不論在碎片或整塊時間都無法收尾。請把決定的步驟往前移。"
           }
         }
       }
@@ -5700,6 +5700,7 @@
       }
     },
     "배수구" : {
+      "comment" : "경고의 근거 표기 — 연구가 아니라 앱의 규칙",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -7856,6 +7857,7 @@
       }
     },
     "이 일" : {
+      "comment" : "제목을 아직 안 적었을 때 대신 부르는 말",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -9862,24 +9864,6 @@
         "ar" : {
           "variations" : {
             "plural" : {
-              "zero" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld عمل بحجم كتلة خُصص له وقت أقل من اللازم"
-                }
-              },
-              "one" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "عمل واحد بحجم كتلة خُصص له وقت أقل من اللازم"
-                }
-              },
-              "two" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "عملان بحجم كتلة خُصص لهما وقت أقل من اللازم"
-                }
-              },
               "few" : {
                 "stringUnit" : {
                   "state" : "translated",
@@ -9892,10 +9876,28 @@
                   "value" : "%lld عملًا بحجم كتلة خُصص لها وقت أقل من اللازم"
                 }
               },
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "عمل واحد بحجم كتلة خُصص له وقت أقل من اللازم"
+                }
+              },
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
                   "value" : "%lld عمل بحجم كتلة خُصص لها وقت أقل من اللازم"
+                }
+              },
+              "two" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "عملان بحجم كتلة خُصص لهما وقت أقل من اللازم"
+                }
+              },
+              "zero" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld عمل بحجم كتلة خُصص له وقت أقل من اللازم"
                 }
               }
             }
@@ -10818,6 +10820,7 @@
       }
     },
     "판정 기준 3" : {
+      "comment" : "경고의 근거 표기 — 연구가 아니라 앱의 규칙",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
