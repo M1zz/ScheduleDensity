@@ -46,15 +46,26 @@ final class CoreFlowUITests: XCTestCase {
         let title = "UI 시험 \(Int(Date().timeIntervalSince1970) % 100_000)"
         field.typeText(title + "\n")
         XCTAssertTrue(app.staticTexts[title].waitForExistence(timeout: 5), "적은 할 일이 목록에 선다")
-        // 빈 줄에서 한 번 더 엔터 = 다 적었다 — 키보드가 내려가야 탭 막대가 보인다.
+        // 빈 줄에서 한 번 더 엔터 = 다 적었다.
         app.typeText("\n")
 
-        // 2. 무지개 탭.
-        app.tabBars.buttons["무지개"].tap()
+        // 2. 걸리는 시간을 칩으로 고르면 언제 할지 제안과 블록 그림이 뜬다.
+        let twoHours = app.buttons["2시간"]
+        XCTAssertTrue(twoHours.waitForExistence(timeout: 5), "적은 뒤 볼륨 칩이 선다")
+        twoHours.tap()
+        let accept = app.buttons["이렇게 할게요"]
+        XCTAssertTrue(accept.waitForExistence(timeout: 5), "1시간이 넘으면 제안이 뜬다")
+        attachScreenshot("볼륨 제안")
+        accept.tap()
+        XCTAssertTrue(accept.waitForNonExistence(timeout: 5))
+
+        // 3. 무지개는 탭이 아니라 할 일 화면의 단추로 연다.
+        app.navigationBars.buttons["무지개"].tap()
         let settings = settingsButton
         XCTAssertTrue(settings.waitForExistence(timeout: 10))
 
-        // 3. 설정을 열고 '새로 생긴 것'을 다시 본다.
+        attachScreenshot("무지개 시트")
+        // 4. 설정을 열고 '새로 생긴 것'을 다시 본다.
         settings.tap()
         let whatsNew = app.buttons["새로 생긴 것"]
         var swipes = 0
@@ -68,12 +79,15 @@ final class CoreFlowUITests: XCTestCase {
         XCTAssertTrue(close.waitForExistence(timeout: 5))
         close.tap()
 
-        // 4. 시험이 적은 줄은 시험이 지운다. 스토어는 `-uiTesting` 으로 메모리에만 있지만,
+        // 5. 시험이 적은 줄은 시험이 지운다. 스토어는 `-uiTesting` 으로 메모리에만 있지만,
         //    그 표시가 빠지는 날에도 'UI 시험 N' 이 사람의 목록에 남지 않게 (2026-11-27 에 실제로 남았다).
         let done = app.navigationBars.buttons["완료"]
         XCTAssertTrue(done.waitForExistence(timeout: 5))
         done.tap()
-        app.tabBars.buttons["할 일"].tap()
+        // 무지개 시트를 닫고 할 일로.
+        let closeRainbow = app.navigationBars["주간 플래너"].buttons["닫기"]
+        XCTAssertTrue(closeRainbow.waitForExistence(timeout: 5))
+        closeRainbow.tap()
         let row = app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@ AND NOT (label CONTAINS %@)",
                                                    title, "끝내기")).firstMatch
         XCTAssertTrue(row.waitForExistence(timeout: 5))
@@ -97,6 +111,12 @@ final class CoreFlowUITests: XCTestCase {
         field.typeText(title + "\n")
         XCTAssertTrue(app.staticTexts[title].waitForExistence(timeout: 5))
         app.typeText("\n")
+        // 금방 끝나는 일이다 — 제안 없이 칩 줄이 걷힌다.
+        let quick = app.buttons["금방"]
+        XCTAssertTrue(quick.waitForExistence(timeout: 5))
+        quick.tap()
+        XCTAssertTrue(quick.waitForNonExistence(timeout: 5))
+        XCTAssertFalse(app.buttons["이렇게 할게요"].exists, "금방 끝나는 일에는 제안이 없다")
 
         // 상세로 들어가 단계 셋을 적는다.
         app.staticTexts[title].tap()
@@ -150,7 +170,7 @@ final class CoreFlowUITests: XCTestCase {
         XCTAssertTrue(app.navigationBars.buttons["할 일 추가"].waitForExistence(timeout: 15))
         try app.performAccessibilityAudit(for: auditTypes, issueHandler)
 
-        app.tabBars.buttons["무지개"].tap()
+        app.navigationBars.buttons["무지개"].tap()
         XCTAssertTrue(settingsButton.waitForExistence(timeout: 10))
         // 무지개는 칸이 천 개가 넘어, 모든 점검을 한 번에 돌리면 "시간 안에 못 끝냄"으로 떨어진다
         // (일정이 있을 때). 같은 점검을 종류별로 나눠 돌린다 — 보는 것은 그대로다.
@@ -162,9 +182,17 @@ final class CoreFlowUITests: XCTestCase {
         }
     }
 
+    private func attachScreenshot(_ name: String) {
+        let shot = XCTAttachment(screenshot: app.screenshot())
+        shot.name = name
+        shot.lifetime = .keepAlways
+        add(shot)
+    }
+
     /// 설정 단추. 맥 소개를 아직 안 봤으면 라벨이 "설정, 새로 볼 것 있음"이 된다.
+    /// 할 일 화면에도 설정 단추가 있어, 무지개 막대('주간 플래너') 안에서만 찾는다.
     private var settingsButton: XCUIElement {
-        app.navigationBars.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", "설정")).firstMatch
+        app.navigationBars["주간 플래너"].buttons.matching(NSPredicate(format: "label BEGINSWITH %@", "설정")).firstMatch
     }
 
     /// 모든 점검을 돌린다. 거르는 것은 아래 `issueHandler` 에 근거와 함께 적은 시스템 몫뿐이다.
@@ -186,8 +214,9 @@ final class CoreFlowUITests: XCTestCase {
         // 막대 높이 안(위)에 있는 것만 걸러 낸다.
         if issue.auditType == .contrast || issue.auditType == .dynamicType,
            let element = issue.element,
-           let bar = app.navigationBars.allElementsBoundByIndex.first,
-           element.frame.midY < bar.frame.maxY {
+           // 무지개는 시트라 막대가 둘이다(뒤의 할 일 · 앞의 무지개). 더 아래에 있는 막대를 기준으로.
+           let barBottom = app.navigationBars.allElementsBoundByIndex.map(\.frame.maxY).max(),
+           element.frame.midY < barBottom {
             return true
         }
         // 무지개 날짜 칸은 40pt 격자라 글자 크기에 상한(accessibility1)을 일부러 두었다

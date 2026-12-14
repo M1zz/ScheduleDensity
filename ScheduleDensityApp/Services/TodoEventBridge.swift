@@ -106,6 +106,20 @@ final class TodoEventBridge {
         return true
     }
 
+    /// 볼륨 제안(→ VolumePlanner)을 받아들였다 — 제안한 날들만 하는 날로 한 줄을 긋는다.
+    /// 첫날부터 마지막 날까지가 기간이고, 그 사이 안 하는 날은 걸려 있는 날(빗금)이다.
+    @discardableResult
+    func drawRainbow(for item: BacklogItem, plan: VolumePlan) -> Bool {
+        guard drawRainbow(for: item, from: plan.start, to: plan.end, hours: plan.hoursPerDay),
+              let event = event(for: item) else { return false }
+        let rule = plan.doingRule()
+        event.weeklyPattern = rule.pattern
+        event.selectedWeekdays = rule.weekdays
+        schedule?.updateEvent(event)
+        NotificationCenter.default.post(name: .todoPeriodDidChange, object: nil)
+        return true
+    }
+
     /// 마감이 붙은 일에서 '실제로 시간 쓰는 날'을 어떻게 잡을지.
     ///
     /// 할 일에 붙는 마감은 대개 그 날 한 번에 끝내는 일이지, 매주 돌아오는 일이 아니다.
@@ -266,6 +280,8 @@ extension Notification.Name {
     static let openTodoTabRequested = Notification.Name("openTodoTabRequested")
     /// 무지개에서 날짜를 눌렀다. '하루' 탭으로 넘어가 그 날을 연다. object 는 그 날의 Date.
     static let openDayTabRequested = Notification.Name("openDayTabRequested")
+    /// 할 일 화면의 무지개 단추 — 무지개를 시트로 연다 (탭은 없다).
+    static let openRainbowRequested = Notification.Name("openRainbowRequested")
 }
 
 /// 기간을 안 정한 할 일을 **오늘 칸에 묶어서** 세운다.

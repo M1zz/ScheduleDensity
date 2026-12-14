@@ -12,10 +12,10 @@ import TipKit
 
 struct TimelineDensityView: View {
     @Bindable var viewModel: ScheduleViewModel
-    @State private var densityData: [DayDensity] = []
+    @State private var densityData: [DayDensity]
     @State private var selectedDay: DayDensity?
     @State private var hasScrolledToToday = false
-    @State private var isLoading = true
+    @State private var isLoading: Bool
     @State private var scrollProxy: ScrollViewProxy?
     @State private var selectedDateForNewEvent: Date?
     @State private var showingAddEventSheet = false
@@ -62,6 +62,15 @@ struct TimelineDensityView: View {
     @State private var todoToSplit: BacklogItem?
     /// 맥 '무지개 공방' 소개를 밀어 넣는 중인가 (→ MacCompanionView.swift).
     @State private var showingMacCompanion = false
+
+    /// 지난번에 센 무지개부터 그린다 — 일정이 그대로면 '로딩 중' 없이 곧바로 선다
+    /// (→ ScheduleViewModel.cachedDensityData). 바뀐 게 있으면 `.task`의 refreshData가 갈아 끼운다.
+    init(viewModel: ScheduleViewModel) {
+        _viewModel = Bindable(wrappedValue: viewModel)
+        let cached = viewModel.cachedDensityData
+        _densityData = State(initialValue: cached)
+        _isLoading = State(initialValue: cached.isEmpty)
+    }
 
     var body: some View {
         mainContent
@@ -221,11 +230,22 @@ struct TimelineDensityView: View {
                     .background(Color(.systemGroupedBackground))
                 }
 
+                // 무지개 칸에는 이름이 없다 — 무엇이 언제까지 붙잡고 있는지는 위에 한 줄씩 (→ HangingWorkList).
+                // 처음 무지개를 배우는 중에는 세우지 않는다 — 짚어 주는 칸이 밀려난다.
+                let hanging = HangingWorkList.hanging(in: viewModel.fetchEvents())
+                if onboardingStep == .idle, !hanging.isEmpty {
+                    HangingWorkList(events: hanging) { handleEventTap($0) }
+                    Divider()
+                }
+
                 timelineScrollView
+                    .transition(.opacity)
                 Divider()
                 selectedDayView
             }
         }
+        // 빈 무지개 → 진짜 무지개를 끊김 없이 바꾼다.
+        .animation(.easeOut(duration: 0.3), value: isLoading)
         .overlay(alignment: .bottom) {
             if showToast {
                 toastView
@@ -309,16 +329,11 @@ struct TimelineDensityView: View {
         colorScheme == .dark ? Color(white: 0.24).opacity(0.95) : Color.black.opacity(0.8)
     }
 
+    /// 처음 세는 동안 — 빙글이와 글자 대신 **빈 무지개**를 먼저 세운다.
+    /// 실제 격자와 같은 자리 · 같은 크기라, 다 세면 칸만 제 모습으로 스며든다 (→ RainbowSkeleton).
     private var loadingView: some View {
-        VStack(spacing: 16) {
-            ProgressView()
-                .scaleEffect(1.5)
-
-            Text("로딩 중...")
-                .font(.subheadline)
-                .foregroundColor(.secondary)
-        }
-        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        RainbowSkeleton()
+            .transition(.opacity)
     }
 
     private var timelineScrollView: some View {
@@ -1037,6 +1052,7 @@ struct GridCell: View {
 
     @State private var deletionRequest: EventDeletionRequest?
     @Environment(\.colorSchemeContrast) private var contrast
+    @Environment(\.colorScheme) private var colorScheme
 
     /// 칸을 가르는 격자선. 대비를 높이면 옅은 시스템 구분선 대신 글자색에 가까운 선을 긋는다.
     private var gridLineColor: Color {
@@ -1186,9 +1202,14 @@ struct GridCell: View {
     /// (테두리·제스처와 한 덩어리로 두면 타입 체커가 감당을 못 한다.)
     private var cellBody: some View {
         ZStack {
-            // 배경
+            // 배경 — 무지개색은 빈자리의 것이다. 빈 칸에 그 레인의 색을 옅게 깔고,
+            // 일이 든 칸은 그 위를 회색으로 덮는다. 색이 많이 보이는 날이 여유 있는 날이다.
             Rectangle()
-                .fill(isToday ? Color.blue.opacity(0.05) : Color(.systemGray6))
+                .fill(Color(.systemGray6))
+            if !isActive {
+                Rectangle()
+                    .fill(RainbowInk.freeLane(laneNumber).opacity(RainbowInk.freeOpacity(colorScheme, contrast)))
+            }
 
             // 드래그 선택 하이라이트 (빈 셀에만)
             if !isActive && isDraggedDate {
@@ -1196,22 +1217,13 @@ struct GridCell: View {
                     .fill(Color.blue.opacity(0.3))
             }
 
-            // 일정 색상 (레인별 무지개 색상 + 같은 레인 내 변형)
+            // 찬 자리 — 하는 날은 회색, 걸려만 있는 날은 빗금 회색.
+            // 같은 레인을 번갈아 쓰는 일정은 시작 · 끝 칸의 둥근 모서리와 가르는 선으로 갈린다.
             if isActive, let event = event {
                 let calendar = Calendar.current
                 let checkDate = calendar.startOfDay(for: dayData.date)
                 let isStart = calendar.isDate(checkDate, inSameDayAs: event.startDate)
                 let isEnd = calendar.isDate(checkDate, inSameDayAs: event.endDate)
-
-                // 레인 번호에 따른 기본 색상
-                let baseLaneColor = Color(hex: ScheduleViewModel.laneColors[laneNumber - 1]) ?? .blue
-
-                // 같은 레인 내 이벤트 인덱스와 총 개수 가져오기
-                let eventIndex = viewModel.eventIndexInLane[event.laneKey] ?? 0
-                let totalEventsInLane = viewModel.laneEventCounts[laneNumber - 1] ?? 1
-
-                // 색상 변형 적용
-                let variantColor = baseLaneColor.variant(index: eventIndex, totalVariants: totalEventsInLane)
 
                 if isOccurring {
                     // 구멍에 들어간 일정인지 확인
@@ -1221,14 +1233,14 @@ struct GridCell: View {
                         isActive: true,
                         isStart: isStart,
                         isEnd: isEnd,
-                        variantColor: variantColor,
+                        variantColor: RainbowInk.taken,
                         isInGap: isInGap,
                         initial: event.title.first.map(String.init)
                     )
                     .padding(2)
                 } else {
                     SpanFillBlock(
-                        color: variantColor,
+                        color: RainbowInk.taken,
                         isStart: isStart,
                         isEnd: isEnd
                     )
@@ -1468,18 +1480,13 @@ struct EventLaneBlock: View {
     /// 대비를 높이면 가르는 선도 굵어진다.
     private var separatorWidth: CGFloat { contrast == .increased ? 2 : 1.5 }
 
-    /// 중간 칸의 진하기. 어두운 배경 위에서 0.65 는 탁하게 가라앉아 시작·끝 칸과 다른 일정처럼 보였다.
-    private var middleOpacity: Double {
-        if contrast == .increased { return 0.9 }
-        return colorScheme == .dark ? 0.8 : 0.65
-    }
-
     var body: some View {
         ZStack {
             if isActive {
                 let eventColor = variantColor
                 // 시작/끝 칸은 진하게, 중간 칸은 연하게
-                let opacity: Double = (isStart || isEnd) ? 1.0 : middleOpacity
+                // 회색 한 가지로 칠하므로 시작 · 중간 · 끝의 진하기를 가르지 않는다.
+                let opacity: Double = 1.0
 
                 // 배경 색상
                 if isStart && isEnd {
@@ -1603,26 +1610,131 @@ struct SpanFillBlock: View {
             bottomTrailingRadius: isEnd ? 4 : 0,
             topTrailingRadius: isStart ? 4 : 0
         )
-        shape
-            .fill(color.opacity(fillOpacity))
-            // '하는 날'과 '기간만 이어지는 날'은 진하기로만 갈렸다. 색을 구별하기 어려운 사람에게는
-            // 이어지는 날에 점선 테두리를 둘러 모양으로도 가른다.
-            .overlay {
-                if differentiateWithoutColor {
-                    shape.strokeBorder(color, style: StrokeStyle(lineWidth: 1, dash: [3, 2]))
+        // 걸려 있는 날은 빗금 회색 — 시간은 쓰지 않아도 자리는 차지한다.
+        // 하는 날(꽉 찬 회색)과 모양으로 갈리므로 색을 구별하기 어려워도 읽힌다.
+        // 빗금은 새 디자인(OpenSeats)과 같은 무늬 — 고대비 색도 colorset 이 맡는다.
+        SeatHatch()
+            .clipShape(shape)
+    }
+}
+
+/// 무지개를 세는 동안 먼저 서는 빈 무지개.
+///
+/// '로딩 중' 글자와 빙글이는 기다림을 알릴 뿐 무엇이 올지는 말하지 않는다.
+/// 같은 자리에 같은 크기의 빈 격자를 깔아 두면, 다 셌을 때 칸만 바뀌어 화면이 튀지 않는다.
+/// 빈 무지개는 '다 비어 있는 날'과 똑같은 그림이라 천천히 숨을 쉬게 해 아직 세는 중임을 보인다
+/// (동작 줄이기를 켜면 숨 쉬지 않는다).
+struct RainbowSkeleton: View {
+    @Environment(\.colorScheme) private var colorScheme
+    @Environment(\.colorSchemeContrast) private var contrast
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @State private var breathing = false
+
+    private let lanes = 7
+    private let rows = 24
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            // 머리줄 자리 — 실제 머리줄과 같은 높이.
+            Color.clear.frame(height: 30)
+            Divider()
+            ForEach(0..<rows, id: \.self) { _ in
+                HStack(spacing: 0) {
+                    RoundedRectangle(cornerRadius: 4)
+                        .fill(Color(.systemGray5))
+                        .frame(width: 30, height: 12)
+                        .frame(width: 50)
+                    Divider()
+                    ForEach(1...lanes, id: \.self) { lane in
+                        Rectangle()
+                            .fill(Color(.systemGray6))
+                            .overlay(Rectangle().fill(
+                                RainbowInk.freeLane(lane).opacity(RainbowInk.freeOpacity(colorScheme, contrast))))
+                            .overlay(Rectangle().strokeBorder(Color(.separator), lineWidth: 0.5))
+                            .frame(width: 40, height: 40)
+                    }
                 }
             }
+        }
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+        .clipped()
+        .opacity(breathing ? 0.55 : 1)
+        .onAppear {
+            guard !reduceMotion else { return }
+            withAnimation(.easeInOut(duration: 0.9).repeatForever(autoreverses: true)) { breathing = true }
+        }
+        .allowsHitTesting(false)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(Text("로딩 중..."))
     }
+}
 
-    @Environment(\.accessibilityDifferentiateWithoutColor) private var differentiateWithoutColor
-    @Environment(\.colorSchemeContrast) private var contrast
+/// 무지개 칸 세 가지를 글 대신 견본으로 — 빈자리 · 하는 날 · 걸려 있는 날.
+/// 설명 문장 자리에 이것 하나를 둔다. 좁으면 세로로 선다.
+struct RainbowLegend: View {
     @Environment(\.colorScheme) private var colorScheme
+    @Environment(\.colorSchemeContrast) private var contrast
 
-    /// 옅은 칸. 어두운 배경에서는 0.2 가 거의 사라져 한 단 올리고, 대비를 높이면 더 올린다.
-    private var fillOpacity: Double {
-        if contrast == .increased { return 0.4 }
-        return colorScheme == .dark ? 0.28 : 0.20
+    var body: some View {
+        ViewThatFits(in: .horizontal) {
+            HStack(spacing: 16) { items }
+            VStack(alignment: .leading, spacing: 6) { items }
+        }
+        .accessibilityElement(children: .combine)
     }
+
+    @ViewBuilder private var items: some View {
+        item(Text("빈자리")) {
+            // 일곱 레인 색을 가늘게 — '색이 보이면 빈자리'
+            HStack(spacing: 0) {
+                ForEach(1...7, id: \.self) { lane in
+                    RainbowInk.freeLane(lane).opacity(RainbowInk.freeOpacity(colorScheme, contrast) + 0.25)
+                }
+            }
+        }
+        item(Text("하는 날")) { RainbowInk.taken }
+        item(Text("걸려 있는 날")) {
+            SeatHatch()
+        }
+    }
+
+    private func item<S: View>(_ label: Text, @ViewBuilder swatch: () -> S) -> some View {
+        HStack(spacing: 6) {
+            swatch()
+                .frame(width: 22, height: 22)
+                .clipShape(RoundedRectangle(cornerRadius: 5, style: .continuous))
+                .overlay(RoundedRectangle(cornerRadius: 5, style: .continuous)
+                    .strokeBorder(Color.primary.opacity(0.12), lineWidth: 1))
+                .accessibilityHidden(true)
+            label
+                .font(.body)
+                .foregroundStyle(.secondary)
+                .fixedSize()
+        }
+    }
+}
+
+/// 무지개 칸의 색. 무지개색은 빈자리, 회색은 찬 자리.
+enum RainbowInk {
+    /// 빈 칸에 까는 레인 색 (첫째 레인 빨강 … 일곱째 보라).
+    static func freeLane(_ laneNumber: Int) -> Color {
+        let colors = ScheduleViewModel.laneColors
+        guard laneNumber >= 1, laneNumber <= colors.count,
+              let color = Color(hex: colors[laneNumber - 1]) else { return .gray }
+        return color
+    }
+
+    /// 빈 칸 레인 색의 진하기. 어두운 바탕에서는 한 단, 대비를 높이면 더 올린다.
+    static func freeOpacity(_ scheme: ColorScheme, _ contrast: ColorSchemeContrast) -> Double {
+        if contrast == .increased { return 0.55 }
+        return scheme == .dark ? 0.42 : 0.32
+    }
+
+    /// 하는 날 — 찬 자리 회색. 새 디자인(OpenSeats)의 색과 한 벌 (라이트 · 다크 · 고대비).
+    static let taken = Seat.taken
+
+    /// 걸려 있는 날의 빗금 바탕 — 찬 자리 회색보다 한 단 옅게.
+    static let takenSoft = Seat.takenSoft
 }
 
 // 대각선 빗금 패턴

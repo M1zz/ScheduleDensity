@@ -83,6 +83,27 @@ struct DayScheduleView: View {
     /// 그날 하는 장기 플랜 중 아직 블록이 안 선 것 (→ RainbowEvent.occurs). 머리 밑 한 줄에 칩으로 선다.
     var plans: [RainbowEvent] = []
     var onOpenPlan: (RainbowEvent) -> Void = { _ in }
+    /// '열 자동' 같은 배치 고르기를 세울지. 기본 화면('오늘')은 세우지 않는다 — 고를 것을 덜어 낸다.
+    var showsLayoutMenu: Bool = true
+    /// **배경과 할 일을 가른다.** 루틴(수면 · 회사 · 출근 · 끼니 · 운동)은 하루의 무대라 옅은 띠로 물리고,
+    /// 내가 해야 하는 것(계획 블록)은 그 색으로 물든 카드로 세운다.
+    /// 기본 화면('오늘')에서 켠다 — 짜는 자리(계획 보기)는 모두 같은 무게로 둔다.
+    var quietsBackground: Bool = false
+    /// 시간축만 판 안에서 스크롤한다 — 머리(남은 시간 · 종일 · 장기 플랜)는 위에 남고, 열면 지금으로 내려간다.
+    var scrollsTimeline: Bool = false
+    /// 옆 할 일 판과 잇는 끈 — 한쪽에서 가리킨 블록(dragToken)이 다른 쪽에서도 함께 밝아진다.
+    var linkedBlock: Binding<String?>? = nil
+    /// 옆 판에서 누른 블록 — 시간축을 그 자리로 굴리고 비운다.
+    var revealBlock: Binding<String?>? = nil
+
+    /// 무대(배경)인가 — **루틴은 모두 무대, 계획 블록만 할 일이다.**
+    /// 끼니도 '하루 세 번'짜리 목표 루틴으로 만들어져 있어, 고정 · 목표로 가르면 식사가 할 일 카드로 섰다.
+    /// 데이터가 이미 루틴(Routine)과 계획(PlanBlock)으로 나뉘어 있으니 그 경계를 그대로 쓴다.
+    private func isBackdrop(_ seg: TimeSegment) -> Bool {
+        guard quietsBackground else { return false }
+        if case .planBlock = seg.source { return false }
+        return true
+    }
 
     /// 종일 한 줄의 색. 무지개 칸이 있으면 그 색, 없으면 예전처럼 검증 여부로.
     private func allDayTint(_ block: PlanBlock) -> Color {
@@ -93,6 +114,20 @@ struct DayScheduleView: View {
     /// 한 시간의 키. 알약과 글씨가 숨 쉴 자리가 있어야 말랑하게 읽힌다 —
     /// 30pt에 눌러 담았더니 30분짜리가 가는 띠가 되어 무엇인지보다 몇 칸인지가 먼저 보였다.
     static let hourHeight: CGFloat = 46
+    /// 판 안의 시간축을 지금으로. 판이 다 선 다음에 — 먼저 부르면 과녁이 아직 없어 0시에 머문다.
+    /// 창이 처음 서는 길이는 그때그때 달라, 한 박자 뒤에 한 번 더 맞춘다.
+    private func scrollToNow(_ proxy: ScrollViewProxy) {
+        for delay in [0.3, 0.9] {
+            DispatchQueue.main.asyncAfter(deadline: .now() + delay) {
+                proxy.scrollTo(Self.nowAnchorID, anchor: UnitPoint(x: 0, y: 0.3))
+            }
+        }
+    }
+
+    static func blockAnchorID(_ token: String) -> String { "day.block.\(token)" }
+
+    /// 지금 시각 자리의 스크롤 과녁.
+    static let nowAnchorID = "day.now"
     /// 왼쪽 시각 글씨가 서는 폭.
     private static let gutter: CGFloat = 46
     /// 알약의 폭. 아이콘 하나가 가운데 들어가는 크기.
@@ -201,7 +236,26 @@ struct DayScheduleView: View {
             }
             allDayStrip
             planStrip
-            timeline(segs)
+            if scrollsTimeline {
+                ScrollViewReader { proxy in
+                    ScrollView(.vertical) {
+                        timeline(segs)
+                            .padding(.trailing, 4)
+                    }
+                    .scrollIndicators(.automatic)
+                    .onAppear { scrollToNow(proxy) }
+                    .onChange(of: date) { _, _ in scrollToNow(proxy) }
+                    .onChange(of: revealBlock?.wrappedValue) { _, token in
+                        guard let token else { return }
+                        withAnimation(Motion.screen) {
+                            proxy.scrollTo(Self.blockAnchorID(token), anchor: UnitPoint(x: 0, y: 0.3))
+                        }
+                        revealBlock?.wrappedValue = nil
+                    }
+                }
+            } else {
+                timeline(segs)
+            }
         }
         .onAppear {
             if reduceMotion { drawn = true; return }
@@ -241,7 +295,7 @@ struct DayScheduleView: View {
 
             hiddenChip
 
-            columnModeMenu
+            if showsLayoutMenu { columnModeMenu }
 
             Spacer()
             // '블록 추가' 단추는 두지 않는다 — 요일에 일을 올리는 건 주간이 하는 일이다.
@@ -623,7 +677,28 @@ struct DayScheduleView: View {
                     DispatchQueue.main.asyncAfter(deadline: .now() + 0.12) { openGap = next.id }
                 }
 
-                if isToday { nowLine }
+                // 옆 판에서 누르면 굴러 갈 과녁 — 블록마다 시작 자리에 하나.
+                ForEach(segs.filter { planBlock($0) != nil && !$0.isGhost }) { seg in
+                    let top = max(0, y(seg.start))
+                    Color.clear
+                        .frame(width: 1, height: 1)
+                        .alignmentGuide(.top) { _ in -top }
+                        .id(Self.blockAnchorID(planBlock(seg)?.dragToken ?? seg.id))
+                        .allowsHitTesting(false)
+                        .accessibilityHidden(true)
+                }
+                if isToday {
+                    nowLine
+                    // 창을 열면 지금으로 스크롤해 둔다 — 그 과녁 (→ ContentView.scrollToNow).
+                    // 틀 자체를 지금 높이로 옮긴다 (padding 은 틀을 길게 늘여 과녁이 흐려진다).
+                    let nowY = max(0, y(DayTimelineRow.hourOfDay(Date())))
+                    Color.clear
+                        .frame(width: 1, height: 1)
+                        .alignmentGuide(.top) { _ in -nowY }
+                        .id(Self.nowAnchorID)
+                        .allowsHitTesting(false)
+                        .accessibilityHidden(true)
+                }
 
                 // 끄는 알약이 내려앉을 시각 — 자 위에 미리 세워 둔다.
                 if let dragHour, dragId != nil {
@@ -1396,8 +1471,9 @@ struct DayScheduleView: View {
                              labelDrop: CGFloat = 0, checkDrop: CGFloat = 0, checkReach: CGFloat = 0,
                              columns: (current: Int, count: Int)? = nil) -> some View {
         let dragging = seg.id == dragId
-        let hovering = hoverId == seg.id
         let block = planBlock(seg)
+        let hovering = hoverId == seg.id
+            || (block != nil && linkedBlock?.wrappedValue == block?.dragToken)
         let status = block?.reviewStatus
         let done = status == .done
         // 넓으면 알약 + 시각·제목 + 동그라미, 좁으면 알약 + 제목, 아주 좁으면 알약만.
@@ -1409,12 +1485,14 @@ struct DayScheduleView: View {
         // 글씨만 옅어지던 때는 색 알약이 그대로 또렷해서 지난 것과 남은 것이 한 무게로 읽혔다.
         // 가리키거나 끄는 동안에는 또렷하게. 끝냈나요?·동그라미는 흐리지 않는다 — 아직 할 일이 남았다.
         let faded = hasEnded(seg) && !hovering && !dragging
+        let backdrop = isBackdrop(seg) && !hovering && !dragging
+        let isTask = quietsBackground && !isBackdrop(seg) && !seg.isGhost
 
         ZStack(alignment: .topTrailing) {
             HStack(alignment: .top, spacing: 10) {
                 pill(seg, height: size.height, dragging: dragging, hovering: hovering, done: done)
-                    .saturation(faded ? 0.25 : 1)
-                    .opacity(faded ? 0.45 : 1)
+                    .saturation(faded ? 0.25 : (backdrop ? 0.3 : 1))
+                    .opacity(faded ? 0.45 : (backdrop ? 0.35 : 1))
                     // 회사 막대에 파고든 것은 바탕색 고리를 둘러 막대를 끊는다 — 그 시간만큼 회사를 비우고
                     // 이것을 하는 중이라는 모양. 고리가 없으면 두 알약이 한 덩어리로 뭉개진다.
                     .background {
@@ -1427,9 +1505,9 @@ struct DayScheduleView: View {
 
                 if showsText {
                     let title = Text(seg.title)
-                        .font(.system(size: 13, weight: .semibold, design: .rounded))
+                        .font(.system(size: 13, weight: backdrop ? .regular : .semibold, design: .rounded))
                         .strikethrough(done || seg.isGhost, color: .secondary)
-                        .foregroundStyle(done || seg.isGhost ? .secondary : .primary)
+                        .foregroundStyle(done || seg.isGhost || backdrop ? .secondary : .primary)
                     // 끄는 동안에는 **놓일 시각**을 적는다. 알약은 내려가는데 글씨는 그대로면
                     // 둘 중 하나는 거짓말이고, 사람은 놓아 보는 쪽으로 확인하게 된다.
                     let moving = dragging ? dragHour : nil
@@ -1468,6 +1546,21 @@ struct DayScheduleView: View {
                 Spacer(minLength: 0)
             }
             .frame(width: size.width, height: size.height, alignment: .topLeading)
+            // 배경은 옅은 회색 띠, 할 일은 제 색으로 물든 카드 — 무엇이 무대이고 무엇이 할 일인지가 모양으로 갈린다.
+            .background(alignment: .topLeading) {
+                if backdrop {
+                    RoundedRectangle.soft(Corner.card)
+                        .fill(Color.primary.opacity(0.035))
+                        .frame(height: max(Self.minRowHeight, size.height))
+                } else if isTask {
+                    RoundedRectangle.soft(Corner.card)
+                        .fill(seg.color.opacity(faded ? 0.05 : 0.14))
+                        .overlay(RoundedRectangle.soft(Corner.card)
+                            .strokeBorder(seg.color.opacity(faded ? 0.1 : 0.35), lineWidth: 1))
+                        .frame(height: max(Self.minRowHeight, size.height))
+                        .padding(.leading, -4)
+                }
+            }
             .background(alignment: .topLeading) {
                 // 가리키면 줄 전체가 그 색으로 옅게 물든다 — 무엇을 잡으려는지가 손끝에서 읽힌다.
                 // 알약과 **같은 키**로 물든다. 키를 줄여 두었더니 긴 잠(8시간)에서는 머리만 물들어
@@ -1479,7 +1572,12 @@ struct DayScheduleView: View {
                     .offset(y: -4)
             }
             .contentShape(Rectangle())
-            .onHover { hoverId = $0 ? seg.id : (hoverId == seg.id ? nil : hoverId) }
+            .onHover { on in
+                hoverId = on ? seg.id : (hoverId == seg.id ? nil : hoverId)
+                if let token = block?.dragToken, let link = linkedBlock {
+                    if on { link.wrappedValue = token } else if link.wrappedValue == token { link.wrappedValue = nil }
+                }
+            }
             .grabCursor(enabled: !seg.isGhost)
             // 누르기와 끌기를 한 제스처가 맡는다 (→ DayTimelineRow.segmentView 와 같은 까닭).
             // 동그라미 단추는 이 제스처 **밖**에 둔다 — 안에 두면 눌러도 편집 창이 열린다.

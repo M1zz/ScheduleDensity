@@ -327,7 +327,7 @@ enum AddEventGuideStep: Int, CaseIterable {
         case .period:
             return String(localized: "아까 꾹 눌러 집은 두 날이 들어와 있어요. 끝나는 날은 반드시 있어야 합니다 — 끝을 안 정하면 그 일은 영영 안 끝나요.")
         case .activeDays:
-            return String(localized: "기간 전부가 아니라, 그 안에서 진짜로 손을 대는 요일만 고르세요.\n스터디가 화요일에만 모인다면 화요일만 고르면 됩니다. 나머지 날은 '아직 안 끝난 일'로 옅게 남아요.")
+            return String(localized: "손을 대는 요일만 고르세요. 나머지 날은 빗금으로 남아요.")
         case .hours:
             return String(localized: "고른 날 하루에 들어가는 시간이에요. 이 숫자가 그날이 얼마나 차는지를 정합니다.")
         case .save:

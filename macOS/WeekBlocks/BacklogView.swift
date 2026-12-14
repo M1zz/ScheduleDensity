@@ -29,6 +29,13 @@ struct BacklogSection: View {
     /// 일간 판 — **오늘 할 것만 펼쳐 두고, 나머지는 접힌 '언젠가' 한 줄로.** (→ dailyList)
     /// 다 늘어놓았더니 두 달 넘게 묵은 일이 오늘 할 일과 같은 무게로 깔려 보기 어려웠다 (2026-12-10 사용자 의견).
     var focusesToday: Bool = false
+    /// 오늘 칸을 카드 격자 대신 **줄**로 — 기본 화면('오늘')에서 옆 타임라인과 같은 결로 선다 (→ TodayTodoRow).
+    var listsToday: Bool = false
+    /// 오늘 시간표에 올린 블록 — 옆 시간축과 **같은 순서 · 같은 색**으로 맨 위에 선다.
+    var scheduled: [ScheduledBlock] = []
+    /// 옆 시간축과 잇는 끈 (→ DayScheduleView.linkedBlock).
+    var linkedBlock: Binding<String?>? = nil
+    var onRevealBlock: (String) -> Void = { _ in }
     /// '언젠가'를 펼쳐 두었는가. 기본은 접힘 — 접고 편 뜻을 기억한다.
     @AppStorage("backlog.daily.showsSomeday") private var showsSomeday = false
 
@@ -91,6 +98,10 @@ struct BacklogSection: View {
     @State private var newTitle = ""
     /// 적는 중인 할 일의 기간 (시작 ~ 마감). 담을 때 이어진 장기 플랜으로 선다 (→ TodoPeriod).
     @State private var draftPeriod: ClosedRange<Date>?
+    /// 방금 적은 할 일 — 걸리는 시간을 고르는 칩이 판 위에 선다 (→ VolumeChipsRow).
+    @State private var sizingItem: BacklogItem?
+    /// 고른 볼륨으로 낸 제안 — "이때 하면 어때요?" 와 블록 그림 (→ VolumeSuggestionCard).
+    @State private var volumeOffer: MacVolumeOffer?
     @State private var showingDraftPeriod = false
     @FocusState private var addFocused: Bool
     /// 단계(뎁스)를 들여다보는 시트.
@@ -258,13 +269,19 @@ struct BacklogSection: View {
                 // 버튼까지 없애 봤더니 화면에 남은 '추가'가 루틴 쪽뿐이라 할 일을 어디서
                 // 적는지 길이 끊겼다. 못 누르는 것과 없는 것은 다르다 —
                 // 흐릿하게 남겨 두고, 왜 못 누르는지는 아래 안내가 말한다.
+                // 동그란 + 하나 — 파란 네모 글씨 단추가 제목보다 먼저 눈에 걸렸다 (사용자 의견, 2026-12-14).
                 Button(action: beginAdding) {
-                    Label("새 할 일", systemImage: "plus")
-                        .font(.system(size: 12, weight: .medium))
+                    Image(systemName: "plus")
+                        .font(.system(size: 13, weight: .bold))
+                        .foregroundStyle(Color.accentColor)
+                        .frame(width: 26, height: 26)
+                        .background(Color.accentColor.opacity(0.14), in: Circle())
+                        .contentShape(Circle())
                 }
-                .buttonStyle(.borderedProminent)
-                .controlSize(.small)
+                .buttonStyle(.plain)
+                .accessibilityLabel(Text("새 할 일"))
                 .disabled(!canPlan)
+                .opacity(canPlan ? 1 : 0.4)
                 .fixedSize()
                 .help(canPlan ? "목록 맨 위에 빈 칸을 만든다 (⌘N)"
                               : "고정 루틴을 하나 세우면 할 일을 적을 수 있습니다")
@@ -303,7 +320,7 @@ struct BacklogSection: View {
                 .help("끝낸 것까지 포함한 전체 할 일")
                 }
 
-                if !weekItems.isEmpty {
+                if !weekItems.isEmpty, !isSimple {
                     Text("\(filteredItems.count)개 · \(formatDuration(filteredItems.reduce(0) { $0 + $1.durationHours }))")
                         .font(.caption)
                         .foregroundStyle(.secondary)
@@ -361,6 +378,10 @@ struct BacklogSection: View {
 
                 projectChips
                     .transition(.disclose)
+            }
+
+            if canPlan {
+                volumeArea
             }
 
             if !canPlan {
@@ -647,15 +668,50 @@ struct BacklogSection: View {
     @ViewBuilder
     private func dailyList(tree: TodoTree, colors: [String: Color],
                            placement: [String: [DayOfWeek]]) -> some View {
-        let today = filteredItems.filter { isForToday($0, tree: tree) }
-        let someday = filteredItems.filter { !isForToday($0, tree: tree) }
+        // 시간표에 이미 올린 일은 '시간표에' 줄로만 — 같은 일이 두 번 서지 않게.
+        let scheduledRoots = listsToday
+            ? Set(scheduled.map { $0.block.title.components(separatedBy: " · ").first ?? $0.block.title })
+            : []
+        let today = filteredItems.filter { isForToday($0, tree: tree) && !scheduledRoots.contains($0.title) }
+        let someday = filteredItems.filter { !isForToday($0, tree: tree) && !scheduledRoots.contains($0.title) }
 
         VStack(alignment: .leading, spacing: 14) {
+            if listsToday && !scheduled.isEmpty {
+                VStack(alignment: .leading, spacing: 6) {
+                    ForEach(scheduled) { item in
+                        ScheduledBlockRow(item: item,
+                                          linked: linkedBlock?.wrappedValue == item.id,
+                                          onHover: { on in
+                                              guard let link = linkedBlock else { return }
+                                              if on { link.wrappedValue = item.id }
+                                              else if link.wrappedValue == item.id { link.wrappedValue = nil }
+                                          },
+                                          onReveal: { onRevealBlock(item.id) })
+                    }
+                }
+                .animation(Motion.card, value: scheduled.map(\.id))
+                if !today.isEmpty || isAdding {
+                    Text("시간 안 정함")
+                        .font(.system(.body, design: .rounded).weight(.semibold))
+                        .foregroundStyle(.secondary)
+                        .padding(.top, 4)
+                }
+            }
             if today.isEmpty && !isAdding {
+                if !(listsToday && !scheduled.isEmpty) {
                 Text("오늘 할 일을 아직 안 골랐습니다. 아래 언젠가에서 ⚡︎ 를 누르거나 시간표로 끌어 놓으세요.")
                     .font(.body)
                     .foregroundStyle(.secondary)
                     .fixedSize(horizontal: false, vertical: true)
+                }
+            } else if listsToday {
+                VStack(alignment: .leading, spacing: 6) {
+                    if isAdding { newTodoCard }
+                    ForEach(today) { item in
+                        todayRow(item, tree: tree, colors: colors)
+                    }
+                }
+                .animation(Motion.card, value: today.map(\.dragToken))
             } else {
                 cardGrid {
                     if isAdding { newTodoCard }
@@ -670,6 +726,26 @@ struct BacklogSection: View {
                 somedaySection(someday, tree: tree, colors: colors)
             }
         }
+    }
+
+    private func todayRow(_ item: BacklogItem, tree: TodoTree, colors: [String: Color]) -> some View {
+        let steps = stepsInfo(for: item, tree: tree)
+        return TodayTodoRow(
+            item: item,
+            stepTitle: steps?.currentTitle,
+            hours: tree.totalHours(of: item),
+            tint: colors[item.dragToken] ?? .secondary,
+            onAdvance: { advance(item) },
+            onOpen: { stepsSheetItem = item },
+            onUnmark: { toggleNow(item) },
+            onDelete: {
+                withAnimation(Motion.card) {
+                    for node in tree.subtree(of: item) { context.delete(node) }
+                    try? context.save()
+                }
+            }
+        )
+        .transition(.card)
     }
 
     private func somedaySection(_ items: [BacklogItem], tree: TodoTree, colors: [String: Color]) -> some View {
@@ -1107,6 +1183,13 @@ struct BacklogSection: View {
         }
         Telemetry.record(.todoAdded)
         AddTodoIntent.donate(title)
+        // 기간을 이미 골랐으면 언제 할지도 정한 것이다 — 그때는 묻지 않는다.
+        if draftPeriod == nil {
+            withAnimation(Motion.card) {
+                sizingItem = item
+                volumeOffer = nil
+            }
+        }
         newTitle = ""
         draftPeriod = nil
         if keepOpen {
@@ -1114,6 +1197,90 @@ struct BacklogSection: View {
         } else {
             withAnimation(Motion.card) { isAdding = false }
         }
+    }
+
+    // MARK: 볼륨과 제안
+
+    /// 방금 적은 일의 칩 줄, 또는 고른 뒤의 제안 한 장. 판 맨 위, 목록 바로 위에 선다.
+    @ViewBuilder
+    private var volumeArea: some View {
+        if let offer = volumeOffer {
+            VolumeSuggestionCard(
+                title: offer.item.title,
+                plan: offer.plan,
+                used: { offer.used[$0] ?? 0 },
+                onAccept: { acceptVolumeOffer(offer) },
+                onLater: { withAnimation(Motion.card) { volumeOffer = nil } }
+            )
+            .padding(12)
+            .background(Color.primary.opacity(0.04), in: .soft(Corner.card))
+            .transition(.disclose)
+        } else if let item = sizingItem, !item.isDeleted {
+            VStack(alignment: .leading, spacing: 8) {
+                HStack {
+                    Text(item.title)
+                        .font(.body)
+                        .foregroundStyle(.secondary)
+                        .lineLimit(1)
+                    Spacer()
+                    Button {
+                        withAnimation(Motion.card) { sizingItem = nil }
+                    } label: {
+                        Image(systemName: "xmark")
+                    }
+                    .buttonStyle(.plain)
+                    .foregroundStyle(.secondary)
+                    .help(String(localized: "닫기"))
+                }
+                VolumeChipsRow { pickVolume($0, for: item) }
+            }
+            .padding(12)
+            .background(Color.primary.opacity(0.04), in: .soft(Corner.card))
+            .transition(.disclose)
+        }
+    }
+
+    private func pickVolume(_ choice: VolumeChoice, for item: BacklogItem) {
+        withAnimation(Motion.card) {
+            item.durationHours = choice.hours
+            try? context.save()
+            sizingItem = nil
+        }
+        guard VolumePlanner.suggests(volume: choice.hours) else { return }
+        let used = usedHours(days: VolumePlanner.searchDays + 1)
+        guard let plan = VolumePlanner.plan(volume: choice.hours, used: { used[$0] ?? 0 }) else { return }
+        withAnimation(Motion.card) { volumeOffer = MacVolumeOffer(item: item, plan: plan, used: used) }
+    }
+
+    private func acceptVolumeOffer(_ offer: MacVolumeOffer) {
+        withAnimation(Motion.card) {
+            TodoPeriod.draw(for: offer.item, plan: offer.plan, context: context)
+            try? context.save()
+            volumeOffer = nil
+        }
+        Haptic.snap()
+    }
+
+    /// 오늘부터 며칠, 날마다 이미 잡힌 시간 — 그날의 블록과 그날 하는 장기 플랜.
+    private func usedHours(days: Int) -> [Date: Double] {
+        let cal = Calendar.current
+        let iso = Calendar(identifier: .iso8601)
+        let today = cal.startOfDay(for: Date())
+        let dates = (0..<days).compactMap { cal.date(byAdding: .day, value: $0, to: today) }
+        var result = Dictionary(uniqueKeysWithValues: dates.map { ($0, 0.0) })
+        // 블록은 이번 주부터 — 지난 블록까지 다 읽지 않는다.
+        let since = Date.currentWeekStart
+        let blocks = (try? context.fetch(FetchDescriptor<PlanBlock>(
+            predicate: #Predicate { $0.weekStartDate >= since }))) ?? []
+        for block in blocks {
+            guard let date = iso.date(byAdding: .day, value: block.day.rawValue, to: block.weekStartDate) else { continue }
+            let day = cal.startOfDay(for: date)
+            if result[day] != nil { result[day, default: 0] += block.durationHours }
+        }
+        for event in rainbowEvents where !event.isRemoved {
+            for day in dates where event.occurs(on: day) { result[day, default: 0] += event.hoursPerDay }
+        }
+        return result
     }
 
     /// 빈 칸의 색. 어느 분류로 적는 중인지 테두리 색이 말한다.
@@ -2113,6 +2280,134 @@ struct AllBacklogRow: View {
 
 /// 일간 판 '언젠가'의 한 줄 — 색 점 · 제목(· 지금 단계) · 시간 · 묵은 날.
 /// 가리키면 ⚡︎(오늘 하기)가 선다. 누르면 열리고, 끌면 시간표에 놓인다.
+/// 오늘 시간표에 선 블록 하나 — 옆 할 일 판에 줄로 세울 재료.
+struct ScheduledBlock: Identifiable {
+    let block: PlanBlock
+    let color: Color
+    let start: Double
+    let duration: Double
+    var id: String { block.dragToken }
+}
+
+/// **시간표에 올린 일 한 줄.** 옆 시간축의 카드와 같은 색 · 같은 시각 · 같은 동그라미 —
+/// 어느 쪽에서 끝냈다고 눌러도 양쪽이 함께 바뀌고, 가리키면 둘 다 밝아진다. 누르면 시간축이 그 자리로 간다.
+struct ScheduledBlockRow: View {
+    let item: ScheduledBlock
+    let linked: Bool
+    let onHover: (Bool) -> Void
+    let onReveal: () -> Void
+
+    @Environment(\.modelContext) private var context
+    @State private var hovering = false
+
+    private var done: Bool { item.block.reviewStatus == .done }
+    /// 이미 지나간 일 — 시간축처럼 흐리게.
+    private var ended: Bool {
+        guard Calendar.current.isDateInToday(Date()) else { return false }
+        return item.start + item.duration <= DayTimelineRow.hourOfDay(Date())
+    }
+
+    var body: some View {
+        let lit = hovering || linked
+        HStack(alignment: .center, spacing: 10) {
+            SoftCheck(status: item.block.reviewStatus, color: item.color) {
+                item.block.reviewStatus = item.block.reviewStatus == nil ? .done : nil
+                try? context.save()
+            }
+            .help(done ? String(localized: "표시를 지운다 (적어 둔 회고는 그대로 남습니다)") : String(localized: "끝냈다고 표시한다"))
+            VStack(alignment: .leading, spacing: 1) {
+                Text(item.block.title)
+                    .font(.system(.body, design: .rounded).weight(.semibold))
+                    .strikethrough(done, color: .secondary)
+                    .foregroundStyle(done ? .secondary : .primary)
+                    .lineLimit(2)
+                Text(verbatim: "\(formatHour(item.start))–\(formatHour((item.start + item.duration).truncatingRemainder(dividingBy: 24))) · \(formatDuration(item.duration))")
+                    .font(.system(.body, design: .rounded))
+                    .monospacedDigit()
+                    .foregroundStyle(.secondary)
+            }
+            Spacer(minLength: 0)
+        }
+        .padding(.horizontal, 10)
+        .padding(.vertical, 8)
+        .background(item.color.opacity(lit ? 0.22 : 0.14), in: .soft(Corner.card))
+        .overlay(RoundedRectangle.soft(Corner.card)
+            .strokeBorder(item.color.opacity(lit ? 0.6 : 0.35), lineWidth: lit ? 1.5 : 1))
+        .saturation(ended && !lit ? 0.25 : 1)
+        .opacity(ended && !lit ? 0.55 : 1)
+        .contentShape(Rectangle())
+        .onTapGesture(perform: onReveal)
+        .onHover { on in hovering = on; onHover(on) }
+        .animation(Motion.hover, value: lit)
+        .accessibilityElement(children: .combine)
+        .accessibilityAddTraits(.isButton)
+        .accessibilityHint(Text("시간표에서 보기"))
+    }
+}
+
+/// **오늘 할 일 한 줄** — 기본 화면의 옆 판. 옆 타임라인의 할 일 카드와 같은 모양이다:
+/// 제 색으로 옅게 물든 둥근 바탕, 얇은 테두리, 왼쪽 동그라미, 둥근 글씨.
+/// 파스텔 카드 격자는 주간에서 끌어다 놓을 것이 많을 때의 모양이라, 하루 옆에 두면 결이 어긋났다 (사용자 의견, 2026-12-14).
+struct TodayTodoRow: View {
+    let item: BacklogItem
+    let stepTitle: String?
+    let hours: Double
+    let tint: Color
+    let onAdvance: () -> Void
+    let onOpen: () -> Void
+    let onUnmark: () -> Void
+    let onDelete: () -> Void
+
+    @State private var hovering = false
+
+    var body: some View {
+        HStack(alignment: .center, spacing: 10) {
+            SoftCheck(status: nil, color: tint, onToggle: onAdvance)
+                .help(stepTitle == nil ? String(localized: "끝냈다고 표시한다") : String(localized: "이 단계를 끝냈다"))
+            VStack(alignment: .leading, spacing: 1) {
+                Text(item.title)
+                    .font(.system(.body, design: .rounded).weight(.semibold))
+                    .lineLimit(2)
+                HStack(spacing: 4) {
+                    if let stepTitle {
+                        Text(stepTitle)
+                            .lineLimit(1)
+                        Text(verbatim: "·")
+                    }
+                    Text(formatDuration(hours))
+                        .monospacedDigit()
+                }
+                .font(.system(.body, design: .rounded))
+                .foregroundStyle(.secondary)
+            }
+            Spacer(minLength: 0)
+        }
+        .padding(.horizontal, 10)
+        .padding(.vertical, 8)
+        .background(tint.opacity(hovering ? 0.20 : 0.14), in: .soft(Corner.card))
+        .overlay(RoundedRectangle.soft(Corner.card).strokeBorder(tint.opacity(0.35), lineWidth: 1))
+        .contentShape(Rectangle())
+        // 끌기를 안쪽에, 누르기를 바깥에 (→ SomedayRow).
+        .draggable(item.dragToken) {
+            DragPreviewCard(title: item.title, hours: hours, color: tint)
+        }
+        .onTapGesture(perform: onOpen)
+        .onHover { hovering = $0 }
+        .grabCursor()
+        .animation(Motion.hover, value: hovering)
+        .accessibilityElement(children: .combine)
+        .accessibilityAddTraits(.isButton)
+        .accessibilityAction(named: Text("끝냈다고 표시한다"), onAdvance)
+        .accessibilityAction(named: Text("삭제"), onDelete)
+        .contextMenu {
+            Button("열기", action: onOpen)
+            Button("오늘에서 빼기", action: onUnmark)
+            Divider()
+            Button("삭제", role: .destructive, action: onDelete)
+        }
+    }
+}
+
 struct SomedayRow: View {
     let item: BacklogItem
     let stepTitle: String?
@@ -2171,12 +2466,15 @@ struct SomedayRow: View {
         .opacity(ageDays >= 60 && !hovering ? 0.6 : 1)
         .background(Color.primary.opacity(hovering ? 0.05 : 0), in: .soft(Corner.chip))
         .contentShape(Rectangle())
+        // 들리는 모습은 카드와 같은 그림자 진 알약 — 글자만 떠 가면 무엇을 들었는지, 들리긴 했는지가 안 읽혔다.
+        // 끌기를 안쪽에, 누르기를 바깥에 — 순서가 뒤집히면 누르는 동안 끌기가 시작되지 못한다 (→ BacklogBlock).
+        .draggable(item.dragToken) {
+            DragPreviewCard(title: item.title, hours: hours, color: tint)
+        }
         .onTapGesture(perform: onOpen)
         .onHover { hovering = $0 }
+        .grabCursor()
         .animation(Motion.hover, value: hovering)
-        .draggable(item.dragToken) {
-            Text(item.title).font(.body).padding(6)
-        }
         .accessibilityElement(children: .combine)
         .accessibilityAddTraits(.isButton)
         .accessibilityAction(named: Text("오늘 하기"), onToday)
@@ -3024,4 +3322,11 @@ struct IconPickerMenu: View {
         .help("아이콘 선택")
         .accessibilityLabel("아이콘 선택")
     }
+}
+
+/// 볼륨을 고른 뒤 낸 제안 — 어느 할 일에, 어떤 계획을, 그때의 짐을 보고 냈는가.
+struct MacVolumeOffer {
+    let item: BacklogItem
+    let plan: VolumePlan
+    let used: [Date: Double]
 }
