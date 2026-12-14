@@ -317,7 +317,7 @@ struct ContentView: View {
             .animation(.panelSpring, value: showsRainbow)
             .animation(Motion.screen, value: weekLensRaw)
             .animation(Motion.screen, value: scopeRaw)
-            .animation(Motion.screen, value: showsBoard)
+            .animation(reduceMotion ? Motion.screen : Motion.expand, value: showsBoard)
             .animation(Motion.screen, value: showsDaySides)
             // 계획을 닫으면 '오늘'로 돌아온다 — 기본 화면은 언제나 오늘 하루다.
             .onChange(of: showsBoard) { _, open in if !open, dayOffset != 0 { showToday() } }

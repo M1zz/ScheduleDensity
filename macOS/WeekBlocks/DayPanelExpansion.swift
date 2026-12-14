@@ -188,58 +188,48 @@ struct DayColumnsLayout: Layout {
 // 어디에 있는지 눈이 따라간다. 닫을 때는 거꾸로 한 주가 그 칸으로 모여 하루가 된다.
 
 enum DayWeekExpansion {
-    /// 오늘 하루 — 오늘 칸 폭으로 좁아지며 흐려진다.
+    /// 오늘 하루 — 오늘 칸 띠로 오므라들며 사라진다.
     static func today(column: Int) -> AnyTransition {
-        .modifier(active: Collapse(progress: 0, column: column),
-                  identity: Collapse(progress: 1, column: column))
+        .modifier(active: Band(progress: 0, column: column, opening: false),
+                  identity: Band(progress: 1, column: column, opening: false))
     }
 
-    /// 한 주 — 오늘 칸에서부터 양옆으로 열린다.
+    /// 한 주 — 오늘 칸 띠에서부터 양옆으로 열린다.
     static func week(column: Int) -> AnyTransition {
-        .modifier(active: Reveal(progress: 0, column: column),
-                  identity: Reveal(progress: 1, column: column))
+        .modifier(active: Band(progress: 0, column: column, opening: true),
+                  identity: Band(progress: 1, column: column, opening: true))
     }
 
-    /// 칸 하나의 폭과 그 가운데 (전체 폭에 대한 비율).
-    fileprivate static let columnWidth: CGFloat = 1 / 7
-    fileprivate static func center(of column: Int) -> CGFloat { (CGFloat(column) + 0.5) / 7 }
+    /// 칸 하나의 폭과 그 왼쪽 끝 (전체 폭에 대한 비율).
+    private static let columnWidth: CGFloat = 1 / 7
+    private static func left(of column: Int) -> CGFloat { CGFloat(column) / 7 }
 
-    private struct Collapse: ViewModifier, Animatable {
+    /// 보이는 띠: progress 0 이면 오늘 칸 하나, 1 이면 전체 폭.
+    /// 두 판이 같은 띠를 거꾸로 지나므로, 오늘 하루가 오므라든 그 칸에서 한 주가 열린다.
+    private struct Band: ViewModifier, Animatable {
         var progress: CGFloat
         let column: Int
+        let opening: Bool
         var animatableData: CGFloat {
             get { progress }
             set { progress = newValue }
         }
 
         func body(content: Content) -> some View {
+            let p = min(max(progress, 0), 1)
             content
-                .scaleEffect(x: columnWidth + (1 - columnWidth) * progress, y: 1,
-                             anchor: UnitPoint(x: center(of: column), y: 0))
-                .opacity(Double(progress))
-        }
-    }
-
-    private struct Reveal: ViewModifier, Animatable {
-        var progress: CGFloat
-        let column: Int
-        var animatableData: CGFloat {
-            get { progress }
-            set { progress = newValue }
-        }
-
-        func body(content: Content) -> some View {
-            content
-                .mask {
+                .mask(alignment: .topLeading) {
                     GeometryReader { geo in
                         let width = geo.size.width
-                        let left = (center(of: column) - columnWidth / 2) * (1 - progress)
-                        Rectangle()
-                            .frame(width: width * (columnWidth + (1 - columnWidth) * progress))
-                            .offset(x: width * left)
+                        RoundedRectangle(cornerRadius: 18 * (1 - p), style: .continuous)
+                            .frame(width: width * (columnWidth + (1 - columnWidth) * p))
+                            .offset(x: width * left(of: column) * (1 - p))
                     }
                 }
-                .opacity(0.4 + 0.6 * Double(progress))
+                // 열리는 판은 일찍 또렷해지고, 닫히는 판은 띠가 좁아진 뒤에야 흐려진다 —
+                // 두 판이 한꺼번에 반투명으로 겹쳐 보이는 순간을 줄인다.
+                .opacity(opening ? Double(min(1, p * 2.5)) : Double(min(1, p * 1.6)))
+                .scaleEffect(opening ? 0.97 + 0.03 * p : 1, anchor: .top)
         }
     }
 }

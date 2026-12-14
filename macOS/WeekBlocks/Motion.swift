@@ -22,6 +22,10 @@ enum Motion {
     /// 한 자리에서 다른 자리로 넘어간다 (보는 자리 바꾸기·주 넘기기·안내 걸음).
     static let screen = Animation.snappy(duration: 0.3)
 
+    /// 오늘 하루가 이번 주로 펼쳐지고 다시 접힌다. 다른 화면 넘김보다 길게 —
+    /// 눈이 오늘 칸에서 양옆으로 열리는 것을 따라가야 '바뀐' 것이 아니라 '펼친' 것으로 읽힌다.
+    static let expand = Animation.spring(response: 0.55, dampingFraction: 0.88)
+
     /// 알리는 줄이 위에서 내려오고 올라간다.
     static let banner = Animation.snappy(duration: 0.22)
 
