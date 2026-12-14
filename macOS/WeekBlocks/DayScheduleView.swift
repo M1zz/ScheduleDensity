@@ -150,6 +150,8 @@ struct DayScheduleView: View {
     @State private var dropTargeted = false
     /// 끌고 오는 손의 높이. 그 아래 빈 시간을 밝힌다.
     @State private var dropY: CGFloat?
+    /// 끌고 오는 것이 무엇인지 — 들어오는 순간 읽어 둔다. 알면 그 길이만큼의 자리를 미리 그린다.
+    @State private var dropToken: String?
     /// **끄는 알약이 놓일 시각.** 손을 떼면 여기 적힌다 — 알약의 자리, 옆에 뜨는 시각,
     /// 시각 칸의 표지가 모두 이 값 하나를 본다. 바뀌는 순간 손끝에 딸깍.
     /// (시간표 밖 판 위로 끌어냈으면 nil — 그때는 시각이 아니라 어디에 놓느냐의 문제다.)
@@ -705,6 +707,26 @@ struct DayScheduleView: View {
                     dropGuide(dragHour, trackWidth: trackWidth)
                 }
 
+                // **할 일 판에서 끌어오는 것도 놓일 자리를 미리 보인다** — 놓을 시각 줄, 그리고 길이를 알면
+                // 그만큼의 점선 자리. 놓는 순간 쓰는 셈(`dropHour`)을 그대로 써서 보인 곳에 선다.
+                if dropTargeted, let dropY {
+                    let hour = dropHour(atY: dropY, in: conns, token: dropToken)
+                    if let token = dropToken, let hours = duration(of: token), hours > 0 {
+                        RoundedRectangle.soft(Corner.card)
+                            .fill(Color.accentColor.opacity(0.12))
+                            .overlay(RoundedRectangle.soft(Corner.card)
+                                .strokeBorder(Color.accentColor.opacity(0.7),
+                                              style: StrokeStyle(lineWidth: 1.5, dash: [5, 3])))
+                            .frame(width: trackWidth,
+                                   height: max(Self.minRowHeight, CGFloat(hours) * Self.hourHeight))
+                            .offset(x: Self.gutter, y: y(hour))
+                            .allowsHitTesting(false)
+                            .animation(Motion.target, value: hour)
+                    }
+                    dropGuide(hour, trackWidth: trackWidth)
+                        .animation(Motion.target, value: hour)
+                }
+
                 selectionLayer(trackWidth: trackWidth,
                                trackHeight: CGFloat(window.span) * Self.hourHeight)
             }
@@ -721,6 +743,7 @@ struct DayScheduleView: View {
             canPlan: canPlan,
             targeted: $dropTargeted,
             location: $dropY,
+            token: $dropToken,
             onDrop: { token, y in
                 onDropBacklog(token, dropHour(atY: y, in: conns, token: token))
             }))
@@ -1308,12 +1331,10 @@ struct DayScheduleView: View {
     @ViewBuilder
     private func gapLabel(_ c: Connector, height: CGFloat, aimed: Bool, hovered: Bool, isPast: Bool) -> some View {
         let scrubbing = scrub?.gapId == c.id && scrub?.isDrawn == true
-        let showsLabel = !scrubbing && (aimed || (c.size != .sliver && height >= 30) || (hovered && height >= 20))
+        // 겨누는 동안에는 빈 칸 글씨를 거둔다 — 놓일 시각은 자 위의 줄과 점선 자리가 말한다(→ dropGuide).
+        let showsLabel = !scrubbing && !aimed && ((c.size != .sliver && height >= 30) || (hovered && height >= 20))
         if showsLabel {
             let text: String = {
-                if aimed, let dropY {
-                    return String(localized: "여기 놓으면 \(formatHour(dropHourPreview(atY: dropY, gap: c)))")
-                }
                 if hovered { return String(localized: "빈 시간 \(formatDuration(c.hours)) · 눌러서 채우기") }
                 return String(localized: "빈 시간 \(formatDuration(c.hours))")
             }()
@@ -1335,14 +1356,6 @@ struct DayScheduleView: View {
         }
     }
 
-    private func dropHourPreview(atY y: CGFloat, gap: Connector) -> Double {
-        let raw = hour(atY: y)
-        // 끄는 동안에는 무엇을 끄는지 모른다 — 앞머리 자석만 미리 보여 준다.
-        let head = (gap.startHour * 4).rounded(.up) / 4
-        if abs(raw - head) <= Self.magnetReach { return head }
-        return min(max(raw, head), max(gap.startHour, gap.endHour - 0.25))
-    }
-
     /// 정시마다 아주 옅은 선, 3시간마다 시각 글씨를 조금 더 또렷하게.
     private func hourGrid(width: CGFloat) -> some View {
         let lo = Int(window.start.rounded(.up)), hi = Int(window.end.rounded(.down))
@@ -1354,13 +1367,17 @@ struct DayScheduleView: View {
                         .monospacedDigit()
                         // 굵은 시각과 가는 시각은 굵기로 가른다 — 색까지 흐리면 가는 쪽이 안 읽힌다.
                         .foregroundStyle(Color.secondaryText)
+                        .lineLimit(1)
+                        .fixedSize()
                         .frame(width: Self.gutter - 10, alignment: .trailing)
                     Rectangle()
                         .fill(Color.secondary.opacity(0.07))
                         .frame(height: 1)
                         .padding(.leading, Self.pillWidth + 8)
                 }
-                .offset(y: y(Double(h)) - 6)
+                // 글씨 가운데를 선에 맞추느라 6pt 올리는데, 맨 위(00:00)·맨 아래 시각은 그만큼 판 밖으로 나가 잘렸다.
+                // 판 안쪽으로 붙잡는다 — 끝 시각만 선보다 살짝 아래·위에 선다.
+                .offset(y: min(max(0, y(Double(h)) - 6), max(0, y(window.end) - 12)))
             }
         }
         .frame(width: width, alignment: .topLeading)
@@ -1491,8 +1508,10 @@ struct DayScheduleView: View {
         ZStack(alignment: .topTrailing) {
             HStack(alignment: .top, spacing: 10) {
                 pill(seg, height: size.height, dragging: dragging, hovering: hovering, done: done)
-                    .saturation(faded ? 0.25 : (backdrop ? 0.3 : 1))
-                    .opacity(faded ? 0.45 : (backdrop ? 0.35 : 1))
+                    // 색을 빼는 것은 **시간이 지났을 때뿐**이다. 루틴(배경)이라고 늘 흐리게 두었더니
+                    // 아직 안 온 저녁 · 잠까지 지나간 것처럼 보였다. 배경과 할 일은 띠 모양 · 글씨 굵기로 가른다.
+                    .saturation(faded ? 0.25 : 1)
+                    .opacity(faded ? 0.45 : 1)
                     // 회사 막대에 파고든 것은 바탕색 고리를 둘러 막대를 끊는다 — 그 시간만큼 회사를 비우고
                     // 이것을 하는 중이라는 모양. 고리가 없으면 두 알약이 한 덩어리로 뭉개진다.
                     .background {
@@ -2961,6 +2980,8 @@ struct DayDropDelegate: DropDelegate {
     let canPlan: Bool
     @Binding var targeted: Bool
     @Binding var location: CGFloat?
+    /// 끌고 오는 것 — 들어오는 순간 읽어서 놓일 자리의 길이를 미리 그리게 한다.
+    @Binding var token: String?
     let onDrop: (String, CGFloat) -> Void
 
     func validateDrop(info: DropInfo) -> Bool {
@@ -2970,6 +2991,12 @@ struct DayDropDelegate: DropDelegate {
     func dropEntered(info: DropInfo) {
         withAnimation(Motion.target) { targeted = true }
         location = info.location.y
+        if let provider = info.itemProviders(for: [.plainText]).first {
+            _ = provider.loadTransferable(type: String.self) { result in
+                guard case .success(let value) = result else { return }
+                DispatchQueue.main.async { if targeted { token = value } }
+            }
+        }
     }
 
     func dropUpdated(info: DropInfo) -> DropProposal? {
@@ -2980,12 +3007,14 @@ struct DayDropDelegate: DropDelegate {
     func dropExited(info: DropInfo) {
         withAnimation(Motion.target) { targeted = false }
         location = nil
+        token = nil
     }
 
     func performDrop(info: DropInfo) -> Bool {
         let y = info.location.y
         withAnimation(Motion.target) { targeted = false }
         location = nil
+        token = nil
         guard canPlan, let provider = info.itemProviders(for: [.plainText]).first else { return false }
         _ = provider.loadTransferable(type: String.self) { result in
             guard case .success(let token) = result else { return }
