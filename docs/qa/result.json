@@ -1,0 +1,21 @@
+{
+  "date": "2026-12-15",
+  "commit": "0e17e6d",
+  "verdict": "needs-human",
+  "passed": 0,
+  "failed": 0,
+  "bugs": [],
+  "notChecked": [
+    "막힘: QA 시험 폴더가 XcodeGen 프로젝트에 없어 컴파일되지 않음 (xcodegen generate 필요)",
+    "핵심 기능 끝까지",
+    "데이터 저장 (끄고 다시 켜기)",
+    "다국어 ko, en-US",
+    "주요 화면 버튼",
+    "나머지 23개 언어 (범위 밖)",
+    "위젯, 다이나믹 아일랜드, 캘린더 가져오기, 공유, 결제, iCloud 동기화, Siri (자동으로 못 봄)"
+  ],
+  "suspects": [],
+  "device": "iPhone 16 Plus (실기기, 빌드만)",
+  "locales": [],
+  "failures": []
+}
