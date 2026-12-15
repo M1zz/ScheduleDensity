@@ -1335,8 +1335,7 @@ struct ContentView: View {
     private static let showsDayGlance = false
 
     private var daySection: some View {
-        let cal = Calendar(identifier: .iso8601)
-        return VStack(alignment: .leading, spacing: 12) {
+        VStack(alignment: .leading, spacing: 12) {
             if let notice = conflictNotice {
                 conflictBanner(notice)
             }
