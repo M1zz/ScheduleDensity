@@ -189,13 +189,29 @@ struct DayColumnsLayout: Layout {
 // 두 판 모두 이미 선 그림을 늘이고 줄이기만 한다 — 시간표를 다시 놓지 않아 끊기지 않는다.
 
 enum DayWeekExpansion {
+    /// 두 판이 저마다 '지금' 줄의 높이를 재는 좌표 (→ NowLineReport).
+    static let space = "dayWeek.board"
+
+    /// 두 판의 '지금' 줄이 판 안 어디에 섰는지. 하루는 같은 시각 높이(→ DayScheduleView.hourHeight)라,
+    /// 이 둘만 맞추면 모든 일정이 세로로도 제자리에 겹친다.
+    /// 스크롤할 때마다 바뀌는 값이라 화면을 다시 그리지 않는 상자에 둔다 — 펼치는 순간에만 읽는다.
+    final class Alignment {
+        var dayNowY: CGFloat?
+        var weekNowY: CGFloat?
+        /// 하루의 '지금' 줄에서 한 주의 '지금' 줄까지. 어느 쪽이든 아직 못 쟀으면 0.
+        var dayToWeek: CGFloat {
+            guard let dayNowY, let weekNowY else { return 0 }
+            return weekNowY - dayNowY
+        }
+    }
+
     /// 펼침의 결.
     static let animation = Animation.spring(response: 0.5, dampingFraction: 0.9)
 
     /// 오늘 하루 — 계획을 열면 창 폭으로 늘어나며 흐려진다.
-    static func today(sides: Bool) -> AnyTransition {
-        .modifier(active: Zoom(amount: 1, sides: sides, isWeek: false),
-                  identity: Zoom(amount: 0, sides: sides, isWeek: false))
+    static func today(sides: Bool, lift: CGFloat) -> AnyTransition {
+        .modifier(active: Zoom(amount: 1, sides: sides, isWeek: false, lift: lift),
+                  identity: Zoom(amount: 0, sides: sides, isWeek: false, lift: lift))
     }
 
     /// 하루 판의 시간표가 서는 가로 자리 (→ ContentView.todayBoard: 하루만이면 720, 할 일 판(400 + 사이 14)과 함께면 1100, 가운데).
@@ -212,6 +228,8 @@ enum DayWeekExpansion {
         var amount: CGFloat
         let sides: Bool
         let isWeek: Bool
+        /// 다 겹쳤을 때 세로로 옮길 만큼 — 이 판의 '지금' 줄이 다른 판의 '지금' 줄에 닿도록.
+        var lift: CGFloat = 0
         /// 동작 줄이기 — 늘이지 않고 흐려지기만.
         var fadesOnly = false
         var animatableData: CGFloat {
@@ -229,7 +247,7 @@ enum DayWeekExpansion {
             if fadesOnly {
                 content.opacity(opacity)
             } else {
-                let sides = sides, isWeek = isWeek
+                let sides = sides, isWeek = isWeek, lift = lift
                 content
                     .visualEffect { view, geo in
                         let width = geo.size.width
@@ -241,10 +259,30 @@ enum DayWeekExpansion {
                         let along = abs(full - 1) < 0.001 ? m : (scale - 1) / (full - 1)
                         return view
                             .scaleEffect(x: scale, y: 1, anchor: .leading)
-                            .offset(x: a + (b - a) * along - scale * a)
+                            .offset(x: a + (b - a) * along - scale * a, y: lift * along)
                     }
                     .opacity(opacity)
             }
         }
     }
+}
+
+/// 하루 시간표가 '지금' 줄의 높이(→ DayWeekExpansion.space 좌표)를 알려 줄 곳 — 어느 판의 것인지까지.
+/// 상자와 판으로만 비교해, 값이 바뀌지 않는 한 아래 시간표를 다시 그리게 하지 않는다.
+struct NowLineReport: Equatable {
+    let alignment: DayWeekExpansion.Alignment
+    let isWeek: Bool
+
+    func callAsFunction(_ y: CGFloat) {
+        if isWeek { alignment.weekNowY = y } else { alignment.dayNowY = y }
+    }
+
+    static func == (lhs: Self, rhs: Self) -> Bool {
+        lhs.alignment === rhs.alignment && lhs.isWeek == rhs.isWeek
+    }
+}
+
+extension EnvironmentValues {
+    /// 없으면 재지 않는다.
+    @Entry var nowLineReport: NowLineReport? = nil
 }

@@ -8,6 +8,8 @@ struct ContentView: View {
     @State private var canUndo = false
     /// 일간 시간표의 알약을 오른쪽 판(오늘의 계획·할 일)으로 끌어낼 때 쓰는 받는 자리들.
     @State private var dayZones = DayDragZones()
+    /// 하루 ↔ 한 주를 펼칠 때 두 판의 '지금' 줄을 세로로 맞춘다 (→ DayWeekExpansion.Alignment).
+    @State private var dayWeekAlignment = DayWeekExpansion.Alignment()
     @Environment(\.openWindow) private var openWindow
     /// 표준 설정 창 (앱 메뉴 ▸ 설정…, ⌘,). 캘린더를 못 읽을 때 이리로 보낸다 (→ importFromCalendar).
     @Environment(\.openSettings) private var openSettings
@@ -209,6 +211,7 @@ struct ContentView: View {
                         .modifier(DayWeekExpansion.Zoom(amount: showsBoard && scope == .week ? 0 : 1,
                                                         sides: showsDaySides,
                                                         isWeek: true,
+                                                        lift: -dayWeekAlignment.dayToWeek,
                                                         fadesOnly: reduceMotion))
                         .allowsHitTesting(showsBoard)
                         .accessibilityHidden(!showsBoard)
@@ -223,7 +226,7 @@ struct ContentView: View {
                     // 높이는 창에 맞춘다 (바깥 여백 36 을 뺀다) — 창은 스크롤되지 않고 하루만 판 안에서.
                     todayBoard
                         .containerRelativeFrame(.vertical) { height, _ in max(420, height - 36) }
-                        .transition(reduceMotion ? .opacity : DayWeekExpansion.today(sides: showsDaySides))
+                        .transition(reduceMotion ? .opacity : DayWeekExpansion.today(sides: showsDaySides, lift: dayWeekAlignment.dayToWeek))
                 }
                 }
                 if showsBoard {
@@ -1046,6 +1049,8 @@ struct ContentView: View {
             }
         }
         .dashboardPanel(padding: 8)
+        .coordinateSpace(.named(DayWeekExpansion.space))
+        .environment(\.nowLineReport, NowLineReport(alignment: dayWeekAlignment, isWeek: true))
     }
 
     /// 한 주 판을 지금 시각으로. 판이 다 선 다음에 한 번.
@@ -1108,6 +1113,8 @@ struct ContentView: View {
         }
         .frame(maxWidth: showsDaySides ? 1100 : 720)
         .frame(maxWidth: .infinity)
+        .coordinateSpace(.named(DayWeekExpansion.space))
+        .environment(\.nowLineReport, NowLineReport(alignment: dayWeekAlignment, isWeek: false))
         .onAppear { if dayOffset != 0 { showToday() } }
         .onChange(of: showsDaySides) { _, on in if !on { dayZones.backlogFrame = .zero } }
     }

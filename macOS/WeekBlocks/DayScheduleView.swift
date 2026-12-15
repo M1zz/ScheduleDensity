@@ -19,6 +19,7 @@ import UniformTypeIdentifiers
 struct DayScheduleView: View {
     @Environment(\.modelContext) private var context
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.nowLineReport) private var nowLineReport
 
     let day: DayOfWeek
     let date: Date
@@ -778,6 +779,9 @@ struct DayScheduleView: View {
                         .frame(width: 1, height: 1)
                         .alignmentGuide(.top) { _ in -nowY }
                         .id(Self.nowAnchorID)
+                        .onGeometryChange(for: CGFloat.self) { $0.frame(in: .named(DayWeekExpansion.space)).minY } action: {
+                            nowLineReport?($0)
+                        }
                         .allowsHitTesting(false)
                         .accessibilityHidden(true)
                 }
