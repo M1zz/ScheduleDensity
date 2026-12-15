@@ -182,6 +182,39 @@ final class CoreFlowUITests: XCTestCase {
         }
     }
 
+    /// 목록 ↔ 타임라인. 타임라인에서는 할 일이 오른쪽 알약으로 줄고, 끌어 놓으면 그 시각에 선다.
+    func testTimelineModeShrinksTodosAndPlacesOnDrop() throws {
+        let add = app.navigationBars.buttons["할 일 추가"]
+        XCTAssertTrue(add.waitForExistence(timeout: 15))
+        add.tap()
+        let field = app.textFields.firstMatch
+        XCTAssertTrue(field.waitForExistence(timeout: 5))
+        field.tap()
+        let title = "기획서 초안 \(Int(Date().timeIntervalSince1970) % 1000)"
+        field.typeText(title + "\n")
+        app.typeText("논문 읽기\n")
+        app.typeText("\n")
+        attachScreenshot("목록 모드")
+
+        let timeline = app.buttons["타임라인"]
+        XCTAssertTrue(timeline.waitForExistence(timeout: 5))
+        timeline.tap()
+        sleep(2)
+        attachScreenshot("타임라인 모드")
+
+        let chip = app.staticTexts[title].firstMatch
+        XCTAssertTrue(chip.waitForExistence(timeout: 5), "할 일이 알약으로 옆에 선다")
+        let target = app.coordinate(withNormalizedOffset: CGVector(dx: 0.45, dy: 0.55))
+        chip.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5))
+            .press(forDuration: 1.0, thenDragTo: target)
+        sleep(2)
+        attachScreenshot("끌어 놓은 뒤")
+
+        app.buttons["할 일"].firstMatch.tap()
+        sleep(1)
+        attachScreenshot("다시 목록")
+    }
+
     private func attachScreenshot(_ name: String) {
         let shot = XCTAttachment(screenshot: app.screenshot())
         shot.name = name

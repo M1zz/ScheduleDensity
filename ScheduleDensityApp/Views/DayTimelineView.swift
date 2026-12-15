@@ -24,6 +24,7 @@
 import SwiftUI
 import SwiftData
 import UIKit
+import UniformTypeIdentifiers
 
 struct DayTimeAnalysisView: View {
     let date: Date
@@ -31,7 +32,11 @@ struct DayTimeAnalysisView: View {
     /// 전날·다음 날로 넘기는 단추. 0이면 오늘로. 하루 화면은 '하루' 탭에만 선다 —
     /// 무지개에서 날짜를 눌러도 시트로 덮지 않고 이 탭으로 넘어온다.
     let onStep: (Int) -> Void
+    /// 할 일을 끌어다 놓을 수 있는가 — '오늘' 화면의 타임라인 모드 (→ TodayModesView).
+    var acceptsTodoDrops: Bool = false
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    /// 끌고 있는 할 일이 놓일 시각. 시각 칸에 선 하나로 보인다.
+    @State private var dropHour: Double?
 
     /// 한 시간의 키. 알약과 글씨가 숨 쉴 자리가 있어야 말랑하게 읽힌다 (맥과 같은 값).
     private static let hourHeight: CGFloat = 46
@@ -300,9 +305,81 @@ struct DayTimeAnalysisView: View {
                 }
 
                 if isToday { nowLine(window: window) }
+                if let dropHour { dropLine(hour: dropHour, window: window) }
             }
+            .frame(width: geo.size.width, height: geo.size.height, alignment: .topLeading)
+            .contentShape(Rectangle())
+            .onDrop(of: [.plainText], delegate: TodoTimeDrop(
+                enabled: acceptsTodoDrops,
+                hourAt: { y in Self.snap(window.start + Double(y / Self.hourHeight), in: window) },
+                hover: { hour in
+                    withAnimation(.snappy(duration: 0.15)) { dropHour = hour }
+                },
+                place: { token, hour in placeTodo(token: token, at: hour) }))
         }
         .frame(height: CGFloat(window.span) * Self.hourHeight + Self.minRowHeight / 2)
+    }
+
+    /// 15분에 맞춘 시각. 창 밖으로는 안 나간다.
+    private static func snap(_ hour: Double, in window: HourWindow) -> Double {
+        min(max(window.start, (hour * 4).rounded() / 4), window.end - 0.25)
+    }
+
+    /// 끌어 놓을 자리 — **놓이면 설 블록 그대로**, 시작부터 끝까지 그 길이만큼 찬다.
+    private func dropLine(hour: Double, window: HourWindow) -> some View {
+        let hours = TodoDragSession.hours
+        // 놓을 때처럼 하루 끝을 넘지 않게 앞으로 당긴다 (→ WeekBlocksStore.placeTodo).
+        let start = min(hour, max(0, 24 - hours))
+        let end = min(24, start + hours)
+        let top = y(start, window)
+        let height = max(24, y(min(end, window.end), window) - top)
+        return ZStack(alignment: .topLeading) {
+            RoundedRectangle(cornerRadius: 12, style: .continuous)
+                .fill(Color.accentColor.opacity(0.18))
+                .overlay(RoundedRectangle(cornerRadius: 12, style: .continuous)
+                    .strokeBorder(Color.accentColor, style: StrokeStyle(lineWidth: 2, dash: [6, 4])))
+                .overlay(alignment: .topLeading) {
+                    VStack(alignment: .leading, spacing: 0) {
+                        if let title = TodoDragSession.title {
+                            Text(title)
+                                .font(.body.weight(.semibold))
+                                .lineLimit(1)
+                        }
+                        Text(verbatim: "\(formatClock(start))–\(formatClock(end))")
+                            .font(.body)
+                            .monospacedDigit()
+                            .foregroundStyle(.secondary)
+                            .lineLimit(1)
+                    }
+                    .padding(.horizontal, 10)
+                    .padding(.vertical, 6)
+                }
+                .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
+                .frame(height: height)
+                .padding(.leading, Self.gutter + 4)
+                .padding(.trailing, 6)
+                .offset(y: top)
+            Text(formatClock(start))
+                .font(.system(size: 12, weight: .bold, design: .rounded))
+                .monospacedDigit()
+                .foregroundStyle(.white)
+                .padding(.horizontal, 6)
+                .padding(.vertical, 2)
+                .background(Color.accentColor, in: Capsule())
+                .offset(y: top - 9)
+        }
+        .frame(maxWidth: .infinity, alignment: .topLeading)
+        .allowsHitTesting(false)
+        .accessibilityHidden(true)
+        .zIndex(5)
+    }
+
+    /// 할 일을 그 시각에 놓는다 — 맥과 함께 쓰는 계획 블록 하나가 선다 (→ WeekBlocksStore.placeTodo).
+    private func placeTodo(token: String, at hour: Double) {
+        dropHour = nil
+        guard WeekBlocksStore.shared.placeTodo(token: token, on: date, at: hour) != nil else { return }
+        UIImpactFeedbackGenerator(style: .medium).impactOccurred()
+        withAnimation(Self.squish) { day = load() }
     }
 
     /// 정시마다 아주 옅은 선, 3시간마다 시각 글씨를 조금 더 또렷하게.
@@ -1704,15 +1781,17 @@ struct DayTab: View {
     @Bindable var viewModel: ScheduleViewModel
     /// 앱이 들고 있는다 — 무지개에서 날짜를 누르면 앱이 이 값을 그 날로 바꾸고 이 탭을 연다.
     @Binding var date: Date
+    /// 할 일을 끌어다 놓을 수 있는가 (→ TodayModesView).
+    var acceptsTodoDrops: Bool = false
     @Environment(\.scenePhase) private var scenePhase
 
     var body: some View {
-        DayTimeAnalysisView(date: date, viewModel: viewModel) { step in
+        DayTimeAnalysisView(date: date, viewModel: viewModel, onStep: { step in
             let cal = Calendar.current
             date = step == 0
                 ? cal.startOfDay(for: Date())
                 : cal.date(byAdding: .day, value: step, to: date) ?? date
-        }
+        }, acceptsTodoDrops: acceptsTodoDrops)
         .id(date)
         // 자정을 넘겨 다시 열었으면 어제를 보고 있게 된다 — 돌아올 때 하루가 지났으면 오늘로.
         .onChange(of: scenePhase) { old, phase in
@@ -1720,5 +1799,32 @@ struct DayTab: View {
             let today = Calendar.current.startOfDay(for: Date())
             if date < today { date = today }
         }
+    }
+}
+
+/// 타임라인에 할 일을 끌어 놓는 받이. 끄는 동안 놓일 시각을 알리고, 놓으면 그 시각에 세운다.
+/// `dropDestination`은 끄는 자리를 알려 주지 않아 선을 따라 세울 수 없다 — 그래서 DropDelegate.
+private struct TodoTimeDrop: DropDelegate {
+    let enabled: Bool
+    let hourAt: (CGFloat) -> Double
+    let hover: (Double?) -> Void
+    let place: (String, Double) -> Void
+
+    func validateDrop(info: DropInfo) -> Bool { enabled && info.hasItemsConforming(to: [.plainText]) }
+    func dropEntered(info: DropInfo) { hover(hourAt(info.location.y)) }
+    func dropUpdated(info: DropInfo) -> DropProposal? {
+        hover(hourAt(info.location.y))
+        return DropProposal(operation: .copy)
+    }
+    func dropExited(info: DropInfo) { hover(nil) }
+
+    func performDrop(info: DropInfo) -> Bool {
+        let hour = hourAt(info.location.y)
+        guard let provider = info.itemProviders(for: [.plainText]).first else { hover(nil); return false }
+        _ = provider.loadObject(ofClass: NSString.self) { object, _ in
+            guard let token = object as? String else { return }
+            DispatchQueue.main.async { place(token, hour) }
+        }
+        return true
     }
 }

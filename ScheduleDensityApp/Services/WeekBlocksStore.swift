@@ -205,6 +205,37 @@ final class WeekBlocksStore {
         return Set(blocks.filter { Self.matches($0, key: key) }.map(\.title))
     }
 
+    // MARK: - 사람이 놓은 것만 쓴다
+
+    /// **사람이 할 일을 타임라인의 한 시각에 끌어 놓았다** — 그 날 그 시각에 계획 블록 하나를 세운다.
+    ///
+    /// 아래 '쓰지 않는다'가 막은 것은 앱이 마감을 보고 **스스로** 약속을 적는 일이다.
+    /// 이것은 사람이 손으로 시각을 고른 약속이라 맥에서 끌어 놓는 것과 같다 (→ 맥 ContentView.placePlan).
+    /// 새로 만들기만 하고, 제목으로 찾아 고치거나 지우지 않는다.
+    @MainActor
+    @discardableResult
+    func placeTodo(token: String, on date: Date, at hour: Double) -> PlanBlock? {
+        guard let context = container?.mainContext else { return nil }
+        let items = (try? context.fetch(FetchDescriptor<BacklogItem>(predicate: #Predicate { $0.dragToken == token }))) ?? []
+        guard let item = items.first else { return nil }
+        // 걸리는 시간을 안 정한 일은 한 시간으로 세운다 — 맥에서 새 블록을 만들 때와 같은 값. 놓은 뒤 늘이고 줄인다.
+        let hours = item.durationHours > 0 ? max(0.25, item.durationHours) : 1
+        let start = min(max(0, (hour * 4).rounded() / 4), 24 - hours)
+        let key = Self.dayKey(for: date)
+        let block = PlanBlock(day: DayOfWeek(rawValue: key.day) ?? .mon,
+                              timeBand: .containing(start),
+                              durationHours: hours,
+                              title: item.title,
+                              successCriteria: "",
+                              deliverable: "",
+                              weekStartDate: key.weekStart,
+                              startHour: start)
+        context.insert(block)
+        try? context.save()
+        NotificationCenter.default.post(name: .weekBlocksPlanDidChange, object: nil)
+        return block
+    }
+
     // MARK: - 쓰지 않는다
     //
     // **이 앱은 맥의 계획표에 아무것도 올리지 않는다.** 여기 있던 assign/unassign/
