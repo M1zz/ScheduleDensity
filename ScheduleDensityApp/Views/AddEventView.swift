@@ -101,6 +101,18 @@ struct AddEventView: View {
             Form {
                 titleSection
 
+                // 이 플랜이 달력 위에 어떻게 서는지 — 고르는 대로 바로 바뀐다 (→ PlanPreviewCalendar, 맥과 같은 생각).
+                Section {
+                    PlanPreviewCalendar(
+                        start: startDate, end: endDate,
+                        weekdays: useAdvancedPattern ? [] : selectedWeekdays,
+                        repeatWeeks: useAdvancedPattern ? 1 : repeatWeeks,
+                        pattern: useAdvancedPattern ? weeklyPattern : nil,
+                        sessionDates: (eventToEdit?.sessions ?? []).map { Calendar.current.startOfDay(for: $0.date) },
+                        excluded: currentExceptions,
+                        color: eventToEdit.flatMap { Color(hex: $0.color) } ?? .accentColor)
+                }
+
                 periodSection
 
                 // 날짜를 고르는 자리 바로 아래에 둔다 — 맨 아래에 있을 때는 있는 줄 모르고 지나쳤다.

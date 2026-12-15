@@ -33,6 +33,7 @@
 
 import Foundation
 import SwiftData
+import SwiftUI
 
 extension Notification.Name {
     /// iOS에서 WeekBlocks 계획(PlanBlock)을 직접 바꿨을 때 보낸다.
@@ -499,4 +500,103 @@ final class WeekBlocksStore {
 /// 맥 앱의 같은 이름 파일과 같은 규칙이다 (→ macOS/WeekBlocks/LaunchEnvironment.swift).
 enum LaunchEnvironment {
     static let isUITesting = ProcessInfo.processInfo.arguments.contains("-uiTesting")
+}
+
+// MARK: - 일정 조정 제안 (맥과 같은 셈 → Shared/TimeAdvisor.swift)
+
+extension WeekBlocksStore {
+    /// 오늘부터 이레 동안 옮기면 나은 블록들 — 겹친 것 · 꽉 찬 날의 것 · 흩어진 빈 시간(조각 모음) · 잘 못 끝내던 시간대의 것.
+    /// 맥 '무지개 공방'의 일정 조정 제안과 **같은 계산**이다. 두 기기가 같은 주를 보고 다른 말을 하면 안 된다.
+    ///
+    /// 이레를 요일 열쇠(DayOfWeek)로 세므로 오늘부터 일곱 날은 요일이 겹치지 않는다 — 일요일 시작이든 월요일 시작이든
+    /// 날짜로 열쇠를 찾으니(→ dayKey) 맥의 주 시작 설정과 상관없이 같은 블록에 닿는다.
+    struct Advice {
+        var proposals: [TimeAdvisor.Proposal] = []
+        /// 요일 → 실제 날짜 (오늘부터 이레).
+        var dates: [DayOfWeek: Date] = [:]
+    }
+
+    @MainActor
+    func scheduleAdvice(now: Date = Date()) -> Advice {
+        guard let container else { return Advice() }
+        let cal = Calendar.current
+        let today = cal.startOfDay(for: now)
+        let dates = (0..<7).compactMap { cal.date(byAdding: .day, value: $0, to: today) }
+        var byDay: [DayOfWeek: Date] = [:]
+        for d in dates { byDay[DayOfWeek(rawValue: Self.dayKey(for: d).day) ?? .mon] = d }
+        let openDays = dates.map { DayOfWeek(rawValue: Self.dayKey(for: $0).day) ?? .mon }
+        let todayDay = openDays.first
+        let parts = cal.dateComponents([.hour, .minute], from: now)
+        let nowHour = Double(parts.hour ?? 0) + Double(parts.minute ?? 0) / 60
+
+        let context = ModelContext(container)
+        let routineNames = Set(((try? context.fetch(FetchDescriptor<Routine>())) ?? []).map(\.name))
+        let allBlocks = ((try? context.fetch(FetchDescriptor<PlanBlock>())) ?? []).filter(TodoSharing.isVisible)
+        let calendarOn = ProEntitlement.allows(.calendarImport)
+        let planned = calendarOn ? plannedCalendarCopies() : .init()
+
+        var items: [TimeAdvisor.Item] = []
+        var fixedBusy: [DayOfWeek: [(Double, Double)]] = [:]
+        var softBusy: [DayOfWeek: [(Double, Double)]] = [:]
+        for (date, day) in zip(dates, openDays) {
+            let input = dayInput(for: date)
+            let fixed = (calendarOn ? CalendarMirror.shared.timedEvents(on: date, planned: planned) : [])
+                .enumerated()
+                .map { i, e in
+                    TimelineLayout.FixedEvent(id: "\(e.key)#\(i)", title: e.title, start: e.start, end: e.end,
+                                              color: Color(cgColor: e.color))
+                }
+            // 블록은 빼고 그 하루의 뼈대만 — 루틴 · 끼니 · 캘린더. 블록끼리는 TimeAdvisor 가 따로 센다.
+            let segs = TimelineLayout.segments(
+                routines: input.fixedRoutines, blocks: [], quota: input.quotaRoutines,
+                routineStartOverride: input.routineStartOverride,
+                quotaPlacement: input.quotaPlacement, quotaHidden: input.quotaHidden,
+                fixedEvents: fixed).segments
+            fixedBusy[day] = segs.filter { !$0.isFlexible && ($0.kind == .routine || $0.kind == .calendarEvent) }
+                .map { ($0.start, $0.end) }
+            softBusy[day] = segs.filter { $0.isFlexible || $0.kind == .quota }.map { ($0.start, $0.end) }
+
+            for b in input.blocks where !b.withinRoutine && !b.isAllDay && b.durationHours > 0 {
+                items.append(TimeAdvisor.Item(
+                    id: Self.adviceToken(b), title: b.title, day: day, startHour: b.startHour,
+                    band: b.timeBand, duration: b.durationHours,
+                    // 캘린더가 정한 것 · 이미 돌아본 것 · 루틴 이름의 줄 · 오늘 이미 시작한 것은 옮기자고 하지 않는다 (맥과 같은 규칙).
+                    locked: b.calendarEventID != nil || b.reviewStatus != nil || routineNames.contains(b.title)
+                        || (day == todayDay && b.startHour >= 0 && b.startHour < nowHour)))
+            }
+        }
+        let history = allBlocks.filter { !routineNames.contains($0.title) }.compactMap { TimeAdvisor.Past($0) }
+        let proposals = TimeAdvisor.proposals(items: items, fixedBusy: fixedBusy, softBusy: softBusy,
+                                              openDays: openDays, today: todayDay.map { ($0, nowHour) },
+                                              history: history)
+        return Advice(proposals: proposals, dates: byDay)
+    }
+
+    /// **사람이 '옮기기'를 눌렀다** — 그 블록을 제안한 날 · 시각으로. 새로 만들지 않고 이미 있는 블록만 옮긴다.
+    /// (위 '쓰지 않는다'는 앱이 스스로 약속을 적는 일을 막은 것이다. 이것은 사람이 하나하나 고른 것이다.)
+    @MainActor
+    @discardableResult
+    func apply(_ proposals: [TimeAdvisor.Proposal], dates: [DayOfWeek: Date]) -> Bool {
+        guard let context = container?.mainContext else { return false }
+        let blocks = (try? context.fetch(FetchDescriptor<PlanBlock>())) ?? []
+        var changed = false
+        for p in proposals {
+            guard let block = blocks.first(where: { Self.adviceToken($0) == p.id }),
+                  let date = dates[p.toDay] else { continue }
+            let key = Self.dayKey(for: date)
+            block.dayRaw = key.day
+            block.weekStartDate = key.weekStart
+            block.startHour = p.toStart
+            if p.toStart >= 0 { block.timeBand = .containing(p.toStart) }
+            changed = true
+        }
+        guard changed else { return false }
+        try? context.save()
+        NotificationCenter.default.post(name: .weekBlocksPlanDidChange, object: nil)
+        return true
+    }
+
+    private static func adviceToken(_ block: PlanBlock) -> String {
+        "block:" + String(describing: block.persistentModelID)
+    }
 }

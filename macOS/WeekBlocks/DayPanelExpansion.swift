@@ -215,9 +215,52 @@ enum DayWeekExpansion {
     }
 
     /// 하루 판의 시간표가 서는 가로 자리 (→ ContentView.todayBoard: 하루만이면 720, 할 일 판(400 + 사이 14)과 함께면 1100, 가운데).
-    private static func dayRect(in width: CGFloat, sides: Bool) -> (x: CGFloat, w: CGFloat) {
+    static func dayRect(in width: CGFloat, sides: Bool) -> (x: CGFloat, w: CGFloat) {
         let board = min(width, sides ? 1100 : 720)
-        return ((width - board) / 2, max(1, board - (sides ? 414 : 0)))
+        return ((width - board) / 2, max(1, board - (sides ? sideWidth(board: board) + sideSpacing : 0)))
+    }
+
+    /// 하루 옆 할 일 판의 폭 — 판의 반. 좁은 창에서도 400 아래로는 줄이지 않고, 600 을 넘기지 않는다.
+    /// 400 으로 못 박아 두었더니 창을 넓혀도 시간표만 커지고 할 일은 작게 남았다 (사용자 의견, 2026-12-16).
+    static func sideWidth(board: CGFloat) -> CGFloat {
+        min(600, max(400, ((board - sideSpacing) / 2).rounded()))
+    }
+
+    /// 하루와 할 일 판 사이.
+    static let sideSpacing: CGFloat = 14
+
+    /// **하루와 한 주가 나눠 쓰는 판 바탕 하나.** 하루 시간표 자리에서 판 전체로 커지고, 닫으면 그 자리로 줄어든다.
+    ///
+    /// 예전에는 하루 판과 한 주 판이 각자의 바탕을 들고 서로 흐려지며 바뀌어서, 다른 페이지가 겹쳐 오는 것처럼
+    /// 보였다 (사용자 의견, 2026-12-15). 이제 바탕은 흐려지지 않는 **하나의 도형**이 늘어나고, 그 안의 내용만 바뀐다.
+    /// 가로로 늘이지(scaleEffect) 않고 테두리를 다시 그린다 — 늘이면 둥근 모서리가 찌그러진다.
+    /// 자리와 폭은 Zoom 과 같은 셈이라 늘어나는 내용과 함께 움직인다.
+    /// 오늘 화면(amount 1)에서는 그리지 않는다 — 오늘 시간표는 제 바탕을 따로 가진다.
+    struct GrowingSurface: View, Animatable {
+        var amount: CGFloat
+        let sides: Bool
+
+        var animatableData: CGFloat {
+            get { amount }
+            set { amount = newValue }
+        }
+
+        var body: some View {
+            GeometryReader { geo in
+                let m = min(max(amount, 0), 1)
+                let width = max(1, geo.size.width)
+                let day = DayWeekExpansion.dayRect(in: width, sides: sides)
+                let full = day.w / width
+                let scale = pow(full, m)
+                let along = abs(full - 1) < 0.001 ? m : (scale - 1) / (full - 1)
+                DashboardSurface()
+                    .frame(width: width * scale, height: geo.size.height)
+                    .offset(x: day.x * along)
+                    .opacity(m < 0.999 ? 1 : 0)
+            }
+            .allowsHitTesting(false)
+            .accessibilityHidden(true)
+        }
     }
 
     /// **한 판을 다른 자리에 겹치도록 가로로 늘이고 줄인다.** amount 0 이면 제자리, 1 이면

@@ -372,6 +372,37 @@ final class TimeAdvisorTests: XCTestCase {
         XCTAssertTrue(TimeAdvisor.proposals(items: items, fixedBusy: [.thu: sleep], openDays: [.thu], history: []).isEmpty)
     }
 
+    func testCompactionClosesCrumbsBetweenBlocks() {
+        // 9–10 · 10:30–11:30 · 12–13 — 사이사이 30분 틈 둘은 쓸 데가 없다.
+        // 하나를 옆에 붙이면 버려지던 30분이 뒤의 빈 시간에 붙어 쓸 수 있게 된다.
+        let items = [
+            TimeAdvisor.Item(id: "a", title: "가", day: .thu, startHour: 9, band: .morning, duration: 1),
+            TimeAdvisor.Item(id: "b", title: "나", day: .thu, startHour: 10.5, band: .morning, duration: 1),
+            TimeAdvisor.Item(id: "c", title: "다", day: .thu, startHour: 12, band: .afternoon, duration: 1),
+        ]
+        let out = TimeAdvisor.proposals(items: items, fixedBusy: [.thu: sleep], openDays: [.thu], history: [])
+        XCTAssertFalse(out.isEmpty)
+        XCTAssertTrue(out.allSatisfy { if case .compact = $0.reason { true } else { false } })
+        // 제안을 다 받아들이면 06–23시 안에 한 시간이 안 되는 틈이 남지 않는다.
+        var placed = Dictionary(uniqueKeysWithValues: items.map { ($0.id, $0.startHour) })
+        for p in out { placed[p.id] = p.toStart }
+        let busy = sleep + placed.values.map { ($0, $0 + 1) }
+        let crumbs = TimeAdvisor.gaps(busy: busy)
+            .map { (max($0.0, 6), min($0.1, 23)) }
+            .filter { $0.1 - $0.0 > 1e-6 && $0.1 - $0.0 < TimeAdvisor.crumb }
+        XCTAssertTrue(crumbs.isEmpty, "남은 틈: \(crumbs)")
+    }
+
+    func testCompactionLeavesAnUnfragmentedDayAlone() {
+        // 블록 사이에 틈이 없으면 옮겨도 쓸 수 있는 시간은 같다 — 제안하지 않는다.
+        let items = [
+            TimeAdvisor.Item(id: "a", title: "가", day: .thu, startHour: 9, band: .morning, duration: 1),
+            TimeAdvisor.Item(id: "b", title: "나", day: .thu, startHour: 10, band: .morning, duration: 1),
+            TimeAdvisor.Item(id: "c", title: "다", day: .thu, startHour: 15, band: .afternoon, duration: 2),
+        ]
+        XCTAssertTrue(TimeAdvisor.proposals(items: items, fixedBusy: [.thu: sleep], openDays: [.thu], history: []).isEmpty)
+    }
+
     func testProposalsNeverLandInThePast() {
         let items = [TimeAdvisor.Item(id: "a", title: "코딩", day: .thu, startHour: -1, band: .morning, duration: 1)]
         let out = TimeAdvisor.proposals(items: items, fixedBusy: [.thu: sleep], openDays: [.thu],

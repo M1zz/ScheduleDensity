@@ -48,15 +48,21 @@ final class WeekBlocksUITests: XCTestCase {
         let window = app.windows.firstMatch
         XCTAssertTrue(window.waitForExistence(timeout: 10))
 
+        // 넘기기 · 회고 · 일정 조정 제안은 주간에만 선다. 앱은 지난번에 닫은 화면(오늘 하루일 수 있다)으로
+        // 켜지므로 먼저 주간(⌘2)을 연다.
+        app.typeKey("2", modifierFlags: .command)
+
         // 주 넘기기 — 화살표 단추에 단 이름(지난주·다음 주)으로 찾는다.
-        // 마지막에 본 보기(일간 · 주간)로 켜지므로 어느 쪽 이름이든 찾는다.
         let next = app.buttons.matching(NSPredicate(format: "label IN %@", ["다음 주", "다음 날"])).firstMatch
         XCTAssertTrue(next.waitForExistence(timeout: 5))
         next.click()
         app.buttons.matching(NSPredicate(format: "label IN %@", ["지난주", "전날"])).firstMatch.click()
 
-        // 회고 — 툴바에서 열고 닫는다.
-        let reflection = app.toolbars.buttons["회고"]
+        // 회고 — 도구 막대의 '더 보기' 메뉴에서 열고 닫는다.
+        let more = app.toolbars.menuButtons.firstMatch
+        XCTAssertTrue(more.waitForExistence(timeout: 5))
+        more.click()
+        let reflection = app.menuItems["회고"]
         XCTAssertTrue(reflection.waitForExistence(timeout: 5))
         reflection.click()
         XCTAssertTrue(app.sheets.firstMatch.waitForExistence(timeout: 5))

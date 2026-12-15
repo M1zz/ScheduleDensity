@@ -583,12 +583,14 @@ struct TimerPill: View {
                 Image(systemName: icon)
                 Text(title)
                     .lineLimit(1)
-                    .frame(maxWidth: 160)
                 value()
                     .monospacedDigit()
                     .contentTransition(.numericText())
             }
             .foregroundStyle(tint)
+            // 도구 막대가 칸을 좁히면 이름과 남은 시간이 '…'으로 잘렸다 — 제 길이를 그대로 받는다
+            // (사용자 의견, 2026-12-15). 도구 막대 단추를 줄여 자리는 넉넉하다.
+            .fixedSize()
         }
         .help("타이머 창 열기 (⇧⌘R)")
         .accessibilityLabel(Text("타이머"))

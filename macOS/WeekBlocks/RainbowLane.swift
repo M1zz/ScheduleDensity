@@ -68,6 +68,14 @@ struct RainbowEventEditor: View {
             Text(event == nil ? "장기 플랜 추가" : "장기 플랜 고치기")
                 .font(.title2.bold())
 
+            // 이 플랜이 달력 위에 어떻게 서는지 — 고르는 대로 바로 바뀐다 (→ PlanPreviewCalendar).
+            PlanPreviewCalendar(start: start, end: end, isInfinite: isInfinite,
+                                weekdays: weekdays, repeatWeeks: repeatWeeks,
+                                pattern: event?.weeklyPattern,
+                                sessionDates: sessions.map { RainbowEvent.day($0.date) },
+                                excluded: event?.excludedDates ?? [],
+                                colorHex: colorHex)
+
             Form {
                 TextField("제목", text: $title)
                 if !sessions.isEmpty {

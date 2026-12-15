@@ -79,6 +79,8 @@ struct DayTimeAnalysisView: View {
                         }
                         if !day.pickups.isEmpty { pickupSection }
                         if !day.unplaced.isEmpty { overflow }
+                        // 남는 시간은 하루를 다 본 **맨 아래**에 (맥과 같은 자리) — 위에 있을 때는 시계보다 먼저 숫자가 읽혔다.
+                        if day.isAvailable { freePill }
                         // 점선 알약이 선 날에만 그 뜻을 적는다.
                         if day.isAvailable, day.segments.contains(where: { $0.isFlexible }) { footnote }
                     }
@@ -115,10 +117,8 @@ struct DayTimeAnalysisView: View {
                     .accessibilityLabel(hideSleep ? "수면 시간 펴기" : "수면 시간 접기")
                     .accessibilityInputLabels([Text(hideSleep ? "수면 시간 펴기" : "수면 시간 접기"), Text("수면")])
                 }
+                // '오늘' 단추는 뺐다 (맥과 같은 정리) — 앱으로 돌아오면 오늘로 오고(→ DayTab), 머리말의 요일을 눌러도 오늘로.
                 ToolbarItemGroup(placement: .navigationBarTrailing) {
-                    if !isToday {
-                        Button("오늘") { onStep(0) }
-                    }
                     Button { onStep(-1) } label: { Image(systemName: "chevron.backward") }
                         .accessibilityLabel("전날")
                         .accessibilityInputLabels([Text("전날"), Text("이전")])
@@ -167,6 +167,10 @@ struct DayTimeAnalysisView: View {
                 Text(formatWeekday(date))
                     .scaledFont(size: 20, weight: .bold, design: .rounded)
                     .foregroundStyle(isToday ? Color.red : .primary)
+                    // 다른 날을 보고 있으면 요일을 눌러 오늘로 돌아온다 ('오늘' 단추 대신).
+                    .onTapGesture { if !isToday { onStep(0) } }
+                    .accessibilityAddTraits(isToday ? [] : .isButton)
+                    .accessibilityHint(isToday ? Text(verbatim: "") : Text("오늘로 돌아갑니다"))
                 if isToday {
                     Text("오늘")
                         .scaledFont(size: 11, weight: .bold, design: .rounded)
@@ -177,14 +181,18 @@ struct DayTimeAnalysisView: View {
                 }
                 Spacer()
             }
-
-            // 숫자는 표의 칸이 아니라 말랑한 알약 한마디로 읽힌다 (맥의 '남은 시간' 알약과 같은 결).
-            // 하루에 못 들어간 것이 있으면 빨강 — 맥의 '남은 시간' 알약과 같은 규칙.
-            // 차 있는 시간 · 가동률은 이 숫자를 뒤집어 말한 것이라 알약은 이것 하나만 둔다.
-            statPill(icon: day.isOverbooked ? "exclamationmark.circle.fill" : "hourglass",
-                     label: String(localized: "남는 시간"), value: formatHours(day.freeHours),
-                     tint: day.isOverbooked ? .red : (day.freeHours < 1 ? .orange : .accentColor))
         }
+    }
+
+    // 숫자는 표의 칸이 아니라 말랑한 알약 한마디로 읽힌다 (맥의 '남은 시간' 알약과 같은 결).
+    // 하루에 못 들어간 것이 있으면 빨강 — 맥의 '남은 시간' 알약과 같은 규칙.
+    // 차 있는 시간 · 가동률은 이 숫자를 뒤집어 말한 것이라 알약은 이것 하나만 둔다.
+    private var freePill: some View {
+        statPill(icon: day.isOverbooked ? "exclamationmark.circle.fill" : "hourglass",
+                 label: String(localized: "남는 시간"), value: formatHours(day.freeHours),
+                 tint: day.isOverbooked ? .red : (day.freeHours < 1 ? .orange : .accentColor))
+            .frame(maxWidth: .infinity, alignment: .center)
+            .padding(.top, 4)
     }
 
     private func statPill(icon: String, label: String, value: String, tint: Color) -> some View {

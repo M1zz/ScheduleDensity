@@ -73,20 +73,8 @@ struct TimelineDensityView: View {
     }
 
     var body: some View {
+        // '오늘' 단추는 뺐다 (맥과 같은 정리, 2026-12-16) — 열 때 오늘로 스크롤하고, 위에 단추가 늘수록 무엇을 누를지 흐려진다.
         mainContent
-            .toolbar {
-                ToolbarItem(placement: .navigationBarLeading) {
-                    Button(action: {
-                        scrollToToday()
-                    }) {
-                        HStack(spacing: 4) {
-                            Image(systemName: "calendar")
-                            Text("오늘")
-                        }
-                    }
-                    .accessibilityInputLabels([Text("오늘"), Text("오늘로 가기")])
-                }
-            }
             .task {
                 // task를 사용하여 비동기로 데이터 로드
                 refreshData()

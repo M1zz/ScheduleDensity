@@ -67,6 +67,8 @@ enum TimeAdvisor {
         case overlap(with: String?)
         /// 그날이 꽉 찼다.
         case overloaded(DayOfWeek)
+        /// 흩어진 빈 시간을 모은다 — 쓸 수 있는 빈 시간(한 시간 넘게 이어진 것)이 `gained`시간 늘어난다.
+        case compact(gained: Double)
 
         var text: String {
             switch self {
@@ -78,6 +80,8 @@ enum TimeAdvisor {
                 if let other { String(localized: "‘\(other)’와 시간이 겹칩니다.") }
                 else { String(localized: "루틴 시간과 겹칩니다.") }
             case .overloaded(let day): String(localized: "\(day.longLabel)이 꽉 찼습니다. 여유 있는 날로 나눕니다.")
+            case .compact(let gained):
+                String(localized: "흩어진 빈 시간을 모읍니다. 쓸 수 있는 빈 시간이 \(TimeAdvisor.hoursText(gained)) 늘어납니다.")
             }
         }
 
@@ -88,6 +92,7 @@ enum TimeAdvisor {
             case .open: "clock"
             case .overlap: "rectangle.on.rectangle.angled"
             case .overloaded: "exclamationmark.triangle.fill"
+            case .compact: "rectangle.compress.vertical"
             }
         }
     }
@@ -241,6 +246,12 @@ enum TimeAdvisor {
         return nil
     }
 
+    /// "1시간 30분" · "1 hr, 30 min" — 언어마다 맞는 꼴로.
+    static func hoursText(_ hours: Double) -> String {
+        Duration.seconds((hours * 3600).rounded())
+            .formatted(.units(allowed: [.hours, .minutes], width: .abbreviated))
+    }
+
     private static func quarterUp(_ h: Double) -> Double { (h * 4 - 1e-6).rounded(.up) / 4 }
     private static func quarterDown(_ h: Double) -> Double { (h * 4 + 1e-6).rounded(.down) / 4 }
 
@@ -272,6 +283,9 @@ enum TimeAdvisor {
 
     /// 하루가 이만큼 넘게 차면 꽉 찬 것으로 본다. 예상 못한 일 하나에 그날 전체가 밀린다 (아이폰의 목표선과 같다).
     static let fullLoad = 0.8
+
+    /// 이보다 짧은 빈 틈은 쓰기 어렵다 — 일 하나 시작했다 끊기기 좋은 길이다 (→ 조각 모음).
+    static let crumb = 1.0
 
     /// 이번 주에 세워 둔 것을 훑어 옮기면 나은 것을 고른다.
     ///
@@ -387,7 +401,72 @@ enum TimeAdvisor {
             }
         }
 
-        // 3) 안 맞는 시간.
+        // 3) 흩어진 빈 시간 모으기 — **메모리 조각 모음(compaction)과 같은 셈.**
+        //    하루를 메모리로 본다: 루틴 · 끼니 · 옮기지 않는 블록은 못 움직이는 칸, 계획 블록은 옮길 수 있는 칸,
+        //    빈 시간은 남은 메모리다. 빈 시간이 30분 · 40분씩 흩어져 있으면 합은 넉넉해도 한 시간짜리 일 하나
+        //    들어갈 자리가 없다 — 메모리의 외부 단편화와 같다.
+        //    한 시간이 안 되는 틈(→ crumb)은 버려지는 시간으로 본다. 그보다 긴 빈 시간만 '쓸 수 있는 빈 시간'이다.
+        //    옮길 수 있는 블록을 **가장 꼭 맞는 빈 구멍(best-fit)**에, 앞이나 뒤 일정에 **붙여서** 다시 놓아 본다.
+        //    그래서 쓸 수 있는 빈 시간이 30분 이상 늘어나는 것만 — 그중 가장 많이 늘리는 것부터 — 권한다.
+        //    틈이 없는 날의 블록은 그대로 둔다: 오후 두 시 일 하나를 아침으로 몰아도 쓸 수 있는 시간은 같다.
+        //    한 번 옮기면 그다음 판에서 다시 셈한다 (하루에 세 번까지).
+        /// 하루의 빈 구간 — 깨어 있는 때(06–23시) 안에서, 오늘이면 지금부터.
+        func freeGaps(on day: DayOfWeek, busy: [(Double, Double)]) -> [(Double, Double)] {
+            let low = max(6, notBefore(day)), high = 23.0
+            return gaps(busy: busy).compactMap { g in
+                let s = max(g.0, low), e = min(g.1, high)
+                return e > s + 1e-6 ? (s, e) : nil
+            }
+        }
+
+        /// 쓸 수 있는 빈 시간의 합 — 한 시간 넘게 이어진 빈 구간만 센다.
+        func usable(_ gaps: [(Double, Double)]) -> Double {
+            gaps.map { $0.1 - $0.0 }.filter { $0 >= crumb - 1e-6 }.reduce(0, +)
+        }
+
+        /// 이날 한 블록을 옮겨 쓸 수 있는 빈 시간을 가장 많이 늘리는 자리.
+        func bestCompaction(on day: DayOfWeek) -> (index: Int, start: Double, gained: Double)? {
+            let before = usable(freeGaps(on: day, busy: busy(on: day, excluding: "")))
+            var best: (index: Int, start: Double, gained: Double, hole: Double, shift: Double)?
+            for i in state.indices {
+                let item = state[i]
+                guard item.day == day, item.isTimed, !item.locked, !moved.contains(item.id),
+                      item.startHour >= notBefore(day) else { continue }
+                let pref = preference(title: item.title, history: history)
+                let others = busy(on: day, excluding: item.id)
+                for hole in freeGaps(on: day, busy: others) where hole.1 - hole.0 >= item.duration - 1e-6 {
+                    // 구멍의 앞 끝에 붙이거나 뒤 끝에 붙인다 — 빈 시간을 쪼개는 한가운데에는 놓지 않는다.
+                    for start in [quarterUp(hole.0), quarterDown(hole.1 - item.duration)] {
+                        guard start >= hole.0 - 1e-6, start + item.duration <= hole.1 + 1e-6,
+                              abs(start - item.startHour) > 0.01,
+                              !pref.weakBands.contains(TimeBand.containing(start)) else { continue }
+                        let after = usable(freeGaps(on: day, busy: others + [(start, start + item.duration)]))
+                        let gained = after - before
+                        guard gained >= 0.5 - 1e-6 else { continue }
+                        let holeSize = hole.1 - hole.0
+                        let shift = abs(start - item.startHour)
+                        // 많이 늘리는 것 → 꼭 맞는 구멍(best-fit) → 조금 움직이는 것.
+                        if let b = best {
+                            let better = gained > b.gained + 1e-6
+                                || (abs(gained - b.gained) < 1e-6
+                                    && (holeSize < b.hole - 1e-6 || (abs(holeSize - b.hole) < 1e-6 && shift < b.shift)))
+                            if !better { continue }
+                        }
+                        best = (i, start, gained, holeSize, shift)
+                    }
+                }
+            }
+            return best.map { ($0.index, $0.start, $0.gained) }
+        }
+
+        for day in openDays where out.count < limit {
+            for _ in 0..<3 where out.count < limit {
+                guard let best = bestCompaction(on: day) else { break }
+                propose(best.index, toDay: day, toStart: best.start, reason: .compact(gained: best.gained))
+            }
+        }
+
+        // 4) 안 맞는 시간.
         for i in state.indices where !state[i].locked && !moved.contains(state[i].id) && out.count < limit {
             let item = state[i]
             let pref = preference(title: item.title, history: history)

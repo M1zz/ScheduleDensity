@@ -96,6 +96,10 @@ struct TodoView: View {
     /// 고른 볼륨으로 낸 제안 — "이때 하면 어때요?" 와 블록 그림 (→ VolumeSuggestionCard).
     @State private var volumeOffer: VolumeOffer?
     @State private var showingSettings = false
+    @State private var showingLongPlans = false
+    @State private var showingAdvice = false
+    /// 옮기면 나은 블록 수 — 있을 때만 위에 배지 단추가 선다 (→ WeekBlocksStore.scheduleAdvice).
+    @State private var adviceCount = 0
 
     private let cal = Calendar(identifier: .iso8601)
     private var weekStart: Date { .currentWeekStart }
@@ -204,31 +208,35 @@ struct TodoView: View {
                         .accessibilityInputLabels([Text("모든 기능"), Text("모든 기능 열기")])
                     }
                 } else if visibleTab == .mine {
-                    ToolbarItem(placement: .topBarLeading) {
-                        // 장부는 **누구에게나 열린다.** 최근 2주는 무료고, 그보다 거슬러
-                        // 올라갈 때 잠긴다 (→ WeekLedgerView). 문을 통째로 잠가 두면
-                        // 무엇을 사는지 모른 채 값을 내라는 말이 된다.
-                        Button {
-                            showingLedger = true
-                        } label: {
-                            Image(systemName: "list.clipboard")
-                        }
-                        .accessibilityLabel("이번 주 결산")
-                        // 음성 제어로 부를 이름. 아이콘만 있는 단추라 화면에 적힌 글자가 없다.
-                        .accessibilityInputLabels([Text("이번 주 결산"), Text("결산"), Text("장부")])
-                    }
+                    // 맥과 같은 정리 (2026-12-16): 위에는 자주 누르는 것(무지개 · 추가)만, 나머지는 '⋯' 하나에.
+                    ToolbarItem(placement: .topBarLeading) { moreMenu }
                 }
                 if visibleTab == .family {
                     ToolbarItem(placement: .topBarTrailing) { familyShareMenu }
                 }
                 // 상태를 보는 그림(무지개)은 늘 떠 있지 않다 — 보고 싶을 때 여기서 연다.
                 if focusStart == nil, visibleTab == .mine {
-                    ToolbarItem(placement: .topBarLeading) {
-                        Button { showingSettings = true } label: {
-                            Image(systemName: "gearshape")
+                    // 옮기면 나은 것이 **있을 때만** 배지와 함께 선다. 없으면 '⋯' 안에.
+                    if adviceCount > 0 {
+                        ToolbarItem(placement: .topBarTrailing) {
+                            Button { showingAdvice = true } label: {
+                                Image(systemName: "arrow.left.arrow.right")
+                                    .overlay(alignment: .topTrailing) {
+                                        Text(verbatim: "\(adviceCount)")
+                                            .font(.system(size: 11, weight: .bold, design: .rounded))
+                                            .monospacedDigit()
+                                            .foregroundStyle(.white)
+                                            .padding(.horizontal, 4)
+                                            .frame(minWidth: 16, minHeight: 16)
+                                            .background(Color.orange, in: Capsule())
+                                            .offset(x: 9, y: -8)
+                                            .accessibilityHidden(true)
+                                    }
+                            }
+                            .accessibilityLabel("일정 조정 제안")
+                            .accessibilityValue(Text("\(adviceCount)개"))
+                            .accessibilityInputLabels([Text("일정 조정 제안"), Text("조정 제안")])
                         }
-                        .accessibilityLabel("설정")
-                        .accessibilityInputLabels([Text("설정")])
                     }
                     ToolbarItem(placement: .topBarTrailing) {
                         Button {
@@ -273,6 +281,34 @@ struct TodoView: View {
         }
     }
 
+    /// '⋯' — 가끔 여는 것들. 맥 '무지개 공방'의 '더 보기'와 같은 차례.
+    private var moreMenu: some View {
+        Menu {
+            Button { showingLongPlans = true } label: {
+                Label("장기 플랜", systemImage: "calendar")
+            }
+            Button { showingAdvice = true } label: {
+                Label("일정 조정 제안", systemImage: "arrow.left.arrow.right")
+            }
+            Button { showingLedger = true } label: {
+                // 장부는 **누구에게나 열린다.** 최근 2주는 무료고, 그보다 거슬러 올라갈 때 잠긴다 (→ WeekLedgerView).
+                Label("이번 주 결산", systemImage: "list.clipboard")
+            }
+            Divider()
+            Button { showingSettings = true } label: {
+                Label("설정", systemImage: "gearshape")
+            }
+        } label: {
+            Image(systemName: "ellipsis.circle")
+        }
+        .accessibilityLabel("더 보기")
+        .accessibilityInputLabels([Text("더 보기"), Text("메뉴")])
+    }
+
+    private func refreshAdviceCount() {
+        adviceCount = WeekBlocksStore.shared.scheduleAdvice().proposals.count
+    }
+
     /// 목록 위에 뜨는 것들: 장부 시트 · 지우기 물음 · 알림 · 밀어 넣는 상세 · 접힘 따라가기.
     /// 생명주기(`.task` · `onChange` · 알림)는 `body` 에 둔다. 한 사슬이면 타입 검사가 0.9초 걸렸다.
     private var presentedList: some View {
@@ -285,6 +321,17 @@ struct TodoView: View {
                 SettingsView(viewModel: schedule)
             }
         }
+        .sheet(isPresented: $showingLongPlans) {
+            if let schedule = TodoEventBridge.shared.scheduleModel {
+                LongPlanOverview(viewModel: schedule)
+            }
+        }
+        .sheet(isPresented: $showingAdvice, onDismiss: refreshAdviceCount) {
+            ScheduleAdviceSheet()
+        }
+        .onAppear(perform: refreshAdviceCount)
+        .onReceive(NotificationCenter.default.publisher(for: .weekBlocksPlanDidChange)) { _ in refreshAdviceCount() }
+        .onChange(of: scenePhase) { _, phase in if phase == .active { refreshAdviceCount() } }
         .confirmsTodoDeletion($deletionRequest)
         .sheet(item: $planTarget, onDismiss: { withAnimation { refreshPeriods() } }) { target in
             if let schedule = TodoEventBridge.shared.scheduleModel {

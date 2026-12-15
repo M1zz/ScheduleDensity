@@ -115,16 +115,19 @@ struct DayScheduleView: View {
     enum Part {
         /// 머리와 시간표를 함께.
         case whole
-        /// 머리만 — 남은 시간 · 종일 · 장기 플랜.
+        /// 머리만 — 종일 · 장기 플랜. (남은 시간은 발치에 → foot)
         case head
         /// 시간표만. 스크롤은 바깥이 한다.
         case track
         /// 왼쪽 시각 글씨 한 줄만 — 한 주 판의 공통 축. 오늘이면 지금 시각 알약도.
         case axis
+        /// 발치만 — 남은 시간. 한 주 판은 일곱 날의 발치를 맨 아래 한 줄에 모은다.
+        case foot
     }
 
     /// 공통 축의 폭.
-    static let axisWidth: CGFloat = 40
+    /// 지금 시각 알약("00:27")이 통째로 들어가는 폭 — 40 이었을 때 알약이 판 왼쪽 밖으로 잘렸다.
+    static let axisWidth: CGFloat = 52
 
     /// 무대(배경)인가 — **루틴은 모두 무대, 계획 블록만 할 일이다.**
     /// 끼니도 '하루 세 번'짜리 목표 루틴으로 만들어져 있어, 고정 · 목표로 가르면 식사가 할 일 카드로 섰다.
@@ -279,12 +282,16 @@ struct DayScheduleView: View {
                 timeline(segs)
             } else if part == .head {
                 EmptyView()
+            } else if part == .foot {
+                freePill(free: free, overbooked: overbooked)
             } else if panelsTimeline {
-                // 테두리는 시간표에만 — 머리(남은 시간 · 장기 플랜)는 판 밖 위에 선다.
+                // 테두리는 시간표에만 — 머리(종일 · 장기 플랜)는 판 밖 위에, 남은 시간은 판 밖 아래에 선다.
                 wholeTimeline(segs)
                     .dashboardPanel(padding: 14)
+                freePill(free: free, overbooked: overbooked)
             } else {
                 wholeTimeline(segs)
+                freePill(free: free, overbooked: overbooked)
             }
         }
         .onAppear {
@@ -349,21 +356,7 @@ struct DayScheduleView: View {
     private func header(free: Double, overbooked: Bool) -> some View {
         HStack(alignment: .center, spacing: 10) {
             // 어느 날인지는 위 날짜 줄과 요일 띠가 말한다.
-            // 남은 시간은 말랑한 알약 하나 — 숫자가 표의 칸이 아니라 한마디로 읽힌다.
-            HStack(spacing: 4) {
-                Image(systemName: overbooked ? "exclamationmark.circle.fill" : "hourglass")
-                    .font(.system(size: 10, weight: .bold))
-                Text("남은 시간 \(fmtHours(free))h")
-                    .font(.system(size: 12, weight: .semibold, design: .rounded))
-                    .monospacedDigit()
-                    .contentTransition(.numericText())
-            }
-            .foregroundStyle(overbooked ? Color.red : Color.accentColor)
-            .padding(.horizontal, 9)
-            .padding(.vertical, 4)
-            .background((overbooked ? Color.red : Color.accentColor).opacity(0.12), in: Capsule())
-            .animation(Motion.number, value: free)
-
+            // 남은 시간은 시간표 맨 아래에 선다 (→ freePill, 사용자 의견 2026-12-15).
             hiddenChip
 
             if part == .whole, !plans.isEmpty {
@@ -378,6 +371,24 @@ struct DayScheduleView: View {
             // '블록 추가' 단추는 두지 않는다 — 요일에 일을 올리는 건 주간이 하는 일이다.
             // 여기서는 이미 올린 것을 실제로 한 시각으로 옮기는 것까지만 한다.
         }
+    }
+
+    /// **남은 시간** — 말랑한 알약 하나. 숫자가 표의 칸이 아니라 한마디로 읽힌다.
+    /// 하루를 다 내려다본 끝, 시간표 **맨 아래**에 선다 — 위는 무엇을 하는지, 아래는 그러고 얼마가 남는지.
+    private func freePill(free: Double, overbooked: Bool) -> some View {
+        HStack(spacing: 4) {
+            Image(systemName: overbooked ? "exclamationmark.circle.fill" : "hourglass")
+                .font(.system(size: 10, weight: .bold))
+            Text("남은 시간 \(fmtHours(free))h")
+                .font(.system(size: 12, weight: .semibold, design: .rounded))
+                .monospacedDigit()
+                .contentTransition(.numericText())
+        }
+        .foregroundStyle(overbooked ? Color.red : Color.accentColor)
+        .padding(.horizontal, 9)
+        .padding(.vertical, 4)
+        .background((overbooked ? Color.red : Color.accentColor).opacity(0.12), in: Capsule())
+        .animation(Motion.number, value: free)
     }
 
     /// **종일.** 시간을 차지하지 않는 블록은 자 위가 아니라 머리 밑 한 줄에 선다 (→ PlanBlock.isAllDay).
@@ -1477,6 +1488,7 @@ struct DayScheduleView: View {
                         .lineLimit(1)
                         .fixedSize()
                         .frame(width: gutter - 10, alignment: .trailing)
+                        .opacity(isUnderNowPill(h) ? 0 : 1)
                     }
                     Rectangle()
                         .fill(Color.secondary.opacity(0.07))
@@ -1492,6 +1504,14 @@ struct DayScheduleView: View {
         .allowsHitTesting(false)
     }
 
+    /// 정시 글씨가 지금 시각 알약 밑에 깔리는가 — 그러면 그 글씨는 감춘다. 둘이 겹쳐 '00:00' 위에
+    /// '00:27'이 반쯤 걸쳐 보였다. 달력 앱들이 하는 대로 알약이 그 자리를 차지한다. (분마다 다시 그린다 → minuteTick)
+    private func isUnderNowPill(_ hour: Int) -> Bool {
+        _ = minuteTick
+        guard isToday else { return false }
+        return abs(Double(hour) - DayTimelineRow.hourOfDay(Date())) < 0.3
+    }
+
     /// 한 주 판의 공통 축 — 시각 글씨와 (오늘이면) 지금 시각 알약. 높이는 시간표와 같다.
     private var axisLabels: some View {
         let lo = Int(window.start.rounded(.up)), hi = Int(window.end.rounded(.down))
@@ -1503,6 +1523,7 @@ struct DayScheduleView: View {
                     .foregroundStyle(Color.secondaryText)
                     .lineLimit(1)
                     .fixedSize()
+                    .opacity(isUnderNowPill(h) ? 0 : 1)
                     .offset(y: min(max(0, y(Double(h)) - 6), max(0, y(window.end) - 12)))
             }
             if isToday {

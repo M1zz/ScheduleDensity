@@ -116,7 +116,7 @@ struct ScheduleAdviceView: View {
     private func tint(_ reason: TimeAdvisor.Reason) -> Color {
         switch reason {
         case .overlap, .overloaded: .orange
-        case .habit, .kind, .open: .accentColor
+        case .habit, .kind, .open, .compact: .accentColor
         }
     }
 

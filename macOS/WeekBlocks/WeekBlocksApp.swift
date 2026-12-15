@@ -123,7 +123,7 @@ struct WeekBlocksApp: App {
             }
         }
         .modelContainer(container)
-        .defaultSize(width: 1080, height: 760)
+        .defaultSize(width: 1150, height: 760)
         .windowResizability(.contentMinSize)
         .commands {
             CommandGroup(replacing: .newItem) { }

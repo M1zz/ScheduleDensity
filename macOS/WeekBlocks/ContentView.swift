@@ -97,6 +97,12 @@ struct ContentView: View {
     @State private var weekForward = true
 
     /// 무지개(겹친 무지개 일정의 밀도)를 펼쳐 두었는가. 타이머 옆 단추로 여닫고, 상태를 기억한다.
+    /// 장기 플랜 요약 달력 창 (→ LongPlanSheet). '더 보기' ▸ 장기 플랜 또는 ⌘3.
+    /// 예전에는 주간 맨 위에 판이 펴지는 켜고 끄는 스위치였는데, 메뉴에서 켜면 무엇이 달라졌는지 보이지 않았다
+    /// (사용자 의견, 2026-12-15) — 누르면 창이 뜨는 단추로 바꿨다.
+    @State private var showingLongPlans = false
+    /// 무지개 — 앞으로 여덟 주의 일정 포화도 (→ RainbowDensityView). 도구 막대 타이머 왼쪽 단추(⌘4)로 여닫는다.
+    /// 켜면 주간 화면 맨 위가 펴져 내려오며 무지개가 서고, 다시 누르면 말려 올라간다. 마지막 상태를 기억한다.
     @AppStorage("showsRainbow") private var showsRainbow = false
     /// **창은 할 일 목록 하나로 시작한다.** 시간표 · 요일 칸 · 무지개 같은 상태 그림은
     /// 도구 막대의 '계획 보기'로 열 때만 선다 (아이폰의 무지개 단추와 같은 생각).
@@ -116,7 +122,14 @@ struct ContentView: View {
     /// 마지막으로 보던 자리. 앱을 다시 켜도 하던 일을 이어서 한다.
     @AppStorage("weekLens") private var weekLensRaw = WeekLens.plan.rawValue
     /// 시간축은 일간·타이머와 함께 열린다 (→ FeatureLevel.views). 그 전에는 블록 칸만.
-    private var weekLens: WeekLens { level < .views ? .plan : (WeekLens(rawValue: weekLensRaw) ?? .plan) }
+    private var weekLens: WeekLens {
+        guard Self.showsLensPicker, level >= .views else { return .plan }
+        return WeekLens(rawValue: weekLensRaw) ?? .plan
+    }
+    /// '블록으로 보기 · 시간축으로 보기' 고르개. 지금은 숨긴다 — 도구 막대에 고르개가 겹겹이 서서 조잡했고
+    /// (사용자 의견, 2026-12-15), 한 주의 시각은 주간 맨 위의 세로 시간표 일곱 칸이 이미 보여 준다.
+    /// 그래서 한 주는 늘 블록 칸이다. 되살릴 때 여기 하나만 바꾼다.
+    private static let showsLensPicker = false
 
     /// 하루를 볼까, 한 주를 볼까. 마지막으로 보던 쪽으로 다시 켠다.
     @AppStorage("calendarScope") private var scopeRaw = CalendarScope.week.rawValue
@@ -199,6 +212,12 @@ struct ContentView: View {
         ScrollViewReader { scrollProxy in
         ScrollView {
             VStack(alignment: .leading, spacing: 22) {
+                // **무지개** — 켜면 주간 맨 위가 위에서부터 펴져 내려오며 선다(.unroll), 끄면 말려 올라간다.
+                // 한 주 판이 창 높이를 다 쓰므로 그 아래가 아니라 위에 둔다 — 아래에 두면 켜도 보이지 않았다.
+                if showsRainbow, showsBoard, scope == .week, level == .all {
+                    rainbowPanel
+                        .transition(reduceMotion ? .opacity : .unroll)
+                }
                 // 오늘 하루와 계획은 **겹쳐 세운다** — 바뀌는 동안 위아래로 나란히 서지 않고,
                 // 하루가 양옆으로 주욱 늘어나 한 주가 되고, 닫으면 한 주가 하루 자리로 오므라든다 (→ DayWeekExpansion).
                 ZStack(alignment: .topLeading) {
@@ -206,12 +225,19 @@ struct ContentView: View {
                 // 계획 보기를 켜는 순간 새로 만들면 그동안 화면이 멈춰 펼침이 보이지 않았다 —
                 // 이미 선 판을 늘였다 줄이기만 한다 (→ DayWeekExpansion.Zoom).
                 if scope == .week || !showsBoard {
+                    // 바탕은 하나의 도형이 하루 자리에서 판 전체로 커진다 (→ DayWeekExpansion.GrowingSurface).
+                    // 위아래로는 움직이지 않는다 — 한 주 판을 '지금' 줄에 맞춰 위아래로 옮겼더니
+                    // 다른 페이지가 위에서 내려오는 것처럼 보였다 (사용자 의견, 2026-12-15).
+                    if !reduceMotion {
+                        DayWeekExpansion.GrowingSurface(amount: showsBoard && scope == .week ? 0 : 1,
+                                                        sides: showsDaySides)
+                            .containerRelativeFrame(.vertical) { height, _ in max(420, height - 36) }
+                    }
                     weekTimelines
                         .containerRelativeFrame(.vertical) { height, _ in max(420, height - 36) }
                         .modifier(DayWeekExpansion.Zoom(amount: showsBoard && scope == .week ? 0 : 1,
                                                         sides: showsDaySides,
                                                         isWeek: true,
-                                                        lift: -dayWeekAlignment.dayToWeek,
                                                         fadesOnly: reduceMotion))
                         .allowsHitTesting(showsBoard)
                         .accessibilityHidden(!showsBoard)
@@ -221,12 +247,12 @@ struct ContentView: View {
                     // **매일 여는 사람 눈에는 오늘 하나만 — 오늘 하루의 시간표.**
                     // 오늘의 계획 · 할 일은 '할 일' 단추로 옆에 펼친다 (→ showsDaySides).
                     // 한 주가 얼마나 찼는지, 내일이 비었는지 같은 그림은 여기 두지 않는다 —
-                    // '계획 보기'(⌘B)로 원할 때 연다 (사용자 의견, 2026-12-14).
+                    // 도구 막대의 '주간'(⌘2 · ⌘B)으로 원할 때 연다 (사용자 의견, 2026-12-14).
                     // 하루와 할 일 두 판이면 1100, 하루만이면 720 — 넓은 창에서 줄이 끝없이 늘어나지 않게.
                     // 높이는 창에 맞춘다 (바깥 여백 36 을 뺀다) — 창은 스크롤되지 않고 하루만 판 안에서.
                     todayBoard
                         .containerRelativeFrame(.vertical) { height, _ in max(420, height - 36) }
-                        .transition(reduceMotion ? .opacity : DayWeekExpansion.today(sides: showsDaySides, lift: dayWeekAlignment.dayToWeek))
+                        .transition(reduceMotion ? .opacity : DayWeekExpansion.today(sides: showsDaySides, lift: 0))
                 }
                 }
                 if showsBoard {
@@ -240,10 +266,6 @@ struct ContentView: View {
                         withAnimation(Motion.banner) { featureStage.justUnlocked = nil }
                     }
                     .transition(.scale(scale: 0.92, anchor: .top).combined(with: .opacity))
-                }
-                if showsRainbow, level == .all {
-                    rainbowSection
-                        .transition(reduceMotion ? .opacity : .unroll)
                 }
                 // 지금 화면에서 다음에 할 일 하나. 흐름을 다 지나면 사라진다.
                 if featureStage.justUnlocked == nil, let step = nextStep {
@@ -334,8 +356,8 @@ struct ContentView: View {
             .animation(Motion.disclose, value: shareStore.received.count)
             // @AppStorage 값은 `withAnimation`만으로는 안 움직인다 (UserDefaults를 한 바퀴 도는 사이에
             // 애니메이션이 떨어져 나간다). 값 자체에 결을 건다.
-            .animation(.panelSpring, value: showsRainbow)
             .animation(Motion.screen, value: weekLensRaw)
+            .animation(.panelSpring, value: showsRainbow)
             .animation(Motion.screen, value: scopeRaw)
             .animation(reduceMotion ? Motion.screen : DayWeekExpansion.animation, value: showsBoard)
             .animation(Motion.screen, value: showsDaySides)
@@ -358,10 +380,11 @@ struct ContentView: View {
         }
         #endif
         .frame(minWidth: minWindowWidth, minHeight: 560)
+        .sizesWindow(for: windowMode)
         // 마우스 없이도 보는 자리를 바꾼다 (⌘1 · ⌘2), 타이머는 창이 가려져도 일정에 맞춘다.
         .background {
+            scopeShortcuts
             if level >= .views {
-                scopeShortcuts
                 timerSync
             }
             // 할 일 판을 접어 둔 채 ⌘N — 판을 펼치고 곧바로 빈 칸을 연다.
@@ -380,9 +403,11 @@ struct ContentView: View {
                 .accessibilityHidden(true)
             }
         }
-        // **창 제목이 곧 보고 있는 기간이다.** 창 안에 날짜 줄을 따로 세우지 않는다.
-        .navigationTitle(showsBoard ? (scope == .day ? dayTitleString : weekRangeString) : String(localized: "오늘"))
-        .navigationSubtitle(showsBoard ? windowSubtitle : Date().formatted(.dateTime.month().day().weekday(.wide)))
+        // **창 제목 줄에 날짜를 쓰지 않는다** — 보고 있는 기간은 판 바로 위 요일 머리에 이미 있다
+        // (사용자 의견, 2026-12-15). 제목은 앱 이름으로만 두고(윈도우 메뉴 · 미션 컨트롤 · 손쉬운 사용이 읽는다)
+        // 도구 막대에서는 감춘다.
+        .navigationTitle(String(localized: "무지개 공방"))
+        .modifier(HidesWindowTitle())
         .toolbar {
             // 넘기기 — 일간이면 하루, 주간이면 한 주.
             ToolbarItemGroup(placement: .navigation) {
@@ -399,9 +424,7 @@ struct ContentView: View {
                 .help(scope == .day ? Text("다음 날") : Text("다음 주"))
                 .accessibilityInputLabels(scope == .day ? [Text("다음 날"), Text("다음")] : [Text("다음 주"), Text("다음")])
 
-                Button("오늘") { showNow() }
-                    .disabled(isAtNow)
-                    .help(scope == .day ? Text("오늘로") : Text("이번 주로"))
+                // '오늘' 단추는 두지 않는다 — 달력 앱이 아니다. 오늘로는 일간(⌘1), 이번 주로는 주간(⌘2) (사용자 의견, 2026-12-15).
                 }
             }
             ToolbarItem(placement: .navigation) {
@@ -419,10 +442,12 @@ struct ContentView: View {
             }
             // 하루 / 한 주, 그리고 한 주를 보는 두 자리(블록 · 시간축).
             // 일간 · 시간축은 '일간 · 시간축 · 타이머' 단계에서 열린다 (→ FeatureLevel.views).
+            // **일간 · 주간 한 벌.** 예전에는 '계획 보기' 단추와 일간 · 주간 고르개가 따로 있어
+            // 같은 일을 두 군데서 했다 (사용자 의견, 2026-12-15). 일간 = 오늘 하루 화면,
+            // 주간 = 오늘이 한 주로 펼쳐진 계획. 다른 날의 하루는 주간에서 그날을 눌러 들어간다.
             ToolbarItem(placement: .principal) {
-                if showsBoard, level >= .views {
-                    HStack(spacing: 10) {
-                        Picker("", selection: scopeBinding) {
+                HStack(spacing: 10) {
+                        Picker("", selection: viewModeBinding) {
                             ForEach(CalendarScope.allCases) { s in
                                 Text(s.label).tag(s.rawValue)
                             }
@@ -431,9 +456,10 @@ struct ContentView: View {
                         .labelsHidden()
                         .fixedSize()
                         .help("일간 (⌘1) · 주간 (⌘2)")
+                        .accessibilityInputLabels([Text("계획 보기"), Text("일간"), Text("주간")])
 
                         // 일간은 하루 한 장뿐이라 고를 것이 없다.
-                        if scope == .week {
+                        if Self.showsLensPicker, showsBoard, scope == .week, level >= .views {
                             Picker("", selection: lensBinding) {
                                 ForEach(WeekLens.allCases) { lens in
                                     Text(lens.label).tag(lens.rawValue)
@@ -443,30 +469,9 @@ struct ContentView: View {
                             .labelsHidden()
                             .fixedSize()
                         }
-                    }
                 }
             }
             ToolbarItemGroup(placement: .primaryAction) {
-                // 할 일만 ↔ 계획까지. 상태 그림은 사람이 원할 때만 연다.
-                // 켜면 오늘 하루가 **이번 주로 펼쳐진다.** 지난번에 일간으로 닫았어도 다시 하루만 서면
-                // 오늘 화면과 다를 것이 없다 — 하루는 그 안에서 날을 눌러 들어간다 (→ openDay).
-                Toggle(isOn: Binding(
-                    get: { showsBoard },
-                    set: { open in
-                        if open {
-                            scopeRaw = CalendarScope.week.rawValue
-                            if weekOffset != 0 {
-                                shiftWeek(to: Date().shownWeekStart(sundayFirst: weekStartsOnSunday))
-                            }
-                        }
-                        showsBoard = open
-                    })) {
-                    Label("계획 보기", systemImage: "calendar")
-                }
-                .keyboardShortcut("b", modifiers: .command)
-                .help("계획 보기 (⌘B)")
-                .accessibilityInputLabels([Text("계획 보기"), Text("계획"), Text("시간표")])
-
                 // 하루 옆에 오늘의 계획 · 할 일을 펼친다. 하루를 보고 있을 때만.
                 if !showsBoard || scope == .day {
                     Toggle(isOn: $showsDaySides.animation(Motion.screen)) {
@@ -480,6 +485,15 @@ struct ContentView: View {
                 if showsBoard {
                 // 처음 쓰는 사람에게는 단추를 하나씩 세운다 (→ FeatureLevel).
                 // 설정은 도구 막대에 없다 — 앱 메뉴 ▸ 설정… (⌘,) 의 표준 설정 창이다 (→ WeekBlocksApp).
+                // 무지개 — 타이머 왼쪽. 주간에서만 판이 서므로 단추도 주간에서만.
+                if level == .all, scope == .week {
+                    Toggle(isOn: $showsRainbow) {
+                        Label("무지개", systemImage: "rainbow")
+                    }
+                    .keyboardShortcut("4", modifiers: .command)
+                    .help("무지개 — 일정이 얼마나 찼는지 (⌘4)")
+                    .accessibilityInputLabels([Text("무지개"), Text("일정 밀도")])
+                }
                 if level >= .views {
                     // 타이머 창을 연다. 지금 세고 있는 일이 있으면 그 이름과 남은 시간이 이 단추에 선다 —
                     // 창을 닫아 두어도 "무엇을 하는 중이고 얼마 남았는지"는 사라지지 않는다.
@@ -494,31 +508,62 @@ struct ContentView: View {
 
                 if level == .all {
 
-                // 무지개 — 켜면 맨 위에 판이 위에서 펴져 내려온다 (→ rainbowSection).
-                Toggle(isOn: $showsRainbow) {
-                    Label("무지개", systemImage: "rainbow")
-                }
-                .keyboardShortcut("3", modifiers: .command)
-                .help("무지개")
-                .accessibilityInputLabels([Text("무지개"), Text("일정 밀도")])
+                // 장기 플랜(무지개) · 회고 단추는 도구 막대에 세우지 않는다 — 단추가 너무 많아 조잡했다
+                // (사용자 의견, 2026-12-15). 둘 다 '더 보기' 메뉴에 있고, 장기 플랜은 ⌘3 으로도 연다.
 
-                Button {
-                    showingReflection = true
-                } label: {
-                    Label("회고", systemImage: "checklist")
+                // 겹친 것 · 꽉 찬 날 · 조각난 빈 시간 · 안 맞는 시간에 선 것을 옮기자고 한다 (→ TimeAdvisor.proposals).
+                // **제안이 있을 때만** 수와 함께 선다. 없으면 '더 보기' 메뉴에서 연다 (사용자 의견, 2026-12-15).
+                let proposalCount = scheduleProposals().count
+                if proposalCount > 0 {
+                    Button {
+                        showingScheduleAdvice = true
+                    } label: {
+                        HStack(spacing: 4) {
+                            Image(systemName: "wand.and.stars")
+                            Text(verbatim: "\(proposalCount)")
+                                .font(.body.weight(.semibold).monospacedDigit())
+                                .foregroundStyle(.white)
+                                .padding(.horizontal, 6)
+                                .frame(minWidth: 20)
+                                .background(Capsule().fill(Color.orange))
+                        }
+                        .fixedSize()
+                    }
+                    .help("이번 주 일정 중 옮기면 나은 것")
+                    .accessibilityLabel(Text("일정 조정 제안"))
+                    .accessibilityValue(Text(verbatim: "\(proposalCount)"))
+                    .accessibilityInputLabels([Text("일정 조정 제안"), Text("추천")])
                 }
-                .accessibilityInputLabels([Text("회고"), Text("돌아보기")])
-
-                // 겹친 것 · 꽉 찬 날 · 안 맞는 시간에 선 것을 옮기자고 한다 (→ TimeAdvisor.proposals).
-                Button {
-                    showingScheduleAdvice = true
-                } label: {
-                    Label("일정 조정 제안", systemImage: "wand.and.stars")
-                }
-                .help("이번 주 일정 중 옮기면 나은 것")
-                .accessibilityInputLabels([Text("일정 조정 제안"), Text("추천")])
 
                 Menu {
+                    // 장기 플랜 — 넉 달 요약 달력 창을 연다 (→ LongPlanSheet).
+                    Button {
+                        showingLongPlans = true
+                    } label: {
+                        Label("장기 플랜", systemImage: "calendar")
+                    }
+                    .keyboardShortcut("3", modifiers: .command)
+                    .accessibilityInputLabels([Text("장기 플랜"), Text("무지개")])
+                    Button {
+                        showingReflection = true
+                    } label: {
+                        Label("회고", systemImage: "checklist")
+                    }
+                    .accessibilityInputLabels([Text("회고"), Text("돌아보기")])
+                    Button {
+                        showingScheduleAdvice = true
+                    } label: {
+                        Label("일정 조정 제안", systemImage: "wand.and.stars")
+                    }
+                    .accessibilityInputLabels([Text("일정 조정 제안"), Text("추천")])
+                    // 설정은 앱 메뉴 ▸ 설정…(⌘,)에도 있지만, 창 안에서 찾는 사람이 많다.
+                    Button {
+                        openSettings()
+                    } label: {
+                        Label("설정…", systemImage: "gearshape")
+                    }
+                    .accessibilityInputLabels([Text("설정…"), Text("환경설정")])
+                    Divider()
                     // 할 일 창은 두 창을 나란히 놓고 쓰고 싶을 때의 길이다.
                     // 같은 목록이 이 창에도 있으므로 툴바 자리를 차지하지 않는다.
                     Button {
@@ -618,6 +663,9 @@ struct ContentView: View {
         }
         .sheet(isPresented: Binding(get: { mergePairs != nil }, set: { if !$0 { mergePairs = nil } })) {
             CalendarMergeSheet(pairs: mergePairs ?? [])
+        }
+        .sheet(isPresented: $showingLongPlans) {
+            LongPlanSheet { showingLongPlans = false }
         }
         .sheet(item: $rainbowSheet) { ctx in
             RainbowEventEditor(event: ctx.event, defaultStart: ctx.defaultStart, defaultEnd: ctx.defaultEnd) { rainbowSheet = nil }
@@ -1047,8 +1095,23 @@ struct ContentView: View {
                 .defaultScrollAnchor(DayScheduleView.nowAnchor(in: timelineWindow(on: shownDays)))
                 .onChange(of: selectedWeek) { _, _ in scrollWeekToNow(proxy) }
             }
+            // 맨 아래 한 줄 — 요일마다 남은 시간 (→ DayScheduleView.Part.foot). 칸 가운데에, 판 모서리에
+            // 붙지 않게 위아래 숨 — 왼쪽 끝 칸의 알약이 둥근 모서리에 닿아 잘려 보였다.
+            Divider()
+            HStack(alignment: .center, spacing: 0) {
+                Color.clear.frame(width: DayScheduleView.axisWidth, height: 1)
+                ForEach(days, id: \.element) { _, day in
+                    dayScheduleView(for: day, scrollsTimeline: false, inWeek: true, part: .foot, week: week)
+                        .frame(maxWidth: .infinity, alignment: .center)
+                }
+            }
+            .padding(.top, 10)
+            .padding(.bottom, 4)
         }
-        .dashboardPanel(padding: 8)
+        .padding(8)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        // 바탕은 판 밖의 GrowingSurface 가 그린다 — 늘어나는 동안 흐려지지 않게. 움직임 줄이기면 여기서.
+        .background { if reduceMotion { DashboardSurface() } }
         .coordinateSpace(.named(DayWeekExpansion.space))
         .environment(\.nowLineReport, NowLineReport(alignment: dayWeekAlignment, isWeek: true))
     }
@@ -1086,7 +1149,7 @@ struct ContentView: View {
     /// 창 높이에 맞춰 두 판을 나란히 세운다. 창 전체가 스크롤되면 위에 있는 할 일 카드가
     /// 지금 시각으로 내려간 하루를 따라 화면 밖으로 밀려났다 — 하루만 판 안에서 스크롤한다.
     private var todayBoard: some View {
-        HStack(alignment: .top, spacing: 14) {
+        HStack(alignment: .top, spacing: DayWeekExpansion.sideSpacing) {
             dayScheduleView(scrollsTimeline: true)
                 .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
                 .zIndex(dayZones.isDragging ? 10 : 0)
@@ -1104,9 +1167,13 @@ struct ContentView: View {
                                scheduled: scheduledToday,
                                linkedBlock: $linkedBlock,
                                onRevealBlock: { revealBlock = $0 })
-                .frame(width: 400)
+                // 판의 반 (→ DayWeekExpansion.sideWidth). 판 폭은 창 폭에서 바깥 여백 48 을 뺀 것, 1100 까지.
+                // 바탕(dashboardPanel) 바깥 폭으로 잰다 — 펼침이 시간표 자리를 같은 값으로 셈한다.
                 .frame(maxHeight: .infinity, alignment: .top)
                 .dashboardPanel(padding: 14)
+                .containerRelativeFrame(.horizontal) { width, _ in
+                    DayWeekExpansion.sideWidth(board: min(width - 48, 1100))
+                }
                 .reportGlobalFrame { dayZones.backlogFrame = $0 }
                 .transition(.panelAside)
             }
@@ -1158,13 +1225,6 @@ struct ContentView: View {
 
     // MARK: subviews
 
-    /// 창의 부제. 한 주를 볼 때는 어느 주인지와 이 앱의 숫자 하나(남은 자유 시간), 하루를 볼 때는 어느 날인지.
-    /// 숫자는 고정 루틴이 생긴 뒤에만 말한다 — 그 전에는 늘 168h 라 아무 말도 안 한다.
-    private var windowSubtitle: String {
-        guard scope == .week else { return daySubtitle }
-        guard level >= .views else { return weekSubtitle }
-        return "\(weekSubtitle) · \(String(localized: "남은 자유 시간")) \(shortHours(freeHours))"
-    }
 
     /// 지금 무엇을 하고 있을 때인지 재는 조각들 (→ ScheduleClock).
     private func clockSlots(around date: Date) -> [ScheduleSlot] {
@@ -1190,24 +1250,56 @@ struct ContentView: View {
 
     // MARK: 일간 · 주간
 
-    /// 세그먼트를 누르거나 ⌘1·⌘2 — 어느 쪽이든 같은 결로 바뀐다.
-    private var scopeBinding: Binding<String> {
+    /// 도구 막대의 일간 · 주간 (⌘1 · ⌘2 · ⌘B).
+    /// 일간 = 오늘 하루 화면. 주간 = 오늘 하루가 이번 주로 펼쳐진 계획.
+    /// 주간에서 날을 눌러 들어간 다른 날의 하루도 '일간'에 불이 들어온다 —
+    /// 그때 일간을 다시 누르면 오늘 하루 화면으로 돌아온다.
+    private var viewModeBinding: Binding<String> {
         Binding(
-            get: { scopeRaw },
+            get: { showsBoard && scope == .week ? CalendarScope.week.rawValue : CalendarScope.day.rawValue },
             set: { newValue in
                 guard let s = CalendarScope(rawValue: newValue) else { return }
-                setScope(s)
+                switch s {
+                case .day:
+                    showsBoard = false
+                case .week:
+                    // 이미 주간이면 ⌘2 는 이번 주로 돌아온다 (예전 '오늘' 단추 몫).
+                    if showsBoard, scope == .week {
+                        if weekOffset != 0 { shiftWeek(to: Date().shownWeekStart(sundayFirst: weekStartsOnSunday)) }
+                        return
+                    }
+                    if weekOffset != 0 {
+                        shiftWeek(to: Date().shownWeekStart(sundayFirst: weekStartsOnSunday))
+                    }
+                    if showsBoard {
+                        withAnimation(Motion.screen) { scopeRaw = CalendarScope.week.rawValue }
+                    } else {
+                        scopeRaw = CalendarScope.week.rawValue
+                        showsBoard = true
+                    }
+                }
             }
         )
     }
 
+    /// 지금 보는 모드 — 모드마다 창 폭이 다르다 (→ WindowSizer).
+    private var windowMode: WindowMode {
+        if showsBoard { return .plan }
+        return showsDaySides ? .todaySides : .today
+    }
+
     /// ⌘1 일간 · ⌘2 주간. 세그먼트는 칸마다 단축키를 달 수 없어서 보이지 않는 단추에 건다.
+    /// 예전 '계획 보기' 단추의 ⌘B 는 손에 익은 사람을 위해 남긴다 — 일간 ↔ 주간을 오간다.
     private var scopeShortcuts: some View {
         ZStack {
             ForEach(CalendarScope.allCases) { s in
-                Button { setScope(s) } label: { EmptyView() }
+                Button { viewModeBinding.wrappedValue = s.rawValue } label: { EmptyView() }
                     .keyboardShortcut(s.shortcut, modifiers: .command)
             }
+            Button {
+                viewModeBinding.wrappedValue = (showsBoard ? CalendarScope.day : .week).rawValue
+            } label: { EmptyView() }
+                .keyboardShortcut("b", modifiers: .command)
         }
         .opacity(0)
         .allowsHitTesting(false)
@@ -1236,13 +1328,6 @@ struct ContentView: View {
         return showsDaySides ? 720 : 400
     }
 
-    private func setScope(_ s: CalendarScope) {
-        // 할 일만 보던 중에 ⌘1 · ⌘2 를 눌렀다 — 보이지 않는 곳에서 바뀌지 않게 계획을 함께 연다.
-        if !showsBoard { withAnimation(Motion.screen) { showsBoard = true } }
-        guard s != scope else { return }
-        withAnimation(Motion.screen) { scopeRaw = s.rawValue }
-    }
-
     /// 도구 막대의 ‹ › — 일간이면 하루, 주간이면 한 주.
     private func step(_ n: Int) {
         if scope == .day { shiftDay(by: n) } else { shiftWeek(by: n) }
@@ -1255,6 +1340,11 @@ struct ContentView: View {
 
     /// 주간에서 한 날을 눌러 **그날의 일간으로 들어간다.**
     private func openDay(_ day: DayOfWeek) {
+        // 오늘을 눌렀으면 오늘 하루 화면으로 — 한 주가 오늘 칸으로 오므라든다.
+        if Calendar.current.isDateInToday(dayDate(day)) {
+            showsBoard = false
+            return
+        }
         dayForward = day.rawValue >= selectedDay.rawValue
         withAnimation(Motion.screen) {
             selectedDay = day
@@ -1280,11 +1370,6 @@ struct ContentView: View {
             selectedWeek = date.shownWeekStart(sundayFirst: weekStartsOnSunday)
             selectedDay = DayOfWeek.of(date)
         }
-    }
-
-    /// 도구 막대의 '오늘' — 일간이면 오늘로, 주간이면 이번 주로.
-    private func showNow() {
-        if scope == .day { showToday() } else { shiftWeek(to: Date().shownWeekStart(sundayFirst: weekStartsOnSunday)) }
     }
 
     private func showToday() {
@@ -1319,9 +1404,6 @@ struct ContentView: View {
         default: String(localized: "\(-dayOffset)일 전")
         }
     }
-
-    /// 지금(오늘·이번 주)을 보고 있는가. 아니면 돌아오는 단추가 선다.
-    private var isAtNow: Bool { scope == .day ? dayOffset == 0 : weekOffset == 0 }
 
     private func dayNumber(_ day: DayOfWeek) -> String {
         let f = DateFormatter()
@@ -1599,38 +1681,22 @@ struct ContentView: View {
         }
     }
 
-    /// 무지개 보기가 한 번에 보이는 주 수.
+    /// 무지개 창이 한 번에 보이는 주 수.
     private static let rainbowWeeks = 8
 
-    /// 날짜를 가로로, 겹친 무지개 일정을 줄로 (→ RainbowDensityView).
-    private var rainbowSection: some View {
-        let items = rainbowItems
-        return VStack(alignment: .leading, spacing: 12) {
-            // 긴 일정(자격증 과정 · 격주 수업)을 적는 문. 늘 보이게 둔다 — 메뉴 · 날짜 두 번 누르기만으로는 못 찾았다.
-            HStack(spacing: 10) {
-                if items.isEmpty {
-                    Text("아직 장기 플랜이 없습니다. 프로젝트 기간 · 마감 · 격주 수업처럼 오래 이어지는 일을 적으면 여기에 쌓입니다.")
-                        .font(.body)
-                        .foregroundStyle(.secondary)
-                }
-                Spacer(minLength: 0)
-                Button {
-                    rainbowSheet = RainbowEditContext(event: nil, defaultStart: Calendar.current.startOfDay(for: Date()))
-                } label: {
-                    Label("장기 플랜 추가", systemImage: "plus")
-                }
-            }
-            RainbowDensityView(events: items,
-                               start: selectedWeek,
-                               weeks: Self.rainbowWeeks,
-                               onOpen: openRainbowItem,
-                               onAdd: { rainbowSheet = RainbowEditContext(event: nil, defaultStart: $0) },
-                               onAddRange: { rainbowSheet = RainbowEditContext(event: nil, defaultStart: $0, defaultEnd: $1) })
-        }
-        .dashboardPanel()
+    /// **무지개 — 일정 포화도.** 날짜를 가로로, 그날 겹친 일정을 무지개 줄로 쌓는다 (→ RainbowDensityView).
+    /// 빨강부터 차오르므로 보라 쪽까지 찬 날이 빽빽한 날이다. 주간 맨 위에 판으로 선다.
+    private var rainbowPanel: some View {
+        RainbowDensityView(events: rainbowItems,
+                           start: selectedWeek,
+                           weeks: Self.rainbowWeeks,
+                           onOpen: openRainbowItem,
+                           onAdd: { rainbowSheet = RainbowEditContext(event: nil, defaultStart: $0) },
+                           onAddRange: { rainbowSheet = RainbowEditContext(event: nil, defaultStart: $0, defaultEnd: $1) })
+            .dashboardPanel()
     }
 
-    /// 무지개 판에 서는 것 — 무지개 일정과, 보는 여덟 주 안의 해야 할 계획 블록.
+    /// 무지개에 서는 것 — 장기 플랜과, 보는 여덟 주 안의 해야 할 계획 블록.
     /// 아이폰 무지개가 맥 계획을 함께 세우므로 맥 판도 같이 센다 (→ RainbowDensityItem).
     private var rainbowItems: [RainbowDensityItem] {
         let cal = Calendar.current
@@ -1649,7 +1715,7 @@ struct ContentView: View {
         return rainbowEvents.map(RainbowDensityItem.event) + blocks
     }
 
-    /// 무지개 칸을 눌렀다 — 무지개 일정은 고치기, 계획 블록은 그날의 일간으로.
+    /// 무지개 칸을 눌렀다 — 장기 플랜은 고치기, 계획 블록은 그날의 일간으로.
     private func openRainbowItem(_ item: RainbowDensityItem) {
         switch item {
         case .event(let e):
@@ -1661,6 +1727,7 @@ struct ContentView: View {
                 selectedWeek = date.shownWeekStart(sundayFirst: weekStartsOnSunday)
                 selectedDay = DayOfWeek.of(date)
                 scopeRaw = CalendarScope.day.rawValue
+                showsBoard = true
             }
         }
     }
@@ -2019,6 +2086,8 @@ struct ContentView: View {
                 .font(.system(size: 12, weight: .medium))
                 .fixedSize(horizontal: false, vertical: true)
             Spacer(minLength: 8)
+            // 시간축 보기를 숨긴 동안에는 그리로 가는 단추도 세우지 않는다 (→ showsLensPicker).
+            if Self.showsLensPicker {
             Button("시간축으로 보기") {
                 withAnimation(Motion.screen) {
                     weekLensRaw = WeekLens.day.rawValue
@@ -2028,6 +2097,7 @@ struct ContentView: View {
             .buttonStyle(.squish)
             .font(.system(size: 12, weight: .semibold))
             .underline()
+            }
             Button {
                 withAnimation(Motion.banner) { conflictNotice = nil }
             } label: {
@@ -2996,5 +3066,16 @@ private struct UndoWiring: ViewModifier {
     private func refresh() {
         let value = undoManager?.canUndo ?? false
         if value != canUndo { canUndo = value }
+    }
+}
+
+/// 창 제목을 도구 막대에서 감춘다 (macOS 15부터). 그 전 macOS에서는 앱 이름이 그대로 선다.
+private struct HidesWindowTitle: ViewModifier {
+    func body(content: Content) -> some View {
+        if #available(macOS 15.0, *) {
+            content.toolbar(removing: .title)
+        } else {
+            content
+        }
     }
 }
