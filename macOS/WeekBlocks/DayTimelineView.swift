@@ -1,4 +1,5 @@
 import SwiftUI
+import UniformTypeIdentifiers
 
 // MARK: - 요일별 하루 24시간 타임라인
 //
@@ -407,6 +408,10 @@ struct DayTimelineRow: View {
     /// 할 일 카드를 이 줄에 떨어뜨렸다. (드래그 토큰, 떨어뜨린 시각)
     /// 요일 칸과 달리 **몇 시인지까지** 함께 온다 — 자를 보면서 놓았기 때문이다.
     var onDropBacklog: (String, Double) -> Void = { _, _ in }
+    /// 끌고 온 것의 길이(시간). 알면 놓일 자리를 그 길이만큼 점선으로 미리 그린다.
+    var dropDuration: (String) -> Double? = { _ in nil }
+    /// 끌고 온 것의 이름 — 미리 그린 자리 안에 적는다.
+    var dropTitle: (String) -> String? = { _ in nil }
 
     /// 세로로 끌려 온 계획 블록이 지금 이 줄 위에 있다 — 놓으면 이 요일로 간다.
     var isDayDropTarget: Bool = false
@@ -442,6 +447,9 @@ struct DayTimelineRow: View {
     @State private var dragHour: Double? = nil
     /// 카드를 이 줄 위로 끌고 와 있는가. 받을 자리라는 것을 테두리로 말한다.
     @State private var dropTargeted = false
+    /// 할 일 카드를 끌고 온 손의 가로 위치와 그 카드의 표. 놓일 시각·길이를 미리 그린다.
+    @State private var dropX: CGFloat? = nil
+    @State private var dropToken: String? = nil
     /// 요일 글자를 가리키는 중. 누르면 그날로 들어간다는 것을 동그라미가 부풀어 말한다.
     @State private var labelHovering = false
     /// 손이 올라가 있는 구간. 누를 수 있다는 것을 밝기로 말한다.
@@ -618,6 +626,8 @@ struct DayTimelineRow: View {
                 .overlay(alignment: .leading) { allDayTags }
                 // 끄는 띠가 내려앉을 시각 — 껍질 밖에 얹어 양끝에서도 안 잘린다.
                 .overlay(alignment: .leading) { dropGuide(rowWidth: w) }
+                // 할 일 카드를 끌고 왔을 때 — 놓일 자리(길이만큼의 점선)와 그 시각.
+                .overlay(alignment: .leading) { backlogDropGuide(rowWidth: w) }
                 .overlay {
                     // 받을 자리 표시. 카드가 올라와 있는 동안에만 테두리가 선다.
                     // 다른 줄에서 계획 블록을 끌고 와도 같은 테두리로 "여기 놓으면 이 요일"이라고 말한다.
@@ -629,13 +639,13 @@ struct DayTimelineRow: View {
                 .scaleEffect(y: (dropTargeted || isDayDropTarget) ? 1.05 : 1)
                 .animation(Motion.squish, value: dropTargeted || isDayDropTarget)
                 // 자 위에 바로 떨어뜨린다 — 떨어뜨린 가로 위치가 곧 시작 시각이다.
-                .dropDestination(for: String.self) { items, location in
-                    guard let token = items.first else { return false }
-                    onDropBacklog(token, window.hour(atX: location.x, width: w))
-                    return true
-                } isTargeted: { targeted in
-                    withAnimation(Motion.target) { dropTargeted = targeted }
-                }
+                // 끄는 동안 손의 가로 위치를 계속 받아야 놓일 자리를 미리 그릴 수 있다
+                // (`dropDestination`은 놓는 순간에만 위치를 준다).
+                .onDrop(of: [.plainText], delegate: RowDropDelegate(
+                    targeted: $dropTargeted,
+                    x: $dropX,
+                    token: $dropToken,
+                    onDrop: { token, x in onDropBacklog(token, window.hour(atX: x, width: w)) }))
             }
             .frame(height: 30)
             .onAppear {
@@ -882,6 +892,58 @@ struct DayTimelineRow: View {
     /// 겨우 몇 픽셀이라 띠가 선 자리만 봐서는 몇 시인지 셀 수 없다. 껍질(캡슐) **밖**에 그려
     /// 하루의 양끝에서도 잘리지 않게 한다.
     @ViewBuilder
+    private func backlogDropGuide(rowWidth w: CGFloat) -> some View {
+        if dropTargeted, let dropX, dragId == nil {
+            // 놓는 순간과 같은 셈 — 보인 곳에 선다.
+            let hours = dropToken.flatMap(dropDuration) ?? 0
+            // 놓을 때처럼 하루 끝을 넘지 않게 앞으로 당긴다 (→ ContentView.clampStart).
+            let hour = min(window.hour(atX: dropX, width: w), max(0, 24 - hours))
+            let x0 = max(0, window.x(hour, width: w))
+            let x1 = min(w, window.x(hour + hours, width: w))
+            ZStack(alignment: .leading) {
+                if hours > 0, x1 > x0 {
+                    Capsule(style: .continuous)
+                        .fill(Color.accentColor.opacity(0.18))
+                        .overlay(Capsule(style: .continuous)
+                            .strokeBorder(Color.accentColor.opacity(0.8),
+                                          style: StrokeStyle(lineWidth: 1.5, dash: [5, 3])))
+                        .overlay(alignment: .leading) {
+                            if let title = dropToken.flatMap(dropTitle) {
+                                Text(title)
+                                    .font(.system(size: 12, weight: .semibold))
+                                    .lineLimit(1)
+                                    .padding(.horizontal, 8)
+                            }
+                        }
+                        .clipShape(Capsule(style: .continuous))
+                        .frame(width: max(6, x1 - x0), height: 30)
+                        .offset(x: x0)
+                } else {
+                    Capsule()
+                        .fill(Color.accentColor)
+                        .frame(width: 2.5, height: 30)
+                        .offset(x: min(max(0, x0 - 1), w - 2.5))
+                }
+                Text(verbatim: hours > 0 ? "\(formatHour(hour))–\(formatHour(min(24, hour + hours)))" : formatHour(hour))
+                    .font(.system(size: 11, weight: .bold, design: .rounded))
+                    .monospacedDigit()
+                    .foregroundStyle(.white)
+                    .lineLimit(1)
+                    .fixedSize()
+                    .padding(.horizontal, 6)
+                    .padding(.vertical, 2)
+                    .background(Color.accentColor, in: Capsule())
+                    .shadow(color: .accentColor.opacity(0.35), radius: 3, y: 1)
+                    .contentTransition(.numericText())
+                    .offset(x: min(max(0, w - 90), x0), y: -22)
+            }
+            .animation(Motion.target, value: hour)
+            .allowsHitTesting(false)
+            .transition(.opacity)
+        }
+    }
+
+    @ViewBuilder
     private func dropGuide(rowWidth w: CGFloat) -> some View {
         if let dragHour, dragId != nil {
             Text(formatHour(dragHour))
@@ -1039,5 +1101,52 @@ struct DayRowFramesKey: PreferenceKey {
     static var defaultValue: [Int: CGRect] { [:] }
     static func reduce(value: inout [Int: CGRect], nextValue: () -> [Int: CGRect]) {
         value.merge(nextValue()) { _, new in new }
+    }
+}
+
+
+/// 요일 줄(가로 자)의 받는 자리. 끄는 동안 손의 가로 위치와 끌고 온 표를 알려 준다.
+private struct RowDropDelegate: DropDelegate {
+    @Binding var targeted: Bool
+    @Binding var x: CGFloat?
+    @Binding var token: String?
+    let onDrop: (String, CGFloat) -> Void
+
+    func validateDrop(info: DropInfo) -> Bool { info.hasItemsConforming(to: [.plainText]) }
+
+    func dropEntered(info: DropInfo) {
+        withAnimation(Motion.target) { targeted = true }
+        x = info.location.x
+        token = DragSession.current
+        if let provider = info.itemProviders(for: [.plainText]).first {
+            _ = provider.loadTransferable(type: String.self) { result in
+                guard case .success(let value) = result else { return }
+                DispatchQueue.main.async { if targeted { token = value } }
+            }
+        }
+    }
+
+    func dropUpdated(info: DropInfo) -> DropProposal? {
+        x = info.location.x
+        return DropProposal(operation: .move)
+    }
+
+    func dropExited(info: DropInfo) {
+        withAnimation(Motion.target) { targeted = false }
+        x = nil
+        token = nil
+    }
+
+    func performDrop(info: DropInfo) -> Bool {
+        let px = info.location.x
+        withAnimation(Motion.target) { targeted = false }
+        x = nil
+        token = nil
+        guard let provider = info.itemProviders(for: [.plainText]).first else { return false }
+        _ = provider.loadTransferable(type: String.self) { result in
+            guard case .success(let value) = result else { return }
+            DispatchQueue.main.async { onDrop(value, px) }
+        }
+        return true
     }
 }

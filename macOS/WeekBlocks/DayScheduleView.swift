@@ -45,6 +45,10 @@ struct DayScheduleView: View {
     
     /// 할 일 카드·블록을 떨어뜨렸다. (드래그 토큰, 떨어뜨린 시각)
     var onDropBacklog: (String, Double) -> Void = { _, _ in }
+    /// 끌고 온 것이 놓이면 차지할 길이 — 놓을 때의 셈과 같다 (→ ContentView.dropDuration).
+    var dropDuration: (String) -> Double? = { _ in nil }
+    /// 끌고 온 것의 이름. 미리 그리는 자리 안에 적는다.
+    var dropTitle: (String) -> String? = { _ in nil }
     var onEditBlock: (PlanBlock) -> Void = { _ in }
     var onEditRoutine: (Routine, RoutineDayAction?) -> Void = { _, _ in }
     var onEditRoutineSchedule: (Routine) -> Void = { _ in }
@@ -91,6 +95,8 @@ struct DayScheduleView: View {
     var quietsBackground: Bool = false
     /// 시간축만 판 안에서 스크롤한다 — 머리(남은 시간 · 종일 · 장기 플랜)는 위에 남고, 열면 지금으로 내려간다.
     var scrollsTimeline: Bool = false
+    /// 오늘이 아닌 날도 지금 시각 높이로 스크롤해 둔다 — 한 주 일곱 칸이 같은 높이에서 시작하게.
+    var scrollsToNowAlways: Bool = false
     /// 옆 할 일 판과 잇는 끈 — 한쪽에서 가리킨 블록(dragToken)이 다른 쪽에서도 함께 밝아진다.
     var linkedBlock: Binding<String?>? = nil
     /// 옆 판에서 누른 블록 — 시간축을 그 자리로 굴리고 비운다.
@@ -689,8 +695,8 @@ struct DayScheduleView: View {
                         .allowsHitTesting(false)
                         .accessibilityHidden(true)
                 }
-                if isToday {
-                    nowLine
+                if isToday { nowLine }
+                if isToday || scrollsToNowAlways {
                     // 창을 열면 지금으로 스크롤해 둔다 — 그 과녁 (→ ContentView.scrollToNow).
                     // 틀 자체를 지금 높이로 옮긴다 (padding 은 틀을 길게 늘여 과녁이 흐려진다).
                     let nowY = max(0, y(DayTimelineRow.hourOfDay(Date())))
@@ -712,13 +718,32 @@ struct DayScheduleView: View {
                 if dropTargeted, let dropY {
                     let hour = dropHour(atY: dropY, in: conns, token: dropToken)
                     if let token = dropToken, let hours = duration(of: token), hours > 0 {
+                        // 놓이면 설 블록 그대로 — 시작부터 끝까지 그 길이만큼 찬다.
+                        let end = min(hour + hours, 24)
                         RoundedRectangle.soft(Corner.card)
-                            .fill(Color.accentColor.opacity(0.12))
+                            .fill(Color.accentColor.opacity(0.18))
                             .overlay(RoundedRectangle.soft(Corner.card)
-                                .strokeBorder(Color.accentColor.opacity(0.7),
+                                .strokeBorder(Color.accentColor.opacity(0.8),
                                               style: StrokeStyle(lineWidth: 1.5, dash: [5, 3])))
+                            .overlay(alignment: .topLeading) {
+                                VStack(alignment: .leading, spacing: 1) {
+                                    if let title = dropTitle(token) {
+                                        Text(title)
+                                            .font(.system(size: 13, weight: .semibold))
+                                            .lineLimit(1)
+                                    }
+                                    Text(verbatim: "\(formatHour(hour))–\(formatHour(end))")
+                                        .font(.system(size: 12, weight: .medium))
+                                        .monospacedDigit()
+                                        .foregroundStyle(Color.accentColor)
+                                        .lineLimit(1)
+                                }
+                                .padding(.horizontal, 10)
+                                .padding(.vertical, 6)
+                            }
+                            .clipShape(RoundedRectangle.soft(Corner.card))
                             .frame(width: trackWidth,
-                                   height: max(Self.minRowHeight, CGFloat(hours) * Self.hourHeight))
+                                   height: max(Self.minRowHeight, CGFloat(end - hour) * Self.hourHeight))
                             .offset(x: Self.gutter, y: y(hour))
                             .allowsHitTesting(false)
                             .animation(Motion.target, value: hour)
@@ -938,6 +963,7 @@ struct DayScheduleView: View {
 
     /// 끌어 온 것의 길이. 할 일은 단계까지 합친 시간, 블록은 제 길이. 모르면 nil(자석 없음).
     private func duration(of token: String) -> Double? {
+        if let d = dropDuration(token) { return d }
         if let c = candidates.first(where: { $0.token == token }) { return c.hours }
         if let b = PlanBlock.matching(dragToken: token, in: blocks) { return b.durationHours }
         if let p = plans.first(where: { Self.planToken($0) == token }) { return Self.planHours(p, on: date) }
@@ -2991,6 +3017,7 @@ struct DayDropDelegate: DropDelegate {
     func dropEntered(info: DropInfo) {
         withAnimation(Motion.target) { targeted = true }
         location = info.location.y
+        token = DragSession.current
         if let provider = info.itemProviders(for: [.plainText]).first {
             _ = provider.loadTransferable(type: String.self) { result in
                 guard case .success(let value) = result else { return }

@@ -134,6 +134,9 @@ struct DayColumn: View {
     /// 칩과 칩 **사이**에 떨어뜨렸을 때. (토큰, 놓을 시각, 그 틈의 크기)
     /// 틈보다 큰 것이 들어오면 받는 쪽이 겹침을 알린다 (→ ContentView.dropIntoGap).
     var onDropIntoGap: (String, Double, Double) -> Void = { _, _, _ in }
+    /// 칸에 통째로 떨어뜨리면 어디에 설지 — 끄는 동안 그 자리에 점선 칩을 미리 세운다.
+    /// 끌고 온 표를 아직 못 읽었으면 nil 표로 묻는다.
+    var dropLanding: (String?) -> DropLanding? = { _ in nil }
     /// 요일 머리를 눌렀을 때 — 그날의 일간으로 (→ ContentView.openDay).
     var onOpenDay: (() -> Void)? = nil
     /// 그날 해야 할 일의 수 — 머리 밑 무지개로 선다 (→ TodoRainbow).
@@ -148,6 +151,10 @@ struct DayColumn: View {
     @State private var landing = LandingTracker()
     /// 지금 겨냥한 틈. 그 자리에 파란 선이 선다.
     @State private var targetedGap: Int?
+    /// 칸 위로 끌고 온 표. 점선 칩에 이름과 놓일 때를 적는다.
+    @State private var dropToken: String?
+    /// 받는 자리가 손 위치를 적는 곳. 칸은 위치를 쓰지 않는다.
+    @State private var dropY: CGFloat?
 
     private var isToday: Bool { Calendar.current.isDateInToday(date) }
 
@@ -188,15 +195,19 @@ struct DayColumn: View {
         // 지금보다 늦은 첫 항목 **앞**에 선을 끼운다. 그런 항목이 없으면 맨 아래 = 오늘 계획을 다 지났다.
         let items = timedItems
         let cut = now.map { n in items.firstIndex { $0.atHour > n } ?? items.count }
+        let ghost: DropLanding? = currentLanding
+        let landAt: Int = landingIndex(ghost, in: items)
         VStack(alignment: .leading, spacing: 0) {
             ForEach(Array(items.enumerated()), id: \.element.id) { index, item in
                 if let now, index == cut { nowMarker(now) }
+                if index == landAt, let ghost { landingGhost(ghost) }
                 gapZone(at: index)
                 chip(for: item)
                     .transition(.pop)
                     .landingBounce(landing.landed == item.id)
             }
             if let now, cut == items.count { nowMarker(now) }
+            if landAt == items.count, let ghost { landingGhost(ghost) }
             gapZone(at: items.count)
         }
         // 요일 칸은 @Query가 스스로 갈아 끼우는 자리다 — 무엇이 서 있는지가 바뀌었을 때만
@@ -208,6 +219,43 @@ struct DayColumn: View {
             DispatchQueue.main.asyncAfter(deadline: .now() + 0.45) { landing.clear() }
         }
         .onAppear { _ = landing.update(items.map(\.id)) }
+    }
+
+    private var currentLanding: DropLanding? {
+        guard isDropTargeted, targetedGap == nil else { return nil }
+        return dropLanding(dropToken)
+    }
+
+    /// 점선 칩이 끼어들 순서. 놓을 자리가 없으면 -1.
+    private func landingIndex(_ landing: DropLanding?, in items: [DayPlanItem]) -> Int {
+        guard let landing else { return -1 }
+        return items.firstIndex { $0.atHour > landing.hour } ?? items.count
+    }
+
+    /// 놓으면 설 자리 — 점선 칩에 무엇이 언제 서는지 적는다.
+    private func landingGhost(_ landing: DropLanding) -> some View {
+        VStack(alignment: .leading, spacing: 2) {
+            if let title = landing.title {
+                Text(title)
+                    .font(.system(size: 12, weight: .semibold))
+                    .lineLimit(1)
+            }
+            Text(landing.label)
+                .font(.system(size: 11, weight: .medium))
+                .monospacedDigit()
+                .foregroundStyle(Color.accentColor)
+                .lineLimit(1)
+        }
+        .padding(.horizontal, 8)
+        .padding(.vertical, 6)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(Color.accentColor.opacity(0.12), in: RoundedRectangle.soft(Corner.card))
+        .overlay(RoundedRectangle.soft(Corner.card)
+            .strokeBorder(Color.accentColor.opacity(0.75), style: StrokeStyle(lineWidth: 1.5, dash: [5, 3])))
+        .padding(.vertical, 3)
+        .allowsHitTesting(false)
+        .transition(.opacity.combined(with: .scale(scale: 0.95)))
+        .accessibilityHidden(true)
     }
 
     /// **칩과 칩 사이에 끼워 넣는 자리.**
@@ -417,14 +465,23 @@ struct DayColumn: View {
                 Rectangle().fill(Color.accentColor.opacity(0.12))
             }
         }
-        .dropDestination(for: String.self) { items, _ in
-            guard canPlan, let token = items.first else { return false }
-            onDropBacklog(token)
-            return true
-        } isTargeted: { targeted in
-            withAnimation(Motion.target) { isDropTargeted = canPlan && targeted }
-        }
+        // 끌고 온 표를 끄는 동안 읽어야 점선 칩에 무엇이 어디에 서는지 적을 수 있다
+        // (`dropDestination`은 놓는 순간에만 표를 준다).
+        .onDrop(of: [.plainText], delegate: DayDropDelegate(
+            canPlan: canPlan,
+            targeted: $isDropTargeted,
+            location: $dropY,
+            token: $dropToken,
+            onDrop: { token, _ in onDropBacklog(token) }))
+        .animation(Motion.target, value: isDropTargeted && targetedGap == nil)
     }
+}
+
+/// 요일 칸에 떨어뜨렸을 때 설 자리. `hour`는 칸 안의 순서를 정하고, `label`은 사람에게 보일 때다.
+struct DropLanding: Equatable {
+    var hour: Double
+    var label: String
+    var title: String?
 }
 
 struct RoutineChip: View {
@@ -609,6 +666,7 @@ struct BlockChip: View {
             //    드래그를 안쪽에 두면, 움직이지 않은 클릭만 바깥의 탭으로 떨어진다.
             // 들리는 모습은 할 일 카드와 같은 그림자 진 알약 (→ DragPreviewCard).
             .draggable(block.dragToken) {
+                let _ = DragSession.began(block.dragToken)
                 DragPreviewCard(title: block.title, hours: block.durationHours,
                                 color: tint ?? palette.fg, symbol: block.symbol)
             }

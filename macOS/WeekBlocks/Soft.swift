@@ -203,6 +203,16 @@ struct ProgressCheck: View {
 ///
 /// 기본값은 뷰를 그대로 찍은 사진이라, 두 줄짜리 할 일 카드가 통째로 따라다녀 무엇을 들었는지
 /// 보다 덩어리가 먼저 보였다. 들고 다니는 동안 필요한 것은 **무엇을 들었는가** 하나뿐이다.
+/// **지금 끌고 있는 표.** 끌기가 시작될 때(손에 들 그림을 그리는 순간) 적어 둔다.
+///
+/// 받는 자리는 놓기 전에 끌고 온 것을 알아야 **놓일 블록을 그 길이 그대로** 미리 그릴 수 있다.
+/// 끄는 중에 끌기 판에서 읽는 것은 늦게 오거나 못 읽을 때가 있어, 여기 적힌 것을 먼저 쓴다.
+@MainActor
+enum DragSession {
+    private(set) static var current: String?
+    static func began(_ token: String) { current = token }
+}
+
 struct DragPreviewCard: View {
     let title: String
     let hours: Double

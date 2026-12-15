@@ -100,6 +100,10 @@ struct ContentView: View {
     /// 도구 막대의 '계획 보기'로 열 때만 선다 (아이폰의 무지개 단추와 같은 생각).
     /// 정하는 순간의 그림은 새 할 일의 볼륨 제안이 보인다 (→ VolumeSuggestionCard).
     @AppStorage("showsBoard") private var showsBoard = false
+    /// 방금 계획 보기를 켰다 — 요일 칸들이 오늘에서 하나씩 나온다 (→ UnfoldFromToday). 잠깐만 켜 둔다.
+    @State private var weekUnfolding = false
+    @Namespace private var unfoldSpace
+    private static let todayTimelineID = "todayTimeline"
     /// 하루 옆의 '오늘의 계획' · '할 일' 판. 기본은 접혀 있어 하루 시간표 한 장만 선다 —
     /// 도구 막대의 '할 일' 단추로 옆에 펼친다 (사용자 의견, 2026-12-14).
     /// 오늘 할 일은 하루 옆에 **기본으로 펼친다** — 오늘 하루와 해야 할 일이 한눈에 (사용자 의견, 2026-12-14).
@@ -209,9 +213,17 @@ struct ContentView: View {
                     // 높이는 창에 맞춘다 (바깥 여백 36 을 뺀다) — 창은 스크롤되지 않고 하루만 판 안에서.
                     todayBoard
                         .containerRelativeFrame(.vertical) { height, _ in max(420, height - 36) }
-                        .transition(reduceMotion ? .opacity : DayWeekExpansion.today(column: todayColumn))
+                        // 하루 판은 제자리에서 흐려지기만 한다 — 시간표 판은 matchedGeometry 로
+                        // 한 주의 오늘 칸 자리까지 줄어들며 옮겨 간다 (→ weekTimelines).
+                        .transition(.opacity)
                 } else {
                 VStack(alignment: .leading, spacing: 22) {
+                // **한 주의 세로 시간표 일곱 칸.** 오늘 하루 판이 그대로 오늘 칸으로 좁아지고,
+                // 옆 요일들이 오늘 칸 뒤에서 하나씩 나와 붙는다 — 하루가 한 주로 '펼쳐진' 것으로 읽힌다.
+                if scope == .week {
+                    weekTimelines
+                        .containerRelativeFrame(.vertical) { height, _ in max(420, height - 36) }
+                }
                 // 날짜 · 넘기기 · 보는 자리 고르기는 창의 도구 막대에 있다 (→ toolbar).
                 // 막 열린 기능을 알린다. 다른 안내보다 먼저 — 지금 막 생긴 일이다.
                 if let unlocked = featureStage.justUnlocked {
@@ -317,7 +329,7 @@ struct ContentView: View {
             .animation(.panelSpring, value: showsRainbow)
             .animation(Motion.screen, value: weekLensRaw)
             .animation(Motion.screen, value: scopeRaw)
-            .animation(reduceMotion ? Motion.screen : Motion.expand, value: showsBoard)
+            .animation(reduceMotion ? Motion.screen : DayWeekExpansion.animation, value: showsBoard)
             .animation(Motion.screen, value: showsDaySides)
             // 계획을 닫으면 '오늘'로 돌아온다 — 기본 화면은 언제나 오늘 하루다.
             .onChange(of: showsBoard) { _, open in if !open, dayOffset != 0 { showToday() } }
@@ -437,6 +449,10 @@ struct ContentView: View {
                             scopeRaw = CalendarScope.week.rawValue
                             if weekOffset != 0 {
                                 shiftWeek(to: Date().shownWeekStart(sundayFirst: weekStartsOnSunday))
+                            }
+                            if !reduceMotion {
+                                weekUnfolding = true
+                                DispatchQueue.main.asyncAfter(deadline: .now() + 1.2) { weekUnfolding = false }
                             }
                         }
                         showsBoard = open
@@ -813,30 +829,38 @@ struct ContentView: View {
     }
 
     private func dayScheduleView(scrollsTimeline: Bool) -> DayScheduleView {
+        dayScheduleView(for: selectedDay, scrollsTimeline: scrollsTimeline)
+    }
+
+    /// 한 요일의 세로 시간표. `inWeek`면 한 주 일곱 칸 가운데 하나 — 일곱 칸이 같은 시각 창을 쓰고,
+    /// 칸마다 붙는 메뉴 · 오늘 판과 잇는 선(linked/reveal)은 뺀다.
+    private func dayScheduleView(for day: DayOfWeek, scrollsTimeline: Bool, inWeek: Bool = false) -> DayScheduleView {
         let cal = Calendar(identifier: .iso8601)
         return DayScheduleView(
-                    day: selectedDay,
-                    date: dayDate(selectedDay),
-                    routines: fixedRoutines(on: selectedDay),
-                    blocks: weekBlocks.filter { $0.day == selectedDay },
+                    day: day,
+                    date: dayDate(day),
+                    routines: fixedRoutines(on: day),
+                    blocks: weekBlocks.filter { $0.day == day },
                     quotaRoutines: routines.filter { $0.kind == .quota },
-                    hiddenRoutines: hiddenFixedRoutines(on: selectedDay),
+                    hiddenRoutines: hiddenFixedRoutines(on: day),
                     occurrences: allOccurrences.filter {
-                        $0.day == selectedDay && cal.isDate($0.weekStartDate, inSameDayAs: storedWeek(for: selectedDay))
+                        $0.day == day && cal.isDate($0.weekStartDate, inSameDayAs: storedWeek(for: day))
                     },
                     quotaPlacements: allQuotaPlacements.filter {
-                        $0.day == selectedDay && cal.isDate($0.weekStartDate, inSameDayAs: storedWeek(for: selectedDay))
+                        $0.day == day && cal.isDate($0.weekStartDate, inSameDayAs: storedWeek(for: day))
                     },
-                    weekStart: storedWeek(for: selectedDay),
-                    window: timelineWindow(on: [selectedDay]),
-                    sleepNote: sleepFoldNote(on: selectedDay),
+                    weekStart: storedWeek(for: day),
+                    window: inWeek ? timelineWindow(on: shownDays) : timelineWindow(on: [day]),
+                    sleepNote: sleepFoldNote(on: day),
                     canPlan: canPlanTodos,
                     
                     onDropBacklog: { token, hour in
-                        dropBacklogItem(token: token, day: selectedDay, atHour: hour)
+                        dropBacklogItem(token: token, day: day, atHour: hour)
                     },
+                    dropDuration: dropDuration(of:),
+                    dropTitle: dropTitle(of:),
                     onEditBlock: { block in
-                        blockSheet = BlockSheetContext(day: selectedDay, block: block)
+                        blockSheet = BlockSheetContext(day: day, block: block)
                     },
                     onEditRoutine: { routine, action in
                         routineDetailSheet = RoutineDetailContext(routine: routine, dayAction: action)
@@ -846,23 +870,23 @@ struct ContentView: View {
                     },
                     candidates: gapCandidates,
                     onAddBlock: { hour, hours, title in
-                        blockSheet = BlockSheetContext(day: selectedDay, block: nil,
+                        blockSheet = BlockSheetContext(day: day, block: nil,
                                                        startHour: hour, duration: hours,
                                                        title: title)
                     },
                     onFillGap: { token, hour, duration in
-                        dropBacklogItem(token: token, day: selectedDay, atHour: hour, duration: duration)
+                        dropBacklogItem(token: token, day: day, atHour: hour, duration: duration)
                     },
                     onDrawBlock: { hour, hours, title in
                         // 손으로 그은 길이다 — 두 시간으로 깎지 않는다.
-                        blockSheet = BlockSheetContext(day: selectedDay, block: nil,
+                        blockSheet = BlockSheetContext(day: day, block: nil,
                                                        startHour: hour, duration: hours,
                                                        title: title,
                                                        durationIsExplicit: true)
                     },
                     // 루틴 띠 안에 겹쳐 세운다 — 회사 시간 안의 회의. 자유 시간은 안 깎인다.
                     onAddWithinRoutine: { hour, hours in
-                        blockSheet = BlockSheetContext(day: selectedDay, block: nil,
+                        blockSheet = BlockSheetContext(day: day, block: nil,
                                                        startHour: hour, duration: hours,
                                                        durationIsExplicit: true,
                                                        withinRoutine: true)
@@ -880,18 +904,63 @@ struct ContentView: View {
                             try? context.save()
                         }
                     },
-                    todoLoad: todoLoad(on: selectedDay),
-                    allDaySpans: allDaySpans(on: selectedDay),
-                    plans: dayPlans(on: selectedDay),
+                    todoLoad: todoLoad(on: day),
+                    allDaySpans: allDaySpans(on: day),
+                    plans: dayPlans(on: day),
                     onOpenPlan: { plan in rainbowSheet = RainbowEditContext(event: plan) },
-                    showsLayoutMenu: showsBoard,
+                    showsLayoutMenu: showsBoard && !inWeek,
                     // 기본 화면('오늘')에서는 배경(수면 · 회사 같은 고정 루틴)을 옅은 띠로 물리고
                     // 할 일만 카드로 세운다 (사용자 의견, 2026-12-14).
                     quietsBackground: !showsBoard,
                     scrollsTimeline: scrollsTimeline,
-                    linkedBlock: scrollsTimeline ? $linkedBlock : nil,
-                    revealBlock: scrollsTimeline ? $revealBlock : nil
+                    scrollsToNowAlways: inWeek,
+                    linkedBlock: scrollsTimeline && !inWeek ? $linkedBlock : nil,
+                    revealBlock: scrollsTimeline && !inWeek ? $revealBlock : nil
                 )
+    }
+
+    /// **한 주의 세로 시간표 일곱 칸** — 오늘 화면의 시간표와 같은 모양을 요일마다 나란히.
+    /// 일곱 칸이 같은 시각 창을 써서 같은 높이가 같은 시각이다. 칸마다 판 안에서 스크롤한다.
+    private var weekTimelines: some View {
+        let todayIndex = todayIndexInShownDays
+        return HStack(alignment: .top, spacing: 8) {
+            ForEach(Array(shownDays.enumerated()), id: \.element) { index, day in
+                let isToday = index == todayIndex
+                VStack(alignment: .leading, spacing: 6) {
+                    weekTimelineHeader(day, isToday: isToday)
+                    dayScheduleView(for: day, scrollsTimeline: true, inWeek: true)
+                        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
+                }
+                .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
+                .dashboardPanel(padding: 8)
+                .matchedGeometryEffect(id: isToday ? Self.todayTimelineID : "week-\(day.rawValue)",
+                                       in: unfoldSpace)
+                .modifier(UnfoldFromToday(index: index, todayIndex: todayIndex,
+                                          axis: .horizontal, spacing: 8, active: weekUnfolding))
+            }
+        }
+    }
+
+    /// 칸 머리 — 요일과 날짜. 누르면 그날 하루로 들어간다.
+    private func weekTimelineHeader(_ day: DayOfWeek, isToday: Bool) -> some View {
+        let date = dayDate(day)
+        return Button { openDay(day) } label: {
+            HStack(spacing: 6) {
+                Text(verbatim: day.shortLabel)
+                    .font(.system(size: 13, weight: .semibold))
+                Text(verbatim: "\(Calendar.current.component(.day, from: date))")
+                    .font(.system(size: 13, weight: .bold, design: .rounded))
+                    .monospacedDigit()
+                    .foregroundStyle(isToday ? Color.white : Color.primary)
+                    .frame(minWidth: 22, minHeight: 22)
+                    .background { if isToday { Circle().fill(Color.blue) } }
+            }
+            .foregroundStyle(isToday ? Color.blue : Color.primary)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .help(String(localized: "\(day.longLabel) 하루 보기"))
     }
 
     /// **기본 화면 — 오늘 하루와 오늘 할 일을 한눈에.**
@@ -902,6 +971,8 @@ struct ContentView: View {
             dayScheduleView(scrollsTimeline: true)
                 .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
                 .dashboardPanel(padding: 14)
+                // 계획 보기를 켜면 이 판이 그대로 한 주의 오늘 칸이 된다 (→ weekTimelines).
+                .matchedGeometryEffect(id: Self.todayTimelineID, in: unfoldSpace)
                 .zIndex(dayZones.isDragging ? 10 : 0)
             if showsDaySides {
                 BacklogSection(allItems: backlogItems,
@@ -1032,6 +1103,11 @@ struct ContentView: View {
                 proxy.scrollTo(DayScheduleView.nowAnchorID, anchor: UnitPoint(x: 0, y: 0.3))
             }
         }
+    }
+
+    /// 지금 보이는 요일들 가운데 오늘의 자리. 오늘이 이 주에 없으면 nil.
+    private var todayIndexInShownDays: Int? {
+        shownDays.firstIndex { Calendar.current.isDateInToday(dayDate($0)) }
     }
 
     /// 이번 주에서 오늘이 몇째 칸인가 (0...6). 오늘 하루가 펼쳐지고 접히는 자리다.
@@ -1891,6 +1967,8 @@ struct ContentView: View {
                         onDropBacklog: { token, hour in
                             dropBacklogItem(token: token, day: day, atHour: hour)
                         },
+                        dropDuration: dropDuration(of:),
+                        dropTitle: dropTitle(of:),
                         isDayDropTarget: timelineDayTarget == day,
                         dayAtGlobalPoint: dayRow(atGlobalPoint:),
                         onDayTargetChange: { target in
@@ -1916,6 +1994,9 @@ struct ContentView: View {
                                                    value: [day.rawValue: geo.frame(in: .global)])
                         }
                     }
+                    .modifier(UnfoldFromToday(index: shownDays.firstIndex(of: day) ?? 0,
+                                              todayIndex: todayIndexInShownDays,
+                                              axis: .vertical, spacing: 4, active: weekUnfolding))
                 }
             }
             .onPreferenceChange(DayRowFramesKey.self) { timelineRowFrames = $0 }
@@ -1977,6 +2058,7 @@ struct ContentView: View {
                             onDropIntoGap: { token, start, gap in
                                 dropIntoGap(token: token, day: day, startHour: start, gap: gap)
                             },
+                            dropLanding: { token in dropLanding(token: token, day: day) },
                             onOpenDay: { openDay(day) },
                             todoLoad: todoLoad(on: day),
                             showsAllDay: false
@@ -1988,6 +2070,9 @@ struct ContentView: View {
                                 Rectangle().fill(Color.surfaceEdge).frame(width: 1)
                             }
                         }
+                        .modifier(UnfoldFromToday(index: shownDays.firstIndex(of: day) ?? 0,
+                                                  todayIndex: todayIndexInShownDays,
+                                                  axis: .horizontal, active: weekUnfolding))
                     }
                 }
                 // 일곱 칸의 키를 가장 긴 칸에 맞춘다 (칸 쪽은 `maxHeight: .infinity`로 늘어난다).
@@ -2456,7 +2541,71 @@ struct ContentView: View {
     }
 
     /// 떨어뜨린 시각을 하루 안에 가둔다 — 끝자락에 놓아도 자정을 넘겨 사라지지 않게.
-    private func clampStart(_ hour: Double, duration: Double) -> Double {
+    /// 요일 칸에 통째로 떨어뜨리면 설 자리 — 놓을 때의 셈(`dropBacklogItem`)과 같다.
+    /// 시각을 가진 것은 그 시각에, 시각 없는 할 일은 가장 비어 있는 때(`suggestedBand`)에 선다.
+    private func dropLanding(token: String?, day: DayOfWeek) -> DropLanding? {
+        func band(_ b: TimeBand) -> (Double, String) {
+            switch b {
+            case .morning: return (6, b.label)
+            case .afternoon: return (12, b.label)
+            case .evening: return (18, b.label)
+            case .night: return (23, b.label)
+            }
+        }
+        let suggested = band(TimelineLayout.suggestedBand(
+            routines: fixedRoutines(on: day), blocks: weekBlocks.filter { $0.day == day }))
+        guard let token else { return DropLanding(hour: suggested.0, label: suggested.1) }
+        if token.hasPrefix("rainbow:") { return nil }   // 요일 칸은 받지 않는다.
+        if token.hasPrefix("block:") {
+            guard let blk = PlanBlock.matching(dragToken: token, in: allBlocks) else { return nil }
+            if blk.startHour >= 0 && !blk.isAllDay {
+                return DropLanding(hour: blk.startHour, label: formatHour(blk.startHour), title: blk.title)
+            }
+            let b = band(blk.timeBand)
+            return DropLanding(hour: b.0, label: b.1, title: blk.title)
+        }
+        if token.hasPrefix("routine:") {
+            let name = String(token.dropFirst("routine:".count))
+            guard let r = routines.first(where: { $0.name == name }) else { return nil }
+            if r.kind == .fixed { return DropLanding(hour: r.startHour, label: formatHour(r.startHour), title: r.name) }
+            return DropLanding(hour: 12, label: band(.afternoon).1, title: r.name)
+        }
+        guard let item = backlogItems.first(where: { $0.dragToken == token }) else {
+            return DropLanding(hour: suggested.0, label: suggested.1)
+        }
+        return DropLanding(hour: suggested.0, label: suggested.1, title: item.title)
+    }
+
+    /// 끌고 온 표가 차지할 시간 — 놓일 자리를 미리 그릴 때 쓴다. 놓을 때의 셈(`convertBacklogItem`)과 같다.
+    private func dropDuration(of token: String) -> Double? {
+        if token.hasPrefix("block:") {
+            return PlanBlock.matching(dragToken: token, in: allBlocks)?.durationHours
+        }
+        if token.hasPrefix("routine:") {
+            let name = String(token.dropFirst("routine:".count))
+            guard let r = routines.first(where: { $0.name == name }) else { return nil }
+            return r.kind == .fixed ? r.durationHours : 1
+        }
+        guard let item = backlogItems.first(where: { $0.dragToken == token }) else { return nil }
+        let tree = TodoTree(backlogItems)
+        let step = tree.hasChildren(item) ? tree.currentStep(of: item) : nil
+        return Self.placedHours(step?.durationHours ?? item.durationHours)
+    }
+
+    /// 시간을 안 정한 할 일(0시간)은 시간표에 1시간으로 선다 — 길이 없는 블록은 놓아도 보이지 않는다.
+    static func placedHours(_ hours: Double) -> Double { hours > 0 ? hours : 1 }
+
+    /// 끌고 온 것의 이름 — 미리 그린 자리 안에 적는다. 놓을 때 붙는 이름과 같다.
+    private func dropTitle(of token: String) -> String? {
+        if token.hasPrefix("block:") { return PlanBlock.matching(dragToken: token, in: allBlocks)?.title }
+        if token.hasPrefix("routine:") { return String(token.dropFirst("routine:".count)) }
+        guard let item = backlogItems.first(where: { $0.dragToken == token }) else { return nil }
+        let tree = TodoTree(backlogItems)
+        let step = tree.hasChildren(item) ? tree.currentStep(of: item) : nil
+        return step.map { "\(item.title) · \($0.title)" } ?? item.title
+    }
+
+        private func clampStart(_ hour: Double, duration: Double) -> Double {
         min(max(0, hour), max(0, 24 - duration))
     }
 
@@ -2495,7 +2644,7 @@ struct ContentView: View {
             return
         }
 
-        let hours = duration ?? (step?.durationHours ?? item.durationHours)
+        let hours = duration ?? Self.placedHours(step?.durationHours ?? item.durationHours)
         // 자 위에 놓았으면 그 시각이 곧 시작이다. 요일 칸에 놓았으면 빈 시간대를 골라 준다.
         let start = atHour.map { clampStart($0, duration: hours) }
         let block = PlanBlock(

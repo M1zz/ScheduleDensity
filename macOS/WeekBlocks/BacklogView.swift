@@ -1937,6 +1937,7 @@ struct BacklogBlock: View {
         //
         // 끌기를 안쪽에, 누르기를 바깥에 둔다 — 순서가 뒤집히면 누르는 동안 끌기가 시작되지 못한다.
         .draggable(item.dragToken) {
+            let _ = DragSession.began(item.dragToken)
             DragPreviewCard(title: item.title,
                             hours: steps?.totalHours ?? item.durationHours,
                             color: (lane == .now || isFragment) ? Self.nowGreen : tint,
@@ -2493,6 +2494,7 @@ struct TodayTodoRow: View {
         .contentShape(Rectangle())
         // 끌기를 안쪽에, 누르기를 바깥에 (→ SomedayRow).
         .draggable(item.dragToken) {
+            let _ = DragSession.began(item.dragToken)
             DragPreviewCard(title: item.title, hours: hours, color: tint)
         }
         .onTapGesture(perform: onOpen)
@@ -2573,6 +2575,7 @@ struct SomedayRow: View {
         // 들리는 모습은 카드와 같은 그림자 진 알약 — 글자만 떠 가면 무엇을 들었는지, 들리긴 했는지가 안 읽혔다.
         // 끌기를 안쪽에, 누르기를 바깥에 — 순서가 뒤집히면 누르는 동안 끌기가 시작되지 못한다 (→ BacklogBlock).
         .draggable(item.dragToken) {
+            let _ = DragSession.began(item.dragToken)
             DragPreviewCard(title: item.title, hours: hours, color: tint)
         }
         .onTapGesture(perform: onOpen)

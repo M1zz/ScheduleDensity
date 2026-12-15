@@ -1152,6 +1152,7 @@ private struct ReflectionRowDrag: ViewModifier {
             content
                 .contentShape(Rectangle())
                 .draggable(block.dragToken) {
+                    let _ = DragSession.began(block.dragToken)
                     DragPreviewCard(title: block.title,
                                     hours: block.durationHours,
                                     color: .accentColor,
