@@ -102,6 +102,20 @@ enum ScheduleDensityAppSpec: LeeoAppSpec {
         sellsGifts: true,
         tierName: "Plus",
         poolKey: ProEntitlement.plusGiftPoolKey
+    ), LeeoGiftConfig(
+        // 연 구독 선물(Plus · Pro 1년). 받는 사람에게 그 연 구독의 1년 무료가 오퍼 코드로 열린다.
+        productID: ProEntitlement.plusYearlyGiftProductID,
+        grantsProductID: ProEntitlement.plusYearlyID,
+        containerIdentifier: "iCloud.com.Ysoup.FeedbackHub",
+        sellsGifts: true,
+        tierName: "Plus",
+        term: .year
+    ), LeeoGiftConfig(
+        productID: ProEntitlement.proYearlyGiftProductID,
+        grantsProductID: ProEntitlement.proYearlyID,
+        containerIdentifier: "iCloud.com.Ysoup.FeedbackHub",
+        sellsGifts: true,
+        term: .year
     )]
 
     /// 게이트 열쇠말. 문자열을 여기저기 흩어 적으면 오타 하나로 조용히 안 잠긴다.

@@ -148,8 +148,14 @@ enum ProEntitlement {
     static let plusGiftProductID = "com.example.ScheduleDensityApp.gift.plus"
     /// Plus 선물의 오퍼 코드 묶음 열쇠. 허브(FeedbackHub `GiftCodePool.tierPools`)가 같은 열쇠로 채운다.
     static let plusGiftPoolKey = "com.example.ScheduleDensityApp#com.example.ScheduleDensityApp.plus"
+    /// 연 구독 선물 (소모성). 받는 사람에게 그 연 구독의 1년 무료가 App Store 오퍼 코드로 열린다. 값은 같은 연 구독보다 20% 싸다(2026-12-15 결정).
+    /// 묶음 열쇠는 LeeoKit 이 저절로 "<번들>#<구독 상품 ID>" 로 둔다. ⚠️ 이것도 `productIDs` · `tierByProduct` 에 넣지 않는다.
+    /// 판매를 멈춘 Pro 월 구독은 선물하지 않는다.
+    static let plusYearlyGiftProductID = "com.example.ScheduleDensityApp.gift.plus.annual"
+    static let proYearlyGiftProductID = "com.example.ScheduleDensityApp.gift.pro.annual"
     /// 파는 선물 상품 전부. 권한 상품과 겹치면 안 된다(테스트가 지킨다).
-    static let giftProductIDs: Set<String> = [giftProductID, plusGiftProductID]
+    static let giftProductIDs: Set<String> = [giftProductID, plusGiftProductID,
+                                              plusYearlyGiftProductID, proYearlyGiftProductID]
 
     /// 개발자 응원 팁 (소모성 셋, 작은 것부터). 아무것도 열지 않는다(`LeeoTipJar`).
     /// ⚠️ 선물처럼 `productIDs` · `tierByProduct` 에 넣지 않는다 — 넣으면 팁을 낸 사람이 Pro 가 된다.

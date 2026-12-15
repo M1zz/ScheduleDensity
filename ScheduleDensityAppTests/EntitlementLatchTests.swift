@@ -116,7 +116,7 @@ final class EntitlementLatchTests: XCTestCase {
         XCTAssertNil(pro.poolKey, "Pro 묶음은 예전 그대로 번들 ID 열쇠다")
 
         let plus = try! XCTUnwrap(ScheduleDensityAppSpec.moreGiftConfigs.first)
-        XCTAssertEqual(ScheduleDensityAppSpec.moreGiftConfigs.count, 1)
+        XCTAssertEqual(ScheduleDensityAppSpec.moreGiftConfigs.count, 3)
         XCTAssertEqual(plus.productID, E.plusGiftProductID)
         XCTAssertEqual(plus.grantsProductID, E.plusLifetimeID)
         XCTAssertTrue(plus.sellsGifts)
@@ -127,6 +127,16 @@ final class EntitlementLatchTests: XCTestCase {
             XCTAssertTrue(E.entitlementIDs.contains(gift.grantsProductID))
             XCTAssertTrue(E.lifetimeIDs.contains(gift.grantsProductID))
         }
+    }
+
+    /// 연 구독 선물은 그 칸의 연 구독(판매 중)을 1년 무료로 연다. 판매를 멈춘 월 구독은 선물하지 않는다.
+    func testSubscriptionGiftsGrantTheirYearlySubscription() {
+        let subs = Array(ScheduleDensityAppSpec.moreGiftConfigs.dropFirst())
+        XCTAssertEqual(subs.map(\.grantsProductID), [E.plusYearlyID, E.proYearlyID])
+        XCTAssertEqual(subs.map(\.productID), [E.plusYearlyGiftProductID, E.proYearlyGiftProductID])
+        XCTAssertTrue(subs.allSatisfy { $0.term == .year && $0.sellsGifts && $0.poolKey == nil })
+        XCTAssertFalse(subs.contains { $0.grantsProductID == E.monthlyID })
+        for gift in subs { XCTAssertTrue(E.productIDs.contains(gift.grantsProductID), gift.productID) }
     }
 
     func testGiftProductIDsMatchStoreConsole() {

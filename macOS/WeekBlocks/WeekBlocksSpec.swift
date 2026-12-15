@@ -82,6 +82,16 @@ enum WeekBlocksSpec: LeeoAppSpec {
                 grantsProductID: proLifetimeID,
                 containerIdentifier: "iCloud.com.Ysoup.FeedbackHub"
             ),
+            // 연 구독 선물(Plus · Pro 1년) — 아이폰과 같은 상품이다. 받는 사람에게 그 연 구독의 1년 무료가
+            // App Store 오퍼 코드로 열린다. 묶음 열쇠는 저절로 "<번들>#<구독 상품 ID>" 다. 판매를 멈춘 월 구독은 선물하지 않는다.
+            moreGifts: [
+                LeeoGiftConfig(productID: plusYearlyGiftProductID, grantsProductID: plusYearlyID,
+                               containerIdentifier: "iCloud.com.Ysoup.FeedbackHub",
+                               sellsGifts: true, tierName: "Plus", term: .year),
+                LeeoGiftConfig(productID: proYearlyGiftProductID, grantsProductID: proYearlyID,
+                               containerIdentifier: "iCloud.com.Ysoup.FeedbackHub",
+                               sellsGifts: true, term: .year),
+            ],
             // 개발자 응원하기(팁). 기능을 열지 않는 소모성 상품 셋 — 이미 Pro 인 사람이 조금 더 내고 싶을 때.
             // ⚠️ 팁 상품도 productIDs · entitlementIDs 에 넣지 않는다. 넣으면 팁을 낸 사람이 Pro 가 된다.
             tipJar: LeeoTipJarConfig(productIDs: tipProductIDs)
@@ -108,6 +118,10 @@ enum WeekBlocksSpec: LeeoAppSpec {
     /// ⚠️ `saleProductIDs` · 권한 목록에 넣지 않는다 — 넣으면 선물을 산 사람이 Pro 가 되고, 결제가 코드 없이 끝난다.
     /// App Store Connect 에 소모성 상품으로 만들어야 뜬다. 없으면 설정의 선물 줄이 숨는다.
     static let giftProductID = "com.example.ScheduleDensityApp.gift.pro"
+    /// 연 구독 선물 (소모성). **아이폰 앱의 `ProEntitlement` 와 같은 값이다.** 값은 같은 연 구독보다 20% 싸다(2026-12-15 결정).
+    /// ⚠️ 이것도 `saleProductIDs` · 권한 목록에 넣지 않는다.
+    static let plusYearlyGiftProductID = "com.example.ScheduleDensityApp.gift.plus.annual"
+    static let proYearlyGiftProductID = "com.example.ScheduleDensityApp.gift.pro.annual"
 
     /// 팁 (소모성, 작은 것부터). 아무것도 열지 않는다 — 고마움을 보태는 값이다(`LeeoTipJar`).
     /// App Store Connect 에 소모성 상품으로 만들어야 뜬다. 없으면 설정의 응원 줄과 부탁 카드가 숨는다.

@@ -215,8 +215,8 @@ struct SettingsView: View {
                     }
 
                     // 선물하기 (Plus · Pro). 받는 사람에게는 App Store 오퍼 코드로 열린다 (→ GiftRow).
-                    if let pro = purchases.store.gift, let plus = purchases.store.gifts.last, plus !== pro {
-                        GiftRow(pro: pro, plus: plus)
+                    if let pro = purchases.store.gift, let last = purchases.store.gifts.last, last !== pro {
+                        GiftRow(pro: pro, last: last, gifts: purchases.store.gifts)
                     }
 
                     // 평생을 가진 사람은 되돌릴 구매가 없다. 나머지는 칸 끝에 복원 · 코드 사용을 둔다.
@@ -1713,14 +1713,22 @@ extension SettingsView {
 ///    상품을 못 불러온 날에도 코드를 다시 보거나 문의까지 갈 길이 있어야 한다.
 /// ⚠️ 문구는 LeeoKit 카탈로그(`LeeoGiftText`)에 있다. 엔진(`LeeoGiftStore`)은 줄마다 따로 관찰한다.
 private struct GiftRow: View {
-    /// Pro 선물(`gift`)과 Plus 선물(`moreGifts`). 둘 다 지켜봐야 상품이 늦게 와도 줄이 선다.
+    /// 첫 선물(Pro 평생)과 마지막 선물을 지켜본다. 상품은 적힌 순서대로 불러오므로 마지막이 오면 다 온 것이다.
     @ObservedObject var pro: LeeoGiftStore
-    @ObservedObject var plus: LeeoGiftStore
+    @ObservedObject var last: LeeoGiftStore
+    /// 선물 전부: Pro · Plus 평생과 연 구독 선물(Plus · Pro 1년).
+    let gifts: [LeeoGiftStore]
     @State private var showSupport = false
 
-    /// 보낼 수 있는 선물, 싼 것(Plus)부터.
+    /// 보낼 수 있는 선물, 싼 것부터: Plus 1년 · 평생, Pro 1년 · 평생. 처음 골라 둔 줄은 맨 끝(Pro 평생)이다.
     private var senders: [LeeoGiftStore] {
-        [plus, pro].filter { $0.isAvailable || $0.pendingCount > 0 || !$0.sentGifts.isEmpty }
+        let terms: [LeeoGiftTerm] = [.month, .year, .lifetime]
+        func rank(_ gift: LeeoGiftStore) -> Int {
+            (gift.config.tierName == "Plus" ? 0 : 10) + (terms.firstIndex(of: gift.config.term) ?? 0)
+        }
+        return gifts
+            .filter { $0.isAvailable || $0.pendingCount > 0 || !$0.sentGifts.isEmpty }
+            .sorted { rank($0) < rank($1) }
     }
 
     var body: some View {
@@ -1734,7 +1742,7 @@ private struct GiftRow: View {
             .sheet(isPresented: $showSupport) {
                 // LeeoFeedbackView 는 자기 NavigationStack 과 닫기 단추를 갖고 있다 — 감싸지 않는다.
                 LeeoFeedbackView<ScheduleDensityAppSpec>(initialType: .bug,
-                                                         extraInfo: (pro.supportLines + plus.supportLines),
+                                                         extraInfo: gifts.flatMap(\.supportLines),
                                                          initialCategory: .purchase)
             }
         }
