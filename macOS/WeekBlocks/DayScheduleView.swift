@@ -312,7 +312,8 @@ struct DayScheduleView: View {
                 .fixedSize(horizontal: false, vertical: true)
         }
         allDayStrip
-        planStrip
+        // 한 주 판의 좁은 칸은 머리 밑 한 줄에, 하루 판은 남은 시간 옆에 (→ header).
+        if part == .head { planStrip }
     }
 
     private func header(free: Double, overbooked: Bool) -> some View {
@@ -334,6 +335,12 @@ struct DayScheduleView: View {
             .animation(Motion.number, value: free)
 
             hiddenChip
+
+            if part == .whole, !plans.isEmpty {
+                planChips
+                    .fixedSize(horizontal: false, vertical: true)
+                    .transition(.pop)
+            }
 
             if showsLayoutMenu { columnModeMenu }
 
@@ -380,39 +387,39 @@ struct DayScheduleView: View {
     @ViewBuilder
     private var planStrip: some View {
         if !plans.isEmpty {
-            HStack(spacing: 8) {
-                // 한 주 판의 좁은 칸에서는 이름표를 빼고 칩만 — 칩의 아이콘이 무엇인지 말한다.
-                if part != .head {
-                Text("장기 플랜")
-                    .font(.body.weight(.semibold))
-                    .foregroundStyle(.secondary)
-                }
-                ScrollView(.horizontal, showsIndicators: false) {
-                    HStack(spacing: 6) {
-                        ForEach(plans, id: \.uuid) { plan in
-                            planChip(plan)
-                        }
-                    }
+            planChips
+                .transition(.pop)
+        }
+    }
+
+    /// 장기 플랜 칩들. 이름표 없이 칩만 — 무지개 아이콘이 무엇인지 말한다.
+    private var planChips: some View {
+        ScrollView(.horizontal, showsIndicators: false) {
+            HStack(spacing: 6) {
+                ForEach(plans, id: \.uuid) { plan in
+                    planChip(plan)
                 }
             }
-            .transition(.pop)
         }
+        .scrollBounceBehavior(.basedOnSize, axes: .horizontal)
     }
 
     private func planChip(_ plan: RainbowEvent) -> some View {
         let tint = Color(hex: plan.colorHex) ?? .accentColor
         return Button { onOpenPlan(plan) } label: {
-            HStack(spacing: 5) {
+            // 남은 시간 알약과 같은 크기 — 머리 한 줄에 나란히 선다.
+            HStack(spacing: 4) {
                 Image(systemName: "rainbow")
+                    .font(.system(size: 10, weight: .bold))
                 Text(plan.title)
                     .lineLimit(1)
                 Text(RainbowEventFormat.hours(Self.planHours(plan, on: date)))
                     .monospacedDigit()
                     .opacity(0.7)
             }
-            .font(.body.weight(.medium))
+            .font(.system(size: 12, weight: .semibold, design: .rounded))
             .foregroundStyle(tint)
-            .padding(.horizontal, 10)
+            .padding(.horizontal, 9)
             .padding(.vertical, 4)
             .background(tint.opacity(0.14), in: Capsule())
             .contentShape(Capsule())
