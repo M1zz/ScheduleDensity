@@ -1,5 +1,207 @@
 # 릴리즈 노트
 
+## 2026.50.3
+
+### 앱스토어 (한국어, ko)
+
+오늘 화면을 할 일과 타임라인으로 바꿔 봐요
+장기 플랜을 넉 달 달력으로 한눈에 봐요
+흩어진 빈 시간을 모으도록 일정 조정을 제안해요
+오래 걸리는 일은 적는 자리에서 단계로 나눠요
+Plus나 Pro를 친구에게 선물할 수 있어요
+
+### App Store (영어, en)
+
+Switch Today between tasks and timeline
+Long-term plans on a four-month calendar
+Tips to gather your scattered free time
+Split long tasks into steps as you type
+Gift Plus or Pro to a friend
+
+### App Store (영어(영국), en-GB)
+
+Switch Today between tasks and timeline
+Long-term plans on a four-month calendar
+Tips to gather your scattered free time
+Split long tasks into steps as you type
+Gift Plus or Pro to a friend
+
+### App Store (중국어 번체, zh-Hant)
+
+今天畫面可切換待辦與時間軸
+用四個月的月曆一覽長期計畫
+建議把零散的空閒時間集中起來
+耗時的事在輸入時就拆成步驟
+可以把 Plus 或 Pro 送給朋友
+
+### App Store (중국어 간체, zh-Hans)
+
+今天页面可切换待办与时间轴
+用四个月的日历一览长期计划
+建议把零散的空闲时间集中起来
+耗时的事在输入时就拆成步骤
+可以把 Plus 或 Pro 送给朋友
+
+### App Store (일본어, ja)
+
+今日の画面をやることとタイムラインで切替
+長期プランを4か月カレンダーで一望
+散らばった空き時間をまとめる提案
+時間のかかる用事は入力時にステップへ
+PlusやProを友だちに贈れます
+
+### App Store (독일어, de)
+
+Heute zwischen Aufgaben und Zeitleiste
+Langfristige Pläne im Viermonatskalender
+Tipps, verstreute freie Zeit zu bündeln
+Lange Aufgaben gleich in Schritte teilen
+Verschenke Plus oder Pro an Freunde
+
+### App Store (스페인어, es)
+
+Cambia Hoy entre tareas y cronología
+Planes largos en calendario de 4 meses
+Ideas para juntar tu tiempo libre suelto
+Divide tareas largas en pasos al crear
+Regala Plus o Pro a un amigo
+
+### App Store (프랑스어, fr)
+
+Vue du jour en tâches ou en chronologie
+Calendrier de 4 mois pour vos projets
+Regroupez votre temps libre dispersé
+Découpez les tâches longues en étapes
+Offrez Plus ou Pro à un ami
+
+### App Store (이탈리아어, it)
+
+Oggi tra attività e linea temporale
+Piani lunghi in un calendario di 4 mesi
+Consigli per riunire il tempo libero
+Dividi subito i compiti lunghi in passi
+Regala Plus o Pro a un amico
+
+### App Store (포르투갈어(브라질), pt-BR)
+
+Hoje em tarefas ou linha do tempo
+Planos longos num calendário de 4 meses
+Dicas para juntar seu tempo livre
+Divida tarefas longas em etapas ao criar
+Dê Plus ou Pro de presente a um amigo
+
+### App Store (러시아어, ru)
+
+Экран Сегодня с задачами или шкалой
+Долгие планы в календаре на 4 месяца
+Советы, как собрать свободное время
+Длинные дела сразу делятся на шаги
+Дарите Plus или Pro друзьям
+
+### App Store (체코어, cs)
+
+Dnešek jako úkoly nebo časová osa
+Dlouhé plány v kalendáři na 4 měsíce
+Tipy, jak sesbírat roztroušený volný čas
+Dlouhé úkoly rozdělíte na kroky hned
+Darujte Plus nebo Pro příteli
+
+### App Store (덴마크어, da)
+
+I dag som opgaver eller tidslinje
+Lange planer i en kalender på 4 måneder
+Forslag til at samle spredt fritid
+Del lange opgaver i trin med det samme
+Giv Plus eller Pro i gave til en ven
+
+### App Store (그리스어, el)
+
+Σήμερα ως εργασίες ή χρονολόγιο
+Μεγάλα πλάνα σε ημερολόγιο 4 μηνών
+Προτάσεις για να μαζέψετε ελεύθερο χρόνο
+Χωρίστε μεγάλες εργασίες σε βήματα
+Χαρίστε Plus ή Pro σε έναν φίλο
+
+### App Store (핀란드어, fi)
+
+Tänään tehtävinä tai aikajanana
+Pitkät suunnitelmat 4 kk:n kalenterissa
+Kokoa hajanainen vapaa-aika yhteen
+Jaa pitkät tehtävät vaiheisiin heti
+Anna Plus tai Pro lahjaksi ystävälle
+
+### App Store (인도네시아어, id)
+
+Hari Ini sebagai tugas atau linimasa
+Rencana panjang di kalender 4 bulan
+Saran untuk mengumpulkan waktu luang
+Pecah tugas panjang jadi langkah
+Hadiahkan Plus atau Pro ke teman
+
+### App Store (노르웨이어, nb)
+
+I dag som oppgaver eller tidslinje
+Lange planer i en kalender på 4 måneder
+Forslag til å samle spredt fritid
+Del lange oppgaver i trinn med en gang
+Gi Plus eller Pro i gave til en venn
+
+### App Store (네덜란드어, nl)
+
+Vandaag als taken of tijdlijn
+Lange plannen in een 4-maandenkalender
+Bundel je verspreide vrije tijd
+Splits lange taken meteen in stappen
+Geef Plus of Pro cadeau aan een vriend
+
+### App Store (폴란드어, pl)
+
+Dziś jako zadania lub oś czasu
+Długie plany w kalendarzu na 4 miesiące
+Podpowiedzi, jak zebrać wolny czas
+Dziel długie zadania na kroki od razu
+Podaruj Plus lub Pro znajomemu
+
+### App Store (스웨덴어, sv)
+
+Idag som uppgifter eller tidslinje
+Långa planer i en kalender på 4 månader
+Förslag för att samla spridd fritid
+Dela långa uppgifter i steg direkt
+Ge bort Plus eller Pro till en vän
+
+### App Store (태국어, th)
+
+ดูวันนี้เป็นงานหรือไทม์ไลน์ก็ได้
+แผนระยะยาวบนปฏิทินสี่เดือน
+แนะนำการรวมเวลาว่างที่กระจัดกระจาย
+แบ่งงานที่ใช้เวลานานเป็นขั้นตอนได้ทันที
+มอบ Plus หรือ Pro ให้เพื่อนได้
+
+### App Store (터키어, tr)
+
+Bugün ekranı görev ya da zaman çizelgesi
+Uzun planlar 4 aylık takvimde
+Dağınık boş zamanı toplama önerileri
+Uzun işleri hemen adımlara böl
+Plus veya Pro'yu arkadaşına hediye et
+
+### App Store (베트남어, vi)
+
+Hôm nay theo việc hoặc dòng thời gian
+Kế hoạch dài trên lịch bốn tháng
+Gợi ý gom thời gian rảnh rời rạc
+Chia việc dài thành các bước ngay
+Tặng Plus hoặc Pro cho bạn bè
+
+### App Store (아랍어, ar)
+
+اعرض اليوم كمهام أو كخط زمني
+خطط طويلة على تقويم لأربعة أشهر
+اقتراحات لجمع وقت الفراغ المتناثر
+قسّم المهام الطويلة إلى خطوات فورًا
+أهدِ Plus أو Pro إلى صديق
+
 ## 2026.50.2
 
 ### 앱스토어 (한국어, ko)
