@@ -181,68 +181,69 @@ struct DayColumnsLayout: Layout {
 
 // MARK: - 오늘 하루 ↔ 한 주
 //
-// **오늘 하루가 한 주로 펼쳐진다.**
+// **하루가 한 주로 주욱 늘어나고, 한 주는 하루로 오므라든다.**
 //
-// '계획 보기'를 켜면 화면을 갈아 끼우지 않는다. 한 주가 오늘 하루 위로, 바로 오늘 칸에서부터
-// 양옆으로 늘어나며 덮는다 — 보던 하루가 한 주의 어디에 있는지 눈이 따라간다.
-// 닫을 때는 거꾸로 한 주가 오늘 칸으로 모이고, 그 밑에 하루가 그대로 있다.
+// '계획 보기'를 켜면 화면을 갈아 끼우지 않는다. 보던 하루가 양옆으로 주욱 늘어나 창을 채우고,
+// 한 주는 그 하루 자리에 오므라든 모양에서 제 폭으로 펼쳐지며 나타난다.
+// 닫을 때는 거꾸로 — 한 주가 하루 자리로 오므라들고, 하루는 넓게 퍼진 모양에서 제 폭으로 모인다.
+// 두 판 모두 이미 선 그림을 늘이고 줄이기만 한다 — 시간표를 다시 놓지 않아 끊기지 않는다.
 
 enum DayWeekExpansion {
-    /// 오늘 하루 — 한 주가 위로 덮으며 넓어지는 동안 또렷이 있다가, 거의 다 덮였을 때 흐려진다.
-    static let today = AnyTransition.modifier(active: FadeLate(progress: 0), identity: FadeLate(progress: 1))
+    /// 펼침의 결.
+    static let animation = Animation.spring(response: 0.5, dampingFraction: 0.9)
 
-    private struct FadeLate: ViewModifier, Animatable {
-        var progress: CGFloat
-        var animatableData: CGFloat {
-            get { progress }
-            set { progress = newValue }
-        }
-        func body(content: Content) -> some View {
-            content.opacity(Double(min(1, max(0, progress) * 2.2)))
-        }
+    /// 오늘 하루 — 계획을 열면 창 폭으로 늘어나며 흐려진다.
+    static func today(sides: Bool) -> AnyTransition {
+        .modifier(active: Zoom(amount: 1, sides: sides, isWeek: false),
+                  identity: Zoom(amount: 0, sides: sides, isWeek: false))
     }
 
-    /// 펼침의 결. 판 하나에 가리개 하나만 움직이므로 무거운 시간표를 다시 놓지 않는다 —
-    /// 칸마다 따로 미끄러뜨리던 것(칸 일곱 개 × 오프셋 · 늦춘 시작)이 버벅임의 원인이었다.
-    static let animation = Animation.spring(response: 0.42, dampingFraction: 0.86)
+    /// 하루 판의 시간표가 서는 가로 자리 (→ ContentView.todayBoard: 하루만이면 720, 할 일 판(400 + 사이 14)과 함께면 1100, 가운데).
+    private static func dayRect(in width: CGFloat, sides: Bool) -> (x: CGFloat, w: CGFloat) {
+        let board = min(width, sides ? 1100 : 720)
+        return ((width - board) / 2, max(1, board - (sides ? 414 : 0)))
+    }
 
-    /// 한 주 판에서 요일 칸들이 서는 자리 — 판 안쪽 여백(8)과 왼쪽 시각 축(40)을 뺀 폭을 일곱으로 나눈다.
-    private static let leading: CGFloat = 8 + 40
-    private static let trailing: CGFloat = 8
-
-    /// **한 주 판이 오늘 칸에서부터 양옆으로 드러난다.** 0 이면 안 보이고, 1 이면 판 전체.
-    /// 가리개 하나만 움직인다 — 판은 이미 서 있어 다시 그리지 않으므로 끊기지 않는다.
-    /// 오늘 하루 위로 덮으며 넓어져, 하루가 한 주로 늘어나는 것으로 읽힌다.
-    struct Band: ViewModifier, Animatable {
-        var progress: CGFloat
-        let column: Int
-        /// 동작 줄이기 — 가리개 없이 흐려지기만.
+    /// **한 판을 다른 자리에 겹치도록 가로로 늘이고 줄인다.** amount 0 이면 제자리, 1 이면
+    /// 하루는 창 폭 전체로 늘어나 있고, 한 주는 하루 자리로 오므라들어 있다.
+    /// 그 사이는 배율을 곱으로 나눠 한 점을 두고 당겨 보는 결로 — 카메라가 다가가고 물러나는 것처럼 읽힌다.
+    /// 그 동안 하루는 앞쪽에서 흐려지고 한 주는 뒤쪽에서 또렷해져, 늘어난 글씨는 거의 보이지 않는다.
+    struct Zoom: ViewModifier, Animatable {
+        var amount: CGFloat
+        let sides: Bool
+        let isWeek: Bool
+        /// 동작 줄이기 — 늘이지 않고 흐려지기만.
         var fadesOnly = false
         var animatableData: CGFloat {
-            get { progress }
-            set { progress = newValue }
+            get { amount }
+            set { amount = newValue }
         }
 
         func body(content: Content) -> some View {
-            let p = min(max(progress, 0), 1)
+            let m = min(max(amount, 0), 1)
+            // 1 - m 이 0.25 → 0.65 를 지나는 동안 떠오른다.
+            let t = min(max((1 - m - 0.25) / 0.4, 0), 1)
+            // 한 주는 닫혀 있어도 0 으로 두지 않는다: 완전히 투명하면 그리지 않고 건너뛰어, 여는 순간
+            // 판 전체를 처음 그리느라 몇 프레임 멈췄다. 눈에 안 보일 만큼만 남겨 미리 그려 둔다.
+            let opacity = max(0.004, Double(t * t * (3 - 2 * t)))
             if fadesOnly {
-                content.opacity(Double(p))
+                content.opacity(opacity)
             } else {
+                let sides = sides, isWeek = isWeek
                 content
-                    .mask(alignment: .topLeading) {
-                        GeometryReader { geo in
-                            let width = geo.size.width
-                            let slot = max(1, (width - leading - trailing) / 7)
-                            let left = (leading + slot * CGFloat(column)) * (1 - p)
-                            RoundedRectangle(cornerRadius: 18 * (1 - p) + 4, style: .continuous)
-                                .frame(width: slot + (width - slot) * p)
-                                .offset(x: left)
-                        }
+                    .visualEffect { view, geo in
+                        let width = geo.size.width
+                        let day = dayRect(in: width, sides: sides)
+                        // 옮길 자리 a(폭 aw) → b(폭 bw). 한 주는 판 전체가 하루 자리로, 하루는 하루 자리가 판 전체로.
+                        let (a, aw, b, bw) = isWeek ? (0, max(1, width), day.x, day.w) : (day.x, day.w, 0, max(1, width))
+                        let full = bw / aw
+                        let scale = pow(full, m)
+                        let along = abs(full - 1) < 0.001 ? m : (scale - 1) / (full - 1)
+                        return view
+                            .scaleEffect(x: scale, y: 1, anchor: .leading)
+                            .offset(x: a + (b - a) * along - scale * a)
                     }
-                    // 아주 처음에만 떠오른다 — 오늘 칸 띠가 서는 순간부터는 또렷하다.
-                    // 닫혀 있을 때도 0 으로 두지 않는다: 완전히 투명하면 그리지 않고 건너뛰어, 여는 순간
-                    // 판 전체를 처음 그리느라 몇 프레임 멈췄다. 눈에 안 보일 만큼만 남겨 미리 그려 둔다.
-                    .opacity(max(0.004, Double(min(1, p * 6))))
+                    .opacity(opacity)
             }
         }
     }

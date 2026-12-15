@@ -198,16 +198,17 @@ struct ContentView: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 22) {
                 // 오늘 하루와 계획은 **겹쳐 세운다** — 바뀌는 동안 위아래로 나란히 서지 않고,
-                // 오늘 칸이 한 주의 그 요일 칸으로 줄며 나머지 요일이 양옆으로 펼쳐진다 (→ DayWeekExpansion).
+                // 하루가 양옆으로 주욱 늘어나 한 주가 되고, 닫으면 한 주가 하루 자리로 오므라든다 (→ DayWeekExpansion).
                 ZStack(alignment: .topLeading) {
                 // **한 주의 세로 시간표 — 한 판.** 오늘 화면에서도 미리 세워 두고 가려 둔다.
                 // 계획 보기를 켜는 순간 새로 만들면 그동안 화면이 멈춰 펼침이 보이지 않았다 —
-                // 이미 선 판을 오늘 칸에서부터 양옆으로 드러내기만 한다 (→ DayWeekExpansion.Band).
+                // 이미 선 판을 늘였다 줄이기만 한다 (→ DayWeekExpansion.Zoom).
                 if scope == .week || !showsBoard {
                     weekTimelines
                         .containerRelativeFrame(.vertical) { height, _ in max(420, height - 36) }
-                        .modifier(DayWeekExpansion.Band(progress: showsBoard && scope == .week ? 1 : 0,
-                                                        column: todayColumn,
+                        .modifier(DayWeekExpansion.Zoom(amount: showsBoard && scope == .week ? 0 : 1,
+                                                        sides: showsDaySides,
+                                                        isWeek: true,
                                                         fadesOnly: reduceMotion))
                         .allowsHitTesting(showsBoard)
                         .accessibilityHidden(!showsBoard)
@@ -222,7 +223,7 @@ struct ContentView: View {
                     // 높이는 창에 맞춘다 (바깥 여백 36 을 뺀다) — 창은 스크롤되지 않고 하루만 판 안에서.
                     todayBoard
                         .containerRelativeFrame(.vertical) { height, _ in max(420, height - 36) }
-                        .transition(reduceMotion ? .opacity : DayWeekExpansion.today)
+                        .transition(reduceMotion ? .opacity : DayWeekExpansion.today(sides: showsDaySides))
                 }
                 }
                 if showsBoard {
@@ -1220,20 +1221,12 @@ struct ContentView: View {
         shownDays.firstIndex { Calendar.current.isDateInToday(dayDate($0)) }
     }
 
-    /// 이번 주에서 오늘이 몇째 칸인가 (0...6). 오늘 하루가 펼쳐지고 접히는 자리다.
     /// 창이 좁아질 수 있는 끝. 보는 것이 적으면 창도 작게 —
     /// 오늘 시간표 하나만이면 옆에 띄워 두는 작은 창으로도 쓴다.
     /// 계획 보기를 켜면 이 값이 커지고, 그보다 좁던 창은 그만큼 넓어진다.
     private var minWindowWidth: CGFloat {
         if showsBoard { return 980 }
         return showsDaySides ? 720 : 400
-    }
-
-    private var todayColumn: Int {
-        let start = Date().shownWeekStart(sundayFirst: weekStartsOnSunday)
-        let days = Calendar.current.dateComponents([.day], from: Calendar.current.startOfDay(for: start),
-                                                   to: Calendar.current.startOfDay(for: Date())).day ?? 0
-        return min(max(days, 0), 6)
     }
 
     private func setScope(_ s: CalendarScope) {
