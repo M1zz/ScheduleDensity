@@ -101,6 +101,24 @@ struct DayScheduleView: View {
     var linkedBlock: Binding<String?>? = nil
     /// 옆 판에서 누른 블록 — 시간축을 그 자리로 굴리고 비운다.
     var revealBlock: Binding<String?>? = nil
+    /// 무엇을 그리는가. 한 주 판은 일곱 날의 머리를 한 줄에, 시간표를 한 스크롤에 모아 세운다 (→ ContentView.weekTimelines).
+    var part: Part = .whole
+    /// 왼쪽 시각 글씨를 세우는가. 한 주 판에서는 첫 칸만 — 일곱 날이 같은 24시 축이다.
+    var showsHourLabels: Bool = true
+
+    enum Part {
+        /// 머리와 시간표를 함께.
+        case whole
+        /// 머리만 — 남은 시간 · 종일 · 장기 플랜.
+        case head
+        /// 시간표만. 스크롤은 바깥이 한다.
+        case track
+        /// 왼쪽 시각 글씨 한 줄만 — 한 주 판의 공통 축. 오늘이면 지금 시각 알약도.
+        case axis
+    }
+
+    /// 공통 축의 폭.
+    static let axisWidth: CGFloat = 40
 
     /// 무대(배경)인가 — **루틴은 모두 무대, 계획 블록만 할 일이다.**
     /// 끼니도 '하루 세 번'짜리 목표 루틴으로 만들어져 있어, 고정 · 목표로 가르면 식사가 할 일 카드로 섰다.
@@ -134,8 +152,8 @@ struct DayScheduleView: View {
 
     /// 지금 시각 자리의 스크롤 과녁.
     static let nowAnchorID = "day.now"
-    /// 왼쪽 시각 글씨가 서는 폭.
-    private static let gutter: CGFloat = 46
+    /// 왼쪽 시각 글씨가 서는 폭. 한 주 판에서 시각을 왼쪽 한 줄에만 세우면 나머지 칸은 좁은 여백만 둔다.
+    private var gutter: CGFloat { showsHourLabels ? 46 : 8 }
     /// 알약의 폭. 아이콘 하나가 가운데 들어가는 크기.
     private static let pillWidth: CGFloat = 34
     /// 한 줄이 차지하는 가장 작은 키. 알약 하나와 한 줄 글씨가 들어가는 만큼이다.
@@ -235,16 +253,16 @@ struct DayScheduleView: View {
             + blocks.filter { !$0.withinRoutine }.reduce(0) { $0 + $1.durationHours } > 24.0001
 
         VStack(alignment: .leading, spacing: 14) {
-            header(free: free, overbooked: overbooked)
-            if let sleepNote {
-                Label(sleepNote, systemImage: "moon.zzz")
-                    .font(.body)
-                    .foregroundStyle(.secondary)
-                    .fixedSize(horizontal: false, vertical: true)
+            if part == .head || part == .whole {
+                headPart(free: free, overbooked: overbooked)
             }
-            allDayStrip
-            planStrip
-            if scrollsTimeline {
+            if part == .axis {
+                axisLabels
+            } else if part == .track {
+                timeline(segs)
+            } else if part == .head {
+                EmptyView()
+            } else if scrollsTimeline {
                 ScrollViewReader { proxy in
                     ScrollView(.vertical) {
                         timeline(segs)
@@ -282,6 +300,20 @@ struct DayScheduleView: View {
     }
 
     // MARK: 머리
+
+    /// 머리 — 남은 시간, 수면을 다 못 접은 까닭, 종일, 장기 플랜.
+    @ViewBuilder
+    private func headPart(free: Double, overbooked: Bool) -> some View {
+        header(free: free, overbooked: overbooked)
+        if let sleepNote {
+            Label(sleepNote, systemImage: "moon.zzz")
+                .font(.body)
+                .foregroundStyle(.secondary)
+                .fixedSize(horizontal: false, vertical: true)
+        }
+        allDayStrip
+        planStrip
+    }
 
     private func header(free: Double, overbooked: Bool) -> some View {
         HStack(alignment: .center, spacing: 10) {
@@ -322,9 +354,12 @@ struct DayScheduleView: View {
         if !spans.isEmpty {
             VStack(alignment: .leading, spacing: 8) {
                 HStack(spacing: 8) {
+                    // 한 주 판의 좁은 칸에서는 이름표를 빼고 칩만 — 칩의 아이콘이 무엇인지 말한다.
+                    if part != .head {
                     Text("종일")
                         .font(.body.weight(.semibold))
                         .foregroundStyle(.secondary)
+                    }
                     ScrollView(.horizontal, showsIndicators: false) {
                         HStack(spacing: 6) {
                             ForEach(spans) { span in
@@ -346,9 +381,12 @@ struct DayScheduleView: View {
     private var planStrip: some View {
         if !plans.isEmpty {
             HStack(spacing: 8) {
+                // 한 주 판의 좁은 칸에서는 이름표를 빼고 칩만 — 칩의 아이콘이 무엇인지 말한다.
+                if part != .head {
                 Text("장기 플랜")
                     .font(.body.weight(.semibold))
                     .foregroundStyle(.secondary)
+                }
                 ScrollView(.horizontal, showsIndicators: false) {
                     HStack(spacing: 6) {
                         ForEach(plans, id: \.uuid) { plan in
@@ -586,7 +624,7 @@ struct DayScheduleView: View {
         let conns = connectors(segs, laned: laned, lanes: lanes)
 
         return GeometryReader { geo in
-            let trackWidth = max(40, geo.size.width - Self.gutter)
+            let trackWidth = max(40, geo.size.width - gutter)
             ZStack(alignment: .topLeading) {
                 hourGrid(width: geo.size.width)
 
@@ -653,7 +691,7 @@ struct DayScheduleView: View {
                                                            dug: dug, trackWidth: trackWidth),
                                     columns: digging.inside.contains(seg.id)
                                         ? columnChoice(seg, dug: dug, right: right) : nil)
-                            .offset(x: Self.gutter + frame.minX + (seg.id == dragId ? dragPx : 0),
+                            .offset(x: gutter + frame.minX + (seg.id == dragId ? dragPx : 0),
                                     y: frame.minY + (seg.id == dragId ? dragPy : 0))
                             .zIndex(seg.id == dragId ? 3 : (seg.isGhost ? 0 : (seg.isNested || seg.isFlexible || dug.contains(seg.id) ? 2 : 1)))
                             // 하루가 설 때 위에서부터 하나씩 톡톡 튀어 오른다.
@@ -744,7 +782,7 @@ struct DayScheduleView: View {
                             .clipShape(RoundedRectangle.soft(Corner.card))
                             .frame(width: trackWidth,
                                    height: max(Self.minRowHeight, CGFloat(end - hour) * Self.hourHeight))
-                            .offset(x: Self.gutter, y: y(hour))
+                            .offset(x: gutter, y: y(hour))
                             .allowsHitTesting(false)
                             .animation(Motion.target, value: hour)
                     }
@@ -1048,7 +1086,7 @@ struct DayScheduleView: View {
                 .init(color: c.to.opacity(c.fadesBottom ? 0 : strength), location: 1),
             ],
             startPoint: .top, endPoint: .bottom)
-        let x = Self.gutter + Self.pillWidth / 2
+        let x = gutter + Self.pillWidth / 2
 
         ZStack(alignment: .topLeading) {
             // 손이 겨냥한 빈 시간은 칸 전체가 옅게 물든다.
@@ -1058,7 +1096,7 @@ struct DayScheduleView: View {
                     .overlay(RoundedRectangle.soft(Corner.card)
                         .strokeBorder(Color.accentColor.opacity(0.35), lineWidth: 1))
                     .frame(width: trackWidth, height: max(20, height - 6))
-                    .offset(x: Self.gutter - 4, y: c.top + 3)
+                    .offset(x: gutter - 4, y: c.top + 3)
                     .transition(.opacity)
             }
 
@@ -1070,7 +1108,7 @@ struct DayScheduleView: View {
                     .overlay(RoundedRectangle.soft(Corner.card)
                         .strokeBorder(Color.accentColor.opacity(0.55), lineWidth: 1.5))
                     .frame(width: trackWidth, height: max(8, y(sc.end) - top))
-                    .offset(x: Self.gutter - 4, y: top)
+                    .offset(x: gutter - 4, y: top)
 
                 Text("\(formatHour(sc.start)) – \(formatHour(sc.end)) · \(formatDuration(sc.hours))")
                     .font(.system(size: 10.5, weight: .semibold))
@@ -1081,7 +1119,7 @@ struct DayScheduleView: View {
                     .padding(.horizontal, 7)
                     .padding(.vertical, 2)
                     .background(Color.accentColor.opacity(0.14), in: Capsule())
-                    .offset(x: Self.gutter + Self.pillWidth + 10,
+                    .offset(x: gutter + Self.pillWidth + 10,
                             y: top + max(0, y(sc.end) - top) / 2 - 9)
                     .contentTransition(.numericText())
             }
@@ -1138,7 +1176,7 @@ struct DayScheduleView: View {
             Color.clear
                 .frame(width: trackWidth, height: height)
                 .contentShape(Rectangle())
-                .offset(x: Self.gutter, y: c.top)
+                .offset(x: gutter, y: c.top)
                 .onHover { hoverGap = $0 ? c.id : (hoverGap == c.id ? nil : hoverGap) }
                 .pointingCursor()
                 .onTapGesture {
@@ -1222,7 +1260,7 @@ struct DayScheduleView: View {
                 .overlay(RoundedRectangle.soft(Corner.card)
                     .strokeBorder(Color.accentColor.opacity(0.7), lineWidth: 1.5))
                 .frame(width: trackWidth, height: height)
-                .offset(x: Self.gutter - 4, y: top)
+                .offset(x: gutter - 4, y: top)
                 .hoverCursor(.openHand)
                 .gesture(moveGesture(sel))
                 .zIndex(18)
@@ -1234,7 +1272,7 @@ struct DayScheduleView: View {
                 .lineLimit(1)
                 .fixedSize()
                 .contentTransition(.numericText())
-                .offset(x: Self.gutter + 6, y: top + max(0, height / 2 - 8))
+                .offset(x: gutter + 6, y: top + max(0, height / 2 - 8))
                 .allowsHitTesting(false)
                 .zIndex(19)
 
@@ -1258,7 +1296,7 @@ struct DayScheduleView: View {
             .shadow(color: .black.opacity(0.18), radius: 2, y: 1)
             .frame(width: trackWidth, height: grab * 2)
             .contentShape(Rectangle())
-            .offset(x: Self.gutter - 4, y: atY - grab)
+            .offset(x: gutter - 4, y: atY - grab)
             .hoverCursor(.resizeUpDown)
             .gesture(edgeGesture(sel, edge: edge))
             .zIndex(19)
@@ -1270,7 +1308,7 @@ struct DayScheduleView: View {
                                 trackWidth: CGFloat, sel: GapSelection) -> some View {
         // 알약 오른쪽에 세우되, 오른쪽 판을 덮을 만큼 넘치면 왼쪽으로 당긴다.
         let width: CGFloat = 300
-        let x = min(Self.gutter + Self.pillWidth + 14, max(0, trackWidth + Self.gutter - width))
+        let x = min(gutter + Self.pillWidth + 14, max(0, trackWidth + gutter - width))
         return GapFillPopover(
             startHour: sel.start, hours: sel.hours,
             candidates: candidates, search: $gapSearch,
@@ -1375,7 +1413,7 @@ struct DayScheduleView: View {
                 // 지나간 자리는 흐리다. 다만 손이 그 위에 올라와 있으면 또렷하게 —
                 // 채울 수 있는 자리라고 말해 놓고 글씨가 흐리면 누를 수 있는 줄 모른다.
                 .opacity(isPast && !aimed && !hovered ? 0.45 : 1)
-                .offset(x: Self.gutter + Self.pillWidth + 10,
+                .offset(x: gutter + Self.pillWidth + 10,
                         y: aimed ? max(c.top, min(c.bottom - 18, (dropY ?? 0) - 9)) : c.top + height / 2 - 8)
                 .contentTransition(.numericText())
                 .transition(.opacity)
@@ -1387,7 +1425,8 @@ struct DayScheduleView: View {
         let lo = Int(window.start.rounded(.up)), hi = Int(window.end.rounded(.down))
         return ZStack(alignment: .topLeading) {
             ForEach(Array(stride(from: lo, through: hi, by: 1)), id: \.self) { h in
-                HStack(spacing: 8) {
+                HStack(spacing: showsHourLabels ? 8 : 0) {
+                    if showsHourLabels {
                     Text(formatHour(Double(h)))
                         .font(.system(size: 10, weight: h % 3 == 0 ? .semibold : .regular, design: .rounded))
                         .monospacedDigit()
@@ -1395,7 +1434,8 @@ struct DayScheduleView: View {
                         .foregroundStyle(Color.secondaryText)
                         .lineLimit(1)
                         .fixedSize()
-                        .frame(width: Self.gutter - 10, alignment: .trailing)
+                        .frame(width: gutter - 10, alignment: .trailing)
+                    }
                     Rectangle()
                         .fill(Color.secondary.opacity(0.07))
                         .frame(height: 1)
@@ -1410,6 +1450,44 @@ struct DayScheduleView: View {
         .allowsHitTesting(false)
     }
 
+    /// 한 주 판의 공통 축 — 시각 글씨와 (오늘이면) 지금 시각 알약. 높이는 시간표와 같다.
+    private var axisLabels: some View {
+        let lo = Int(window.start.rounded(.up)), hi = Int(window.end.rounded(.down))
+        return ZStack(alignment: .topTrailing) {
+            ForEach(Array(stride(from: lo, through: hi, by: 1)), id: \.self) { h in
+                Text(formatHour(Double(h)))
+                    .font(.system(size: 10, weight: h % 3 == 0 ? .semibold : .regular, design: .rounded))
+                    .monospacedDigit()
+                    .foregroundStyle(Color.secondaryText)
+                    .lineLimit(1)
+                    .fixedSize()
+                    .offset(y: min(max(0, y(Double(h)) - 6), max(0, y(window.end) - 12)))
+            }
+            if isToday {
+                TimelineView(.everyMinute) { ctx in
+                    let h = DayTimelineRow.hourOfDay(ctx.date)
+                    if h >= window.start, h <= window.end {
+                        Text(formatHour(h))
+                            .font(.system(size: 10, weight: .bold, design: .rounded))
+                            .monospacedDigit()
+                            .foregroundStyle(.white)
+                            .lineLimit(1)
+                            .fixedSize()
+                            .padding(.horizontal, 5)
+                            .padding(.vertical, 2)
+                            .background(Color.red, in: Capsule())
+                            .offset(y: y(h) - 7)
+                    }
+                }
+            }
+        }
+        .padding(.trailing, 4)
+        .frame(width: Self.axisWidth, alignment: .topTrailing)
+        .frame(height: CGFloat(window.span) * Self.hourHeight + Self.minRowHeight / 2, alignment: .top)
+        .allowsHitTesting(false)
+        .accessibilityHidden(true)
+    }
+
     /// 지금 — 오늘이면 붉은 선 하나와 둥근 시각 알약. 하루 어디까지 왔는지가 이 한 줄로 읽힌다.
     private var nowLine: some View {
         TimelineView(.everyMinute) { ctx in
@@ -1417,6 +1495,8 @@ struct DayScheduleView: View {
             ZStack(alignment: .topLeading) {
                 if h >= window.start, h <= window.end {
                     HStack(spacing: 0) {
+                        // 한 주 판에서는 시각 알약을 공통 축에 하나만 세운다 (→ axisLabels).
+                        if showsHourLabels {
                         Text(formatHour(h))
                             .font(.system(size: 10, weight: .bold, design: .rounded))
                             .monospacedDigit()
@@ -1428,7 +1508,10 @@ struct DayScheduleView: View {
                             .padding(.vertical, 2)
                             .background(Color.red, in: Capsule())
                             .shadow(color: .red.opacity(0.3), radius: 3, y: 1)
-                            .frame(width: Self.gutter - 4, alignment: .trailing)
+                            .frame(width: gutter - 4, alignment: .trailing)
+                        } else {
+                            Color.clear.frame(width: gutter - 4, height: 1)
+                        }
                         Circle()
                             .fill(Color.red)
                             .frame(width: 8, height: 8)
@@ -1467,7 +1550,7 @@ struct DayScheduleView: View {
                 .background(Color.accentColor, in: Capsule())
                 .shadow(color: .accentColor.opacity(0.35), radius: 3, y: 1)
                 .contentTransition(.numericText())
-                .frame(width: Self.gutter - 4, alignment: .trailing)
+                .frame(width: gutter - 4, alignment: .trailing)
             Rectangle()
                 .fill(Color.accentColor.opacity(0.55))
                 .frame(width: trackWidth, height: 1.5)
@@ -1983,7 +2066,7 @@ struct DayScheduleView: View {
                 }
         )
         .help(String(localized: "\(host.title) 시간 안에 일정 추가 (회의 등)"))
-        .offset(x: Self.gutter + rect.minX, y: rect.minY)
+        .offset(x: gutter + rect.minX, y: rect.minY)
     }
 
     /// 자 위 높이 → 시각. 15분 격자에 붙이고 **그 일정의 머리와 발치 안**에 가둔다.
@@ -2356,7 +2439,7 @@ struct DayScheduleView: View {
             overlapList(cluster)
         }
         .frame(width: trackWidth, alignment: .trailing)
-        .offset(x: Self.gutter, y: max(0, y(max(top, window.start)) - 12))
+        .offset(x: gutter, y: max(0, y(max(top, window.start)) - 12))
     }
 
     // MARK: 세 줄 → 두 줄
@@ -2423,7 +2506,7 @@ struct DayScheduleView: View {
             crowdPanel(crowd)
         }
         .frame(width: trackWidth, alignment: .trailing)
-        .offset(x: Self.gutter, y: max(0, y(max(crowd.start, window.start)) - 12))
+        .offset(x: gutter, y: max(0, y(max(crowd.start, window.start)) - 12))
     }
 
     /// 세 줄 안내 판. 겹친 것마다 **두 줄로 돌아가는 길**을 단추로 준다.

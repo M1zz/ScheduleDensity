@@ -200,32 +200,16 @@ enum DayWeekExpansion {
                   identity: Band(progress: 1, column: column, opening: true))
     }
 
+    /// 펼침의 결. 판 하나에 가리개 하나만 움직이므로 무거운 시간표를 다시 놓지 않는다 —
+    /// 칸마다 따로 미끄러뜨리던 것(칸 일곱 개 × 오프셋 · 늦춘 시작)이 버벅임의 원인이었다.
+    static let animation = Animation.spring(response: 0.5, dampingFraction: 0.9)
+
     /// 칸 하나의 폭과 그 왼쪽 끝 (전체 폭에 대한 비율).
     private static let columnWidth: CGFloat = 1 / 7
     private static func left(of column: Int) -> CGFloat { CGFloat(column) / 7 }
 
-    /// 펼침 전체의 시계. 요일이 하나씩 붙는 박자는 `Band`가 이 시계 위에서 직접 나눈다 —
-    /// 용수철에 맡기면 앞쪽 요일들이 한꺼번에 몰려 '착착착'이 뭉개진다.
-    static let animation = Animation.linear(duration: 0.6)
-
-    /// 하루가 오늘 칸으로 오므라드는 몫(앞쪽). 그 뒤에 요일들이 붙는다.
-    private static let lead: CGFloat = 0.25
-    /// 요일 하나가 붙는 데 걸리는 몫. 이웃 걸음과 조금 겹친다.
-    private static let stepLength: CGFloat = 0.3
-
-    /// 빠르게 들어와 끝에서 멈춘다. 붙는 순간이 또렷해야 '착'으로 읽힌다.
-    private static func snap(_ t: CGFloat) -> CGFloat {
-        let x = min(max(t, 0), 1)
-        return 1 - pow(1 - x, 3)
-    }
-
-    /// 오늘 하루는 띠 하나로, 한 주는 **요일 칸 하나씩** 열린다.
-    ///
-    /// - 하루: 앞 1/4 동안 오늘 칸 띠로 오므라들며 흐려진다.
-    /// - 한 주: 오늘 칸이 먼저 서고, 바로 옆 요일이 양쪽에서 동시에 '착', 그다음 요일이 '착' —
-    ///   오늘에서 가까운 순서로 붙는다. 오늘이 주의 첫날(끝날)이면 한쪽으로만 차례차례 붙는다.
-    ///   칸마다 오늘 쪽 가장자리에서 바깥으로 자란다.
-    /// 닫을 때는 같은 시계를 거꾸로 지난다 — 먼 요일부터 떨어지고, 마지막에 하루가 편다.
+    /// 보이는 띠: progress 0 이면 오늘 칸 하나, 1 이면 전체 폭.
+    /// 두 판이 같은 띠를 거꾸로 지나므로, 오늘 하루가 오므라든 그 칸에서 한 주가 열린다.
     private struct Band: ViewModifier, Animatable {
         var progress: CGFloat
         let column: Int
@@ -235,89 +219,19 @@ enum DayWeekExpansion {
             set { progress = newValue }
         }
 
-        /// 오늘에서 가장 먼 요일까지의 걸음 수.
-        private var steps: Int { max(column, 6 - column, 1) }
-
-        /// d 걸음 떨어진 요일이 얼마나 붙었나 (0...1).
-        private func attached(_ d: Int) -> CGFloat {
-            if d == 0 { return 1 }
-            let gap = steps > 1 ? (1 - lead - stepLength) / CGFloat(steps - 1) : 0
-            let start = lead + CGFloat(d - 1) * gap
-            return snap((progress - start) / stepLength)
-        }
-
         func body(content: Content) -> some View {
-            if opening {
-                // 한 주 판은 가리지 않는다 — 요일 칸들이 오늘 칸 뒤에서 **실제로 미끄러져 나와**
-                // 제자리에 붙는다 (→ UnfoldFromToday). 판은 하루가 오므라드는 동안 떠오르기만 한다.
-                content
-                    .opacity(Double(min(1, max(0, progress) / lead)))
-            } else {
-                let p = 1 - snap((1 - progress) / lead)
-                content
-                    .mask(alignment: .topLeading) {
-                        GeometryReader { geo in
-                            let width = geo.size.width
-                            RoundedRectangle(cornerRadius: 18 * (1 - p), style: .continuous)
-                                .frame(width: width * (columnWidth + (1 - columnWidth) * p))
-                                .offset(x: width * left(of: column) * (1 - p))
-                        }
+            let p = min(max(progress, 0), 1)
+            content
+                .mask(alignment: .topLeading) {
+                    GeometryReader { geo in
+                        let width = geo.size.width
+                        RoundedRectangle(cornerRadius: 18 * (1 - p), style: .continuous)
+                            .frame(width: width * (columnWidth + (1 - columnWidth) * p))
+                            .offset(x: width * left(of: column) * (1 - p))
                     }
-                    .opacity(Double(p))
-            }
+                }
+                // 열리는 판은 일찍 또렷해지고, 닫히는 판은 띠가 좁아진 뒤에야 흐려진다.
+                .opacity(opening ? Double(min(1, p * 2.5)) : Double(min(1, p * 1.6)))
         }
-    }
-}
-
-
-// MARK: - 요일 칸이 오늘에서 하나씩 나온다
-
-/// **요일 하나가 오늘 칸 뒤에서 미끄러져 나와 제자리에 '착' 붙는다.**
-///
-/// 계획 보기를 켠 그 순간에만(`active`) 움직인다 — 주를 넘기거나 보는 자리를 바꿀 때는 그냥 선다.
-/// 모든 요일이 오늘 칸 자리에 겹쳐 시작해서, 오늘에서 가까운 요일부터 차례로 바깥으로 나간다.
-/// 오늘 바로 옆 두 요일은 양쪽으로 동시에 — 오늘이 주의 첫날이면 한쪽으로만 착착착.
-struct UnfoldFromToday: ViewModifier {
-    let index: Int
-    let todayIndex: Int?
-    let axis: Axis
-    /// 줄(또는 칸) 사이 간격 — 세로로 쌓인 줄은 이만큼 더 밀어야 이웃 자리에 닿는다.
-    var spacing: CGFloat = 0
-    let active: Bool
-
-    @State private var p: CGFloat
-
-    init(index: Int, todayIndex: Int?, axis: Axis, spacing: CGFloat = 0, active: Bool) {
-        self.index = index
-        self.todayIndex = todayIndex
-        self.axis = axis
-        self.spacing = spacing
-        self.active = active
-        let moves = active && todayIndex != nil && todayIndex != index
-        _p = State(initialValue: moves ? 0 : 1)
-    }
-
-    private var distance: Int { todayIndex.map { abs(index - $0) } ?? 0 }
-
-    func body(content: Content) -> some View {
-        let shift = CGFloat((todayIndex ?? index) - index)
-        let rest = 1 - p
-        let horizontal = axis == .horizontal
-        let gap = spacing
-        content
-            // 아직 나오는 중인 칸은 밑이 비치지 않게 판 색을 깐다 — 겹친 칸들이 한 장처럼 보인다.
-            .background { if rest > 0.001 { Color.surface } }
-            .visualEffect { view, proxy in
-                view.offset(x: horizontal ? shift * (proxy.size.width + gap) * rest : 0,
-                            y: horizontal ? 0 : shift * (proxy.size.height + gap) * rest)
-            }
-            .opacity(distance == 0 ? 1 : Double(min(1, p * 2.5)))
-            // 오늘에 가까운 칸이 위에 — 먼 칸은 그 밑에서 빠져나온다.
-            .zIndex(Double(-distance))
-            .onAppear {
-                guard p < 1 else { return }
-                let delay = 0.14 + Double(distance - 1) * 0.075
-                withAnimation(.spring(response: 0.28, dampingFraction: 0.72).delay(delay)) { p = 1 }
-            }
     }
 }

@@ -100,10 +100,6 @@ struct ContentView: View {
     /// 도구 막대의 '계획 보기'로 열 때만 선다 (아이폰의 무지개 단추와 같은 생각).
     /// 정하는 순간의 그림은 새 할 일의 볼륨 제안이 보인다 (→ VolumeSuggestionCard).
     @AppStorage("showsBoard") private var showsBoard = false
-    /// 방금 계획 보기를 켰다 — 요일 칸들이 오늘에서 하나씩 나온다 (→ UnfoldFromToday). 잠깐만 켜 둔다.
-    @State private var weekUnfolding = false
-    @Namespace private var unfoldSpace
-    private static let todayTimelineID = "todayTimeline"
     /// 하루 옆의 '오늘의 계획' · '할 일' 판. 기본은 접혀 있어 하루 시간표 한 장만 선다 —
     /// 도구 막대의 '할 일' 단추로 옆에 펼친다 (사용자 의견, 2026-12-14).
     /// 오늘 할 일은 하루 옆에 **기본으로 펼친다** — 오늘 하루와 해야 할 일이 한눈에 (사용자 의견, 2026-12-14).
@@ -213,13 +209,10 @@ struct ContentView: View {
                     // 높이는 창에 맞춘다 (바깥 여백 36 을 뺀다) — 창은 스크롤되지 않고 하루만 판 안에서.
                     todayBoard
                         .containerRelativeFrame(.vertical) { height, _ in max(420, height - 36) }
-                        // 하루 판은 제자리에서 흐려지기만 한다 — 시간표 판은 matchedGeometry 로
-                        // 한 주의 오늘 칸 자리까지 줄어들며 옮겨 간다 (→ weekTimelines).
-                        .transition(.opacity)
+                        .transition(reduceMotion ? .opacity : DayWeekExpansion.today(column: todayColumn))
                 } else {
                 VStack(alignment: .leading, spacing: 22) {
-                // **한 주의 세로 시간표 일곱 칸.** 오늘 하루 판이 그대로 오늘 칸으로 좁아지고,
-                // 옆 요일들이 오늘 칸 뒤에서 하나씩 나와 붙는다 — 하루가 한 주로 '펼쳐진' 것으로 읽힌다.
+                // **한 주의 세로 시간표 — 한 판.** 오늘 하루가 오늘 칸으로 오므라들고, 한 주가 그 칸에서 양옆으로 열린다.
                 if scope == .week {
                     weekTimelines
                         .containerRelativeFrame(.vertical) { height, _ in max(420, height - 36) }
@@ -449,10 +442,6 @@ struct ContentView: View {
                             scopeRaw = CalendarScope.week.rawValue
                             if weekOffset != 0 {
                                 shiftWeek(to: Date().shownWeekStart(sundayFirst: weekStartsOnSunday))
-                            }
-                            if !reduceMotion {
-                                weekUnfolding = true
-                                DispatchQueue.main.asyncAfter(deadline: .now() + 1.2) { weekUnfolding = false }
                             }
                         }
                         showsBoard = open
@@ -834,7 +823,9 @@ struct ContentView: View {
 
     /// 한 요일의 세로 시간표. `inWeek`면 한 주 일곱 칸 가운데 하나 — 일곱 칸이 같은 시각 창을 쓰고,
     /// 칸마다 붙는 메뉴 · 오늘 판과 잇는 선(linked/reveal)은 뺀다.
-    private func dayScheduleView(for day: DayOfWeek, scrollsTimeline: Bool, inWeek: Bool = false) -> DayScheduleView {
+    private func dayScheduleView(for day: DayOfWeek, scrollsTimeline: Bool, inWeek: Bool = false,
+                                 part: DayScheduleView.Part = .whole,
+                                 isAxisColumn: Bool = true) -> DayScheduleView {
         let cal = Calendar(identifier: .iso8601)
         return DayScheduleView(
                     day: day,
@@ -913,31 +904,64 @@ struct ContentView: View {
                     // 할 일만 카드로 세운다 (사용자 의견, 2026-12-14).
                     quietsBackground: !showsBoard,
                     scrollsTimeline: scrollsTimeline,
-                    scrollsToNowAlways: inWeek,
+                    // 한 주 판에서 지금으로 굴릴 과녁은 첫 칸 하나만 — 같은 이름이 일곱 개면 어디로 갈지 흐려진다.
+                    scrollsToNowAlways: inWeek && isAxisColumn,
                     linkedBlock: scrollsTimeline && !inWeek ? $linkedBlock : nil,
-                    revealBlock: scrollsTimeline && !inWeek ? $revealBlock : nil
+                    revealBlock: scrollsTimeline && !inWeek ? $revealBlock : nil,
+                    part: part,
+                    showsHourLabels: !inWeek
                 )
     }
 
-    /// **한 주의 세로 시간표 일곱 칸** — 오늘 화면의 시간표와 같은 모양을 요일마다 나란히.
-    /// 일곱 칸이 같은 시각 창을 써서 같은 높이가 같은 시각이다. 칸마다 판 안에서 스크롤한다.
+    /// **한 주의 세로 시간표 — 한 판.** 일곱 날이 같은 24시 축이라 시각 글씨는 왼쪽 한 줄에만,
+    /// 스크롤도 하나다 — 같은 높이가 언제나 같은 시각이다.
+    /// 날마다 다른 머리(남은 시간 · 종일 · 장기 플랜)는 위 한 줄에 모아, 칩이 있는 날만 축이 밀려 내려가지 않게 한다.
     private var weekTimelines: some View {
         let todayIndex = todayIndexInShownDays
-        return HStack(alignment: .top, spacing: 8) {
-            ForEach(Array(shownDays.enumerated()), id: \.element) { index, day in
-                let isToday = index == todayIndex
-                VStack(alignment: .leading, spacing: 6) {
-                    weekTimelineHeader(day, isToday: isToday)
-                    dayScheduleView(for: day, scrollsTimeline: true, inWeek: true)
-                        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
+        let days = Array(shownDays.enumerated())
+        return VStack(spacing: 0) {
+            HStack(alignment: .top, spacing: 0) {
+                Color.clear.frame(width: DayScheduleView.axisWidth, height: 1)
+                ForEach(days, id: \.element) { index, day in
+                    VStack(alignment: .leading, spacing: 6) {
+                        weekTimelineHeader(day, isToday: index == todayIndex)
+                        dayScheduleView(for: day, scrollsTimeline: false, inWeek: true, part: .head)
+                    }
+                    .padding(.horizontal, 6)
+                    .frame(maxWidth: .infinity, alignment: .topLeading)
                 }
-                .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
-                .dashboardPanel(padding: 8)
-                .matchedGeometryEffect(id: isToday ? Self.todayTimelineID : "week-\(day.rawValue)",
-                                       in: unfoldSpace)
-                .modifier(UnfoldFromToday(index: index, todayIndex: todayIndex,
-                                          axis: .horizontal, spacing: 8, active: weekUnfolding))
             }
+            .padding(.bottom, 8)
+            Divider()
+            ScrollViewReader { proxy in
+                ScrollView(.vertical) {
+                    HStack(alignment: .top, spacing: 0) {
+                        // 공통 축 — 오늘이 이 주에 있으면 그날로 세워 지금 시각 알약을 단다.
+                        dayScheduleView(for: todayIndex.map { shownDays[$0] } ?? shownDays[0],
+                                        scrollsTimeline: false, inWeek: true, part: .axis)
+                        ForEach(days, id: \.element) { index, day in
+                            dayScheduleView(for: day, scrollsTimeline: false, inWeek: true,
+                                            part: .track, isAxisColumn: index == 0)
+                                .frame(maxWidth: .infinity, alignment: .top)
+                                .background(alignment: .leading) {
+                                    Rectangle().fill(Color.secondary.opacity(0.08)).frame(width: 1)
+                                }
+                                .background(index == todayIndex ? Color.accentColor.opacity(0.035) : .clear)
+                        }
+                    }
+                    .padding(.top, 8)
+                }
+                .onAppear { scrollWeekToNow(proxy) }
+                .onChange(of: selectedWeek) { _, _ in scrollWeekToNow(proxy) }
+            }
+        }
+        .dashboardPanel(padding: 8)
+    }
+
+    /// 한 주 판을 지금 시각으로. 판이 다 선 다음에 한 번.
+    private func scrollWeekToNow(_ proxy: ScrollViewProxy) {
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.05) {
+            proxy.scrollTo(DayScheduleView.nowAnchorID, anchor: UnitPoint(x: 0, y: 0.3))
         }
     }
 
@@ -971,8 +995,6 @@ struct ContentView: View {
             dayScheduleView(scrollsTimeline: true)
                 .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
                 .dashboardPanel(padding: 14)
-                // 계획 보기를 켜면 이 판이 그대로 한 주의 오늘 칸이 된다 (→ weekTimelines).
-                .matchedGeometryEffect(id: Self.todayTimelineID, in: unfoldSpace)
                 .zIndex(dayZones.isDragging ? 10 : 0)
             if showsDaySides {
                 BacklogSection(allItems: backlogItems,
@@ -1994,9 +2016,6 @@ struct ContentView: View {
                                                    value: [day.rawValue: geo.frame(in: .global)])
                         }
                     }
-                    .modifier(UnfoldFromToday(index: shownDays.firstIndex(of: day) ?? 0,
-                                              todayIndex: todayIndexInShownDays,
-                                              axis: .vertical, spacing: 4, active: weekUnfolding))
                 }
             }
             .onPreferenceChange(DayRowFramesKey.self) { timelineRowFrames = $0 }
@@ -2070,9 +2089,6 @@ struct ContentView: View {
                                 Rectangle().fill(Color.surfaceEdge).frame(width: 1)
                             }
                         }
-                        .modifier(UnfoldFromToday(index: shownDays.firstIndex(of: day) ?? 0,
-                                                  todayIndex: todayIndexInShownDays,
-                                                  axis: .horizontal, active: weekUnfolding))
                     }
                 }
                 // 일곱 칸의 키를 가장 긴 칸에 맞춘다 (칸 쪽은 `maxHeight: .infinity`로 늘어난다).
