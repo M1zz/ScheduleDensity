@@ -200,6 +200,19 @@ struct ContentView: View {
                 // 오늘 하루와 계획은 **겹쳐 세운다** — 바뀌는 동안 위아래로 나란히 서지 않고,
                 // 오늘 칸이 한 주의 그 요일 칸으로 줄며 나머지 요일이 양옆으로 펼쳐진다 (→ DayWeekExpansion).
                 ZStack(alignment: .topLeading) {
+                // **한 주의 세로 시간표 — 한 판.** 오늘 화면에서도 미리 세워 두고 가려 둔다.
+                // 계획 보기를 켜는 순간 새로 만들면 그동안 화면이 멈춰 펼침이 보이지 않았다 —
+                // 이미 선 판을 오늘 칸에서부터 양옆으로 드러내기만 한다 (→ DayWeekExpansion.Band).
+                if scope == .week || !showsBoard {
+                    weekTimelines
+                        .containerRelativeFrame(.vertical) { height, _ in max(420, height - 36) }
+                        .modifier(DayWeekExpansion.Band(progress: showsBoard && scope == .week ? 1 : 0,
+                                                        column: todayColumn,
+                                                        fadesOnly: reduceMotion))
+                        .allowsHitTesting(showsBoard)
+                        .accessibilityHidden(!showsBoard)
+                        .zIndex(1)
+                }
                 if !showsBoard {
                     // **매일 여는 사람 눈에는 오늘 하나만 — 오늘 하루의 시간표.**
                     // 오늘의 계획 · 할 일은 '할 일' 단추로 옆에 펼친다 (→ showsDaySides).
@@ -209,16 +222,13 @@ struct ContentView: View {
                     // 높이는 창에 맞춘다 (바깥 여백 36 을 뺀다) — 창은 스크롤되지 않고 하루만 판 안에서.
                     todayBoard
                         .containerRelativeFrame(.vertical) { height, _ in max(420, height - 36) }
-                        .transition(reduceMotion ? .opacity : DayWeekExpansion.today(column: todayColumn))
-                } else {
+                        .transition(reduceMotion ? .opacity : DayWeekExpansion.today)
+                }
+                }
+                if showsBoard {
                 // 게으르게 세운다 — 한 주 판이 창 높이를 다 채우므로 그 아래(블록 칸 · 할 일 · 루틴)는
                 // 스크롤해 내려갈 때 만든다. 펼치는 순간 한꺼번에 만들면 그만큼 화면이 멈췄다.
                 LazyVStack(alignment: .leading, spacing: 22) {
-                // **한 주의 세로 시간표 — 한 판.** 오늘 하루가 오늘 칸으로 오므라들고, 한 주가 그 칸에서 양옆으로 열린다.
-                if scope == .week {
-                    weekTimelines
-                        .containerRelativeFrame(.vertical) { height, _ in max(420, height - 36) }
-                }
                 // 날짜 · 넘기기 · 보는 자리 고르기는 창의 도구 막대에 있다 (→ toolbar).
                 // 막 열린 기능을 알린다. 다른 안내보다 먼저 — 지금 막 생긴 일이다.
                 if let unlocked = featureStage.justUnlocked {
@@ -305,8 +315,7 @@ struct ContentView: View {
                         .transition(.disclose)
                 }
                 }
-                .transition(reduceMotion ? .opacity : DayWeekExpansion.week(column: todayColumn))
-                }
+                .transition(.opacity)
                 }
             }
             .padding(.horizontal, 24)

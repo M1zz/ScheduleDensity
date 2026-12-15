@@ -183,37 +183,41 @@ struct DayColumnsLayout: Layout {
 //
 // **오늘 하루가 한 주로 펼쳐진다.**
 //
-// '계획 보기'를 켜면 화면을 갈아 끼우지 않는다. 오늘 하루가 이번 주의 그 요일 칸 폭으로
-// 좁아지며 물러나고, 한 주는 바로 그 칸에서부터 양옆으로 열린다 — 보던 하루가 한 주의
-// 어디에 있는지 눈이 따라간다. 닫을 때는 거꾸로 한 주가 그 칸으로 모여 하루가 된다.
+// '계획 보기'를 켜면 화면을 갈아 끼우지 않는다. 한 주가 오늘 하루 위로, 바로 오늘 칸에서부터
+// 양옆으로 늘어나며 덮는다 — 보던 하루가 한 주의 어디에 있는지 눈이 따라간다.
+// 닫을 때는 거꾸로 한 주가 오늘 칸으로 모이고, 그 밑에 하루가 그대로 있다.
 
 enum DayWeekExpansion {
-    /// 오늘 하루 — 오늘 칸 띠로 오므라들며 사라진다.
-    static func today(column: Int) -> AnyTransition {
-        .modifier(active: Band(progress: 0, column: column, opening: false),
-                  identity: Band(progress: 1, column: column, opening: false))
-    }
+    /// 오늘 하루 — 한 주가 위로 덮으며 넓어지는 동안 또렷이 있다가, 거의 다 덮였을 때 흐려진다.
+    static let today = AnyTransition.modifier(active: FadeLate(progress: 0), identity: FadeLate(progress: 1))
 
-    /// 한 주 — 오늘 칸 띠에서부터 양옆으로 열린다.
-    static func week(column: Int) -> AnyTransition {
-        .modifier(active: Band(progress: 0, column: column, opening: true),
-                  identity: Band(progress: 1, column: column, opening: true))
+    private struct FadeLate: ViewModifier, Animatable {
+        var progress: CGFloat
+        var animatableData: CGFloat {
+            get { progress }
+            set { progress = newValue }
+        }
+        func body(content: Content) -> some View {
+            content.opacity(Double(min(1, max(0, progress) * 2.2)))
+        }
     }
 
     /// 펼침의 결. 판 하나에 가리개 하나만 움직이므로 무거운 시간표를 다시 놓지 않는다 —
     /// 칸마다 따로 미끄러뜨리던 것(칸 일곱 개 × 오프셋 · 늦춘 시작)이 버벅임의 원인이었다.
-    static let animation = Animation.snappy(duration: 0.36)
+    static let animation = Animation.spring(response: 0.42, dampingFraction: 0.86)
 
-    /// 칸 하나의 폭과 그 왼쪽 끝 (전체 폭에 대한 비율).
-    private static let columnWidth: CGFloat = 1 / 7
-    private static func left(of column: Int) -> CGFloat { CGFloat(column) / 7 }
+    /// 한 주 판에서 요일 칸들이 서는 자리 — 판 안쪽 여백(8)과 왼쪽 시각 축(40)을 뺀 폭을 일곱으로 나눈다.
+    private static let leading: CGFloat = 8 + 40
+    private static let trailing: CGFloat = 8
 
-    /// 보이는 띠: progress 0 이면 오늘 칸 하나, 1 이면 전체 폭.
-    /// 두 판이 같은 띠를 거꾸로 지나므로, 오늘 하루가 오므라든 그 칸에서 한 주가 열린다.
-    private struct Band: ViewModifier, Animatable {
+    /// **한 주 판이 오늘 칸에서부터 양옆으로 드러난다.** 0 이면 안 보이고, 1 이면 판 전체.
+    /// 가리개 하나만 움직인다 — 판은 이미 서 있어 다시 그리지 않으므로 끊기지 않는다.
+    /// 오늘 하루 위로 덮으며 넓어져, 하루가 한 주로 늘어나는 것으로 읽힌다.
+    struct Band: ViewModifier, Animatable {
         var progress: CGFloat
         let column: Int
-        let opening: Bool
+        /// 동작 줄이기 — 가리개 없이 흐려지기만.
+        var fadesOnly = false
         var animatableData: CGFloat {
             get { progress }
             set { progress = newValue }
@@ -221,17 +225,25 @@ enum DayWeekExpansion {
 
         func body(content: Content) -> some View {
             let p = min(max(progress, 0), 1)
-            content
-                .mask(alignment: .topLeading) {
-                    GeometryReader { geo in
-                        let width = geo.size.width
-                        RoundedRectangle(cornerRadius: 18 * (1 - p), style: .continuous)
-                            .frame(width: width * (columnWidth + (1 - columnWidth) * p))
-                            .offset(x: width * left(of: column) * (1 - p))
+            if fadesOnly {
+                content.opacity(Double(p))
+            } else {
+                content
+                    .mask(alignment: .topLeading) {
+                        GeometryReader { geo in
+                            let width = geo.size.width
+                            let slot = max(1, (width - leading - trailing) / 7)
+                            let left = (leading + slot * CGFloat(column)) * (1 - p)
+                            RoundedRectangle(cornerRadius: 18 * (1 - p) + 4, style: .continuous)
+                                .frame(width: slot + (width - slot) * p)
+                                .offset(x: left)
+                        }
                     }
-                }
-                // 열리는 판은 일찍 또렷해지고, 닫히는 판은 띠가 좁아진 뒤에야 흐려진다.
-                .opacity(opening ? Double(min(1, p * 2.5)) : Double(min(1, p * 1.6)))
+                    // 아주 처음에만 떠오른다 — 오늘 칸 띠가 서는 순간부터는 또렷하다.
+                    // 닫혀 있을 때도 0 으로 두지 않는다: 완전히 투명하면 그리지 않고 건너뛰어, 여는 순간
+                    // 판 전체를 처음 그리느라 몇 프레임 멈췄다. 눈에 안 보일 만큼만 남겨 미리 그려 둔다.
+                    .opacity(max(0.004, Double(min(1, p * 6))))
+            }
         }
     }
 }
