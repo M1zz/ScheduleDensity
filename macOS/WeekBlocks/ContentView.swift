@@ -829,7 +829,8 @@ struct ContentView: View {
     private func dayScheduleView(for day: DayOfWeek, scrollsTimeline: Bool, inWeek: Bool = false,
                                  part: DayScheduleView.Part = .whole,
                                  isAxisColumn: Bool = true,
-                                 week: WeekInputs? = nil) -> DayScheduleView {
+                                 week: WeekInputs? = nil,
+                                 joined: Set<String> = []) -> DayScheduleView {
         // 한 주 판은 시간표 열다섯 개(머리 · 시간표 · 축)를 한꺼번에 세운다. 재료를 하나마다 다시 거르면
         // 모든 주의 기록을 수십 번 훑느라 펼치는 순간 화면이 멈췄다 — 한 번 걸러 둔 것(week)을 나눠 쓴다.
         let input = week?.days[day] ?? dayInputs(for: [day])[day] ?? DayInputs.empty
@@ -913,6 +914,7 @@ struct ContentView: View {
                     linkedBlock: scrollsTimeline && !inWeek ? $linkedBlock : nil,
                     revealBlock: scrollsTimeline && !inWeek ? $revealBlock : nil,
                     part: part,
+                    joinedIDs: joined,
                     panelsTimeline: !inWeek,
                     showsHourLabels: !inWeek
                 )
@@ -985,6 +987,10 @@ struct ContentView: View {
         let week = WeekInputs(days: dayInputs(for: shownDays),
                               window: timelineWindow(on: shownDays),
                               candidates: gapCandidates)
+        let runs = WeekRun.runs(days: shownDays,
+                                segments: shownDays.map { daySegments(week.days[$0] ?? .empty) })
+        var joined: [DayOfWeek: Set<String>] = [:]
+        for run in runs { for (day, id) in run.ids { joined[day, default: []].insert(id) } }
         return VStack(spacing: 0) {
             HStack(alignment: .top, spacing: 0) {
                 Color.clear.frame(width: DayScheduleView.axisWidth, height: 1)
@@ -1005,14 +1011,22 @@ struct ContentView: View {
                         // 공통 축 — 오늘이 이 주에 있으면 그날로 세워 지금 시각 알약을 단다.
                         dayScheduleView(for: todayIndex.map { shownDays[$0] } ?? shownDays[0],
                                         scrollsTimeline: false, inWeek: true, part: .axis, week: week)
-                        ForEach(days, id: \.element) { index, day in
-                            dayScheduleView(for: day, scrollsTimeline: false, inWeek: true,
-                                            part: .track, isAxisColumn: index == 0, week: week)
-                                .frame(maxWidth: .infinity, alignment: .top)
-                                .background(alignment: .leading) {
-                                    Rectangle().fill(Color.secondary.opacity(0.08)).frame(width: 1)
-                                }
-                                .background(index == todayIndex ? Color.accentColor.opacity(0.035) : .clear)
+                        HStack(alignment: .top, spacing: 0) {
+                            ForEach(days, id: \.element) { index, day in
+                                dayScheduleView(for: day, scrollsTimeline: false, inWeek: true,
+                                                part: .track, isAxisColumn: index == 0, week: week,
+                                                joined: joined[day] ?? [])
+                                    .frame(maxWidth: .infinity, alignment: .top)
+                                    .background(alignment: .leading) {
+                                        Rectangle().fill(Color.secondary.opacity(0.08)).frame(width: 1)
+                                    }
+                                    .background(index == todayIndex ? Color.accentColor.opacity(0.035) : .clear)
+                            }
+                        }
+                        // 이웃한 날에 같은 시각으로 되풀이되는 일은 요일을 가로지르는 띠 하나로 (→ WeekRun).
+                        .background(alignment: .topLeading) {
+                            WeekRunLayer(runs: runs, dayCount: days.count, window: week.window,
+                                         dayLabel: { shownDays[$0].shortLabel })
                         }
                     }
                     .padding(.top, 8)

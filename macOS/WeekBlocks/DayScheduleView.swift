@@ -103,6 +103,9 @@ struct DayScheduleView: View {
     var revealBlock: Binding<String?>? = nil
     /// 무엇을 그리는가. 한 주 판은 일곱 날의 머리를 한 줄에, 시간표를 한 스크롤에 모아 세운다 (→ ContentView.weekTimelines).
     var part: Part = .whole
+    /// 한 주 판에서 이웃한 날과 이어져 **판 뒤의 띠 하나로** 그려지는 일정 (→ ContentView.weekRuns).
+    /// 칸 안에서는 모양만 비우고 누르는 자리는 남긴다 — 띠를 눌러도 그 요일 것을 고친다. 가리키면 그날 것이 드러난다.
+    var joinedIDs: Set<String> = []
     /// 시간표만 둥근 판에 넣는다. 머리는 판 밖에 — 판 테두리에 잘려 보이지 않게.
     var panelsTimeline: Bool = false
     /// 왼쪽 시각 글씨를 세우는가. 한 주 판에서는 첫 칸만 — 일곱 날이 같은 24시 축이다.
@@ -1170,6 +1173,8 @@ struct DayScheduleView: View {
                 }
             }
             .frame(width: lineWidth, height: height + tuck * 2)
+            // 한 주 판에서는 일정이 요일을 가로지르는 띠로 이어진다 — 알약 사이를 잇는 세로선은 빼고 빈 시간 글씨만.
+            .opacity(part == .track ? 0 : 1)
             // 지난 부분은 흐리게.
             .mask {
                 if let f = pastFraction {
@@ -1646,10 +1651,12 @@ struct DayScheduleView: View {
         let faded = hasEnded(seg) && !hovering && !dragging
         let backdrop = isBackdrop(seg) && !hovering && !dragging
         let isTask = quietsBackground && !isBackdrop(seg) && !seg.isGhost
+        let joined = joinedIDs.contains(seg.id) && !hovering && !dragging
 
         ZStack(alignment: .topTrailing) {
             HStack(alignment: .top, spacing: 10) {
                 pill(seg, height: size.height, dragging: dragging, hovering: hovering, done: done)
+                    .opacity(joined ? 0 : 1)
                     // 색을 빼는 것은 **시간이 지났을 때뿐**이다. 루틴(배경)이라고 늘 흐리게 두었더니
                     // 아직 안 온 저녁 · 잠까지 지나간 것처럼 보였다. 배경과 할 일은 띠 모양 · 글씨 굵기로 가른다.
                     .saturation(faded ? 0.25 : 1)
@@ -1657,7 +1664,7 @@ struct DayScheduleView: View {
                     // 회사 막대에 파고든 것은 바탕색 고리를 둘러 막대를 끊는다 — 그 시간만큼 회사를 비우고
                     // 이것을 하는 중이라는 모양. 고리가 없으면 두 알약이 한 덩어리로 뭉개진다.
                     .background {
-                        if dugIn {
+                        if dugIn, !joined {
                             Capsule(style: .continuous)
                                 .fill(Color.surface)
                                 .padding(-3)
@@ -1701,7 +1708,7 @@ struct DayScheduleView: View {
                     }
                     .contentTransition(.numericText())
                     .padding(.top, labelDrop)
-                    .opacity(faded ? 0.5 : 1)
+                    .opacity(joined ? 0 : (faded ? 0.5 : 1))
                     .padding(.trailing, checkRoom)
                 }
                 Spacer(minLength: 0)
@@ -1709,7 +1716,9 @@ struct DayScheduleView: View {
             .frame(width: size.width, height: size.height, alignment: .topLeading)
             // 배경은 옅은 회색 띠, 할 일은 제 색으로 물든 카드 — 무엇이 무대이고 무엇이 할 일인지가 모양으로 갈린다.
             .background(alignment: .topLeading) {
-                if backdrop {
+                if joined {
+                    EmptyView()
+                } else if backdrop {
                     RoundedRectangle.soft(Corner.card)
                         .fill(Color.primary.opacity(0.035))
                         .frame(height: max(Self.minRowHeight, size.height))
@@ -3285,5 +3294,129 @@ enum ColumnMode: String, CaseIterable, Identifiable {
         case .compact: "rectangle.compress.vertical"
         case .wide: "rectangle.split.3x1"
         }
+    }
+}
+
+// MARK: - 한 주 판의 이어진 띠
+
+/// **이웃한 날에 같은 시각으로 되풀이되는 일 하나.** 월–금 회사 09–18, 매일 23시 수면처럼.
+/// 같은 이름 · 같은 시작 · 같은 끝이 이틀 이상 잇달아 서면 한 덩어리다. 하루만 옮기거나 숨기면 거기서 끊긴다.
+struct WeekRun: Identifiable {
+    let id: String
+    let title: String
+    let start: Double
+    let end: Double
+    let color: Color
+    let isRoutine: Bool
+    /// 보이는 요일 차례에서 처음과 끝 (닫힌 범위).
+    let first: Int
+    let last: Int
+    /// 요일마다 이 띠에 든 조각의 id — 칸에서는 모양을 비운다.
+    let ids: [DayOfWeek: String]
+
+    static func runs(days: [DayOfWeek], segments: [[TimeSegment]]) -> [WeekRun] {
+        struct Open { var first: Int; var last: Int; var seg: TimeSegment; var ids: [DayOfWeek: String] }
+        func key(_ s: TimeSegment) -> String {
+            "\(s.isRoutine)|\(s.title)|\(Int((s.start * 60).rounded()))|\(Int((s.end * 60).rounded()))"
+        }
+        var open: [String: Open] = [:]
+        var done: [Open] = []
+        for (index, day) in days.enumerated() {
+            var seen = Set<String>()
+            for seg in segments[index] where !seg.isGhost && seg.end > seg.start {
+                let k = key(seg)
+                guard seen.insert(k).inserted else { continue }
+                if var run = open[k], run.last == index - 1 {
+                    run.last = index
+                    run.ids[day] = seg.id
+                    open[k] = run
+                } else {
+                    if let old = open[k] { done.append(old) }
+                    open[k] = Open(first: index, last: index, seg: seg, ids: [day: seg.id])
+                }
+            }
+        }
+        done.append(contentsOf: open.values)
+        return done
+            .filter { $0.last > $0.first }
+            .map { r in
+                WeekRun(id: "\(key(r.seg))|\(r.first)", title: r.seg.title, start: r.seg.start, end: r.seg.end,
+                        color: r.seg.color, isRoutine: r.seg.isRoutine,
+                        first: r.first, last: r.last, ids: r.ids)
+            }
+            .sorted { ($0.start, $0.first) < ($1.start, $1.first) }
+    }
+}
+
+/// 이어진 띠들을 한 주 판 **뒤에** 그린다. 칸들은 같은 폭으로 나란하다 — 칸 폭으로 자리를 잡는다.
+/// 누르기 · 끌기는 칸 안의 (비워 둔) 그날 조각이 받는다.
+struct WeekRunLayer: View {
+    let runs: [WeekRun]
+    let dayCount: Int
+    let window: HourWindow
+    let dayLabel: (Int) -> String
+
+    /// 칸 안 시간표의 왼쪽 여백 (→ DayScheduleView.gutter, 시각 글씨가 없는 칸).
+    private let gutter: CGFloat = 8
+
+    var body: some View {
+        GeometryReader { geo in
+            let column = geo.size.width / CGFloat(max(dayCount, 1))
+            ForEach(runs) { run in
+                let top = max(run.start, window.start)
+                let bottom = min(run.end, window.end)
+                if bottom > top {
+                    let y = CGFloat(top - window.start) * DayScheduleView.hourHeight
+                    let height = max(22, CGFloat(bottom - top) * DayScheduleView.hourHeight)
+                    let x = column * CGFloat(run.first) + gutter
+                    let width = column * CGFloat(run.last - run.first + 1) - gutter - 4
+                    band(run, height: height)
+                        .frame(width: width, height: height, alignment: .topLeading)
+                        .offset(x: x, y: y)
+                }
+            }
+        }
+        .allowsHitTesting(false)
+        .accessibilityHidden(true)
+    }
+
+    private func band(_ run: WeekRun, height: CGFloat) -> some View {
+        let days = "\(dayLabel(run.first))–\(dayLabel(run.last))"
+        let when = "\(formatHour(run.start))–\(formatHour(run.end))"
+        let title = Text(run.title)
+            .font(.system(size: 13, weight: run.isRoutine ? .medium : .semibold, design: .rounded))
+            .foregroundStyle(.primary)
+        let meta = Text(verbatim: "\(when) · \(days)")
+            .font(.system(size: 10.5, weight: .medium, design: .rounded))
+            .monospacedDigit()
+            .foregroundStyle(.secondary)
+        return RoundedRectangle.soft(Corner.card)
+            .fill(run.color.opacity(run.isRoutine ? 0.16 : 0.22))
+            .overlay(RoundedRectangle.soft(Corner.card)
+                .strokeBorder(run.color.opacity(0.35), lineWidth: 1))
+            .overlay(alignment: .leading) {
+                // 띠의 왼쪽 끝에 그 일의 색 막대 — 칸마다 서던 알약을 한 줄로 이은 모양.
+                Capsule().fill(run.color).frame(width: 4).padding(.vertical, 4).padding(.leading, 4)
+            }
+            .overlay(alignment: .topLeading) {
+                Group {
+                    if height >= 30 {
+                        VStack(alignment: .leading, spacing: 1) {
+                            meta.lineLimit(1)
+                            title.lineLimit(1)
+                        }
+                    } else {
+                        HStack(spacing: 6) {
+                            title.lineLimit(1)
+                            meta.lineLimit(1)
+                        }
+                        .frame(height: height)
+                    }
+                }
+                .padding(.leading, 14)
+                .padding(.top, height >= 30 ? 4 : 0)
+                .padding(.trailing, 6)
+            }
+            .clipShape(RoundedRectangle.soft(Corner.card))
     }
 }
