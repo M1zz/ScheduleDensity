@@ -1,4 +1,5 @@
 import SwiftUI
+import SwiftData
 import UniformTypeIdentifiers
 
 // MARK: - 요일별 하루 24시간 타임라인
