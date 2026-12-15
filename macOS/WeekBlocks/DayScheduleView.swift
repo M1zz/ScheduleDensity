@@ -103,6 +103,8 @@ struct DayScheduleView: View {
     var revealBlock: Binding<String?>? = nil
     /// 무엇을 그리는가. 한 주 판은 일곱 날의 머리를 한 줄에, 시간표를 한 스크롤에 모아 세운다 (→ ContentView.weekTimelines).
     var part: Part = .whole
+    /// 시간표만 둥근 판에 넣는다. 머리는 판 밖에 — 판 테두리에 잘려 보이지 않게.
+    var panelsTimeline: Bool = false
     /// 왼쪽 시각 글씨를 세우는가. 한 주 판에서는 첫 칸만 — 일곱 날이 같은 24시 축이다.
     var showsHourLabels: Bool = true
 
@@ -141,11 +143,17 @@ struct DayScheduleView: View {
     /// 판 안의 시간축을 지금으로. 판이 다 선 다음에 — 먼저 부르면 과녁이 아직 없어 0시에 머문다.
     /// 창이 처음 서는 길이는 그때그때 달라, 한 박자 뒤에 한 번 더 맞춘다.
     private func scrollToNow(_ proxy: ScrollViewProxy) {
-        for delay in [0.3, 0.9] {
-            DispatchQueue.main.asyncAfter(deadline: .now() + delay) {
-                proxy.scrollTo(Self.nowAnchorID, anchor: UnitPoint(x: 0, y: 0.3))
-            }
+        DispatchQueue.main.async {
+            proxy.scrollTo(Self.nowAnchorID, anchor: UnitPoint(x: 0, y: 0.3))
         }
+    }
+
+    /// 판이 **처음 설 때부터** 지금 시각 언저리에 서게 하는 자리 (0...1).
+    /// 선 다음에 굴리면 펼치는 도중에 한 번 더 튀어 끊겨 보였다 — 처음부터 그 자리에 세운다.
+    static func nowAnchor(in window: HourWindow) -> UnitPoint {
+        let now = DayTimelineRow.hourOfDay(Date())
+        let f = window.span > 0 ? (now - window.start) / window.span : 0
+        return UnitPoint(x: 0, y: min(max(f, 0), 1))
     }
 
     static func blockAnchorID(_ token: String) -> String { "day.block.\(token)" }
@@ -219,6 +227,11 @@ struct DayScheduleView: View {
 
     private var isToday: Bool { Calendar.current.isDateInToday(date) }
 
+    /// 일정이 하나씩 톡톡 서는가. 날을 넘겨 한 장이 새로 들어올 때만이다.
+    /// 오늘 판과 한 주 판은 펼치고 접는 움직임이 이미 있다 — 일곱 칸의 알약 수십 개가 그 위에서
+    /// 저마다 늦춰 튀어 오르면 펼침이 끊겨 보였다.
+    private var staggersIn: Bool { part == .whole && !scrollsTimeline }
+
     /// 겹친 시간을 누구 몫으로 세는가 (→ OverlapRule). 알약 옆 길이가 이것을 따른다.
     @AppStorage(OverlapRule.storageKey) private var overlapRule: OverlapRule = .keepOuter
 
@@ -262,25 +275,12 @@ struct DayScheduleView: View {
                 timeline(segs)
             } else if part == .head {
                 EmptyView()
-            } else if scrollsTimeline {
-                ScrollViewReader { proxy in
-                    ScrollView(.vertical) {
-                        timeline(segs)
-                            .padding(.trailing, 4)
-                    }
-                    .scrollIndicators(.automatic)
-                    .onAppear { scrollToNow(proxy) }
-                    .onChange(of: date) { _, _ in scrollToNow(proxy) }
-                    .onChange(of: revealBlock?.wrappedValue) { _, token in
-                        guard let token else { return }
-                        withAnimation(Motion.screen) {
-                            proxy.scrollTo(Self.blockAnchorID(token), anchor: UnitPoint(x: 0, y: 0.3))
-                        }
-                        revealBlock?.wrappedValue = nil
-                    }
-                }
+            } else if panelsTimeline {
+                // 테두리는 시간표에만 — 머리(남은 시간 · 장기 플랜)는 판 밖 위에 선다.
+                wholeTimeline(segs)
+                    .dashboardPanel(padding: 14)
             } else {
-                timeline(segs)
+                wholeTimeline(segs)
             }
         }
         .onAppear {
@@ -296,6 +296,32 @@ struct DayScheduleView: View {
                 try? await Task.sleep(for: .seconds(60 - second))
                 minuteTick = Date()
             }
+        }
+    }
+
+
+    /// 하루 판의 시간표 — 판 안에서 스크롤하거나, 바깥 스크롤에 그대로 실린다.
+    @ViewBuilder
+    private func wholeTimeline(_ segs: [TimeSegment]) -> some View {
+        if scrollsTimeline {
+                ScrollViewReader { proxy in
+                    ScrollView(.vertical) {
+                        timeline(segs)
+                            .padding(.trailing, 4)
+                    }
+                    .scrollIndicators(.automatic)
+                    .defaultScrollAnchor(isToday || scrollsToNowAlways ? Self.nowAnchor(in: window) : .top)
+                    .onChange(of: date) { _, _ in scrollToNow(proxy) }
+                    .onChange(of: revealBlock?.wrappedValue) { _, token in
+                        guard let token else { return }
+                        withAnimation(Motion.screen) {
+                            proxy.scrollTo(Self.blockAnchorID(token), anchor: UnitPoint(x: 0, y: 0.3))
+                        }
+                        revealBlock?.wrappedValue = nil
+                    }
+                }
+        } else {
+            timeline(segs)
         }
     }
 
@@ -701,10 +727,10 @@ struct DayScheduleView: View {
                             .offset(x: gutter + frame.minX + (seg.id == dragId ? dragPx : 0),
                                     y: frame.minY + (seg.id == dragId ? dragPy : 0))
                             .zIndex(seg.id == dragId ? 3 : (seg.isGhost ? 0 : (seg.isNested || seg.isFlexible || dug.contains(seg.id) ? 2 : 1)))
-                            // 하루가 설 때 위에서부터 하나씩 톡톡 튀어 오른다.
-                            .scaleEffect(drawn ? 1 : 0.92, anchor: .leading)
-                            .opacity(drawn ? 1 : 0)
-                            .animation(reduceMotion ? nil : Motion.squish.delay(Double(min(i, 16)) * 0.03), value: drawn)
+                            // 하루가 설 때 위에서부터 하나씩 톡톡 튀어 오른다 — 날을 넘길 때만 (→ staggersIn).
+                            .scaleEffect(drawn || !staggersIn ? 1 : 0.92, anchor: .leading)
+                            .opacity(drawn || !staggersIn ? 1 : 0)
+                            .animation(reduceMotion || !staggersIn ? nil : Motion.squish.delay(Double(min(i, 16)) * 0.03), value: drawn)
                             // 끄는 알약은 dragPy 가 몰고, 놓고 나면 새 자리로 출렁이며 옮겨 앉는다.
                             .animation(seg.id == dragId ? nil : Motion.squish, value: frame)
                             .transition(.pop)

@@ -211,7 +211,9 @@ struct ContentView: View {
                         .containerRelativeFrame(.vertical) { height, _ in max(420, height - 36) }
                         .transition(reduceMotion ? .opacity : DayWeekExpansion.today(column: todayColumn))
                 } else {
-                VStack(alignment: .leading, spacing: 22) {
+                // 게으르게 세운다 — 한 주 판이 창 높이를 다 채우므로 그 아래(블록 칸 · 할 일 · 루틴)는
+                // 스크롤해 내려갈 때 만든다. 펼치는 순간 한꺼번에 만들면 그만큼 화면이 멈췄다.
+                LazyVStack(alignment: .leading, spacing: 22) {
                 // **한 주의 세로 시간표 — 한 판.** 오늘 하루가 오늘 칸으로 오므라들고, 한 주가 그 칸에서 양옆으로 열린다.
                 if scope == .week {
                     weekTimelines
@@ -329,7 +331,7 @@ struct ContentView: View {
         }
         // 오늘 하루를 열면 지금으로 — 지나간 일정도 위에 그대로 있다.
         .onAppear { scrollToNow(scrollProxy) }
-        .onChange(of: showsBoard) { _, open in if !open { scrollToNow(scrollProxy) } }
+        // 계획을 닫을 때는 굴리지 않는다 — 오늘 판이 처음부터 지금 시각에 선다 (→ DayScheduleView.nowAnchor).
         .onChange(of: selectedDay) { _, _ in if dayOffset == 0 { scrollToNow(scrollProxy) } }
         }
         .modifier(UndoWiring(context: context, undoManager: undoManager, canUndo: $canUndo))
@@ -787,7 +789,8 @@ struct ContentView: View {
         // 하루하루 **실제로 그려진 자리**를 지킨다 — 옮겨 둔 루틴·끼니, 시각 없이 빈 구간에 놓인 블록까지.
         // 기본 시각만 보고 자르면 그런 것들이 창 밖으로 밀려 요일 칸에만 서 있게 된다.
         let sleepNames = Set(fixed.filter { $0.isSleepRoutine }.map(\.name))
-        let drawn = days.flatMap { daySegments(on: $0) }
+        let inputs = dayInputs(for: days)
+        let drawn = days.flatMap { daySegments(inputs[$0] ?? .empty) }
             .filter { seg in
                 guard !seg.isGhost else { return false }
                 if case .fixedRoutine(let name) = seg.source { return !sleepNames.contains(name) }
@@ -825,24 +828,25 @@ struct ContentView: View {
     /// 칸마다 붙는 메뉴 · 오늘 판과 잇는 선(linked/reveal)은 뺀다.
     private func dayScheduleView(for day: DayOfWeek, scrollsTimeline: Bool, inWeek: Bool = false,
                                  part: DayScheduleView.Part = .whole,
-                                 isAxisColumn: Bool = true) -> DayScheduleView {
-        let cal = Calendar(identifier: .iso8601)
+                                 isAxisColumn: Bool = true,
+                                 week: WeekInputs? = nil) -> DayScheduleView {
+        // 한 주 판은 시간표 열다섯 개(머리 · 시간표 · 축)를 한꺼번에 세운다. 재료를 하나마다 다시 거르면
+        // 모든 주의 기록을 수십 번 훑느라 펼치는 순간 화면이 멈췄다 — 한 번 걸러 둔 것(week)을 나눠 쓴다.
+        let input = week?.days[day] ?? dayInputs(for: [day])[day] ?? DayInputs.empty
+        let needsHead = part == .whole || part == .head
         return DayScheduleView(
                     day: day,
                     date: dayDate(day),
-                    routines: fixedRoutines(on: day),
-                    blocks: weekBlocks.filter { $0.day == day },
-                    quotaRoutines: routines.filter { $0.kind == .quota },
-                    hiddenRoutines: hiddenFixedRoutines(on: day),
-                    occurrences: allOccurrences.filter {
-                        $0.day == day && cal.isDate($0.weekStartDate, inSameDayAs: storedWeek(for: day))
-                    },
-                    quotaPlacements: allQuotaPlacements.filter {
-                        $0.day == day && cal.isDate($0.weekStartDate, inSameDayAs: storedWeek(for: day))
-                    },
+                    routines: input.routines,
+                    blocks: input.blocks,
+                    quotaRoutines: input.quota,
+                    hiddenRoutines: input.hidden,
+                    occurrences: input.occurrences,
+                    quotaPlacements: input.placements,
                     weekStart: storedWeek(for: day),
-                    window: inWeek ? timelineWindow(on: shownDays) : timelineWindow(on: [day]),
-                    sleepNote: sleepFoldNote(on: day),
+                    window: week?.window ?? (inWeek ? timelineWindow(on: shownDays) : timelineWindow(on: [day])),
+                    // 한 주 판의 좁은 칸에는 긴 안내를 세우지 않는다.
+                    sleepNote: inWeek ? nil : sleepFoldNote(on: day),
                     canPlan: canPlanTodos,
                     
                     onDropBacklog: { token, hour in
@@ -859,7 +863,7 @@ struct ContentView: View {
                     onEditRoutineSchedule: { routine in
                         routineSheet = RoutineSheetContext(routine: routine)
                     },
-                    candidates: gapCandidates,
+                    candidates: part == .head || part == .axis ? [] : (week?.candidates ?? gapCandidates),
                     onAddBlock: { hour, hours, title in
                         blockSheet = BlockSheetContext(day: day, block: nil,
                                                        startHour: hour, duration: hours,
@@ -895,9 +899,9 @@ struct ContentView: View {
                             try? context.save()
                         }
                     },
-                    todoLoad: todoLoad(on: day),
-                    allDaySpans: allDaySpans(on: day),
-                    plans: dayPlans(on: day),
+                    todoLoad: input.load,
+                    allDaySpans: needsHead ? allDaySpans(on: day) : [],
+                    plans: needsHead ? dayPlans(on: day) : [],
                     onOpenPlan: { plan in rainbowSheet = RainbowEditContext(event: plan) },
                     showsLayoutMenu: showsBoard && !inWeek,
                     // 기본 화면('오늘')에서는 배경(수면 · 회사 같은 고정 루틴)을 옅은 띠로 물리고
@@ -909,8 +913,67 @@ struct ContentView: View {
                     linkedBlock: scrollsTimeline && !inWeek ? $linkedBlock : nil,
                     revealBlock: scrollsTimeline && !inWeek ? $revealBlock : nil,
                     part: part,
+                    panelsTimeline: !inWeek,
                     showsHourLabels: !inWeek
                 )
+    }
+
+    /// 하루 시간표의 재료 — 그 주 그 요일의 루틴 · 기록 · 블록 · 무지개 칸.
+    struct DayInputs {
+        var routines: [Routine] = []
+        var hidden: [Routine] = []
+        var quota: [Routine] = []
+        var occurrences: [RoutineOccurrence] = []
+        var placements: [QuotaPlacement] = []
+        var blocks: [PlanBlock] = []
+        var load: TodoLoad? = nil
+        static let empty = DayInputs()
+    }
+
+    /// 한 주 판이 한 번 걸러 일곱 날에 나눠 주는 것.
+    struct WeekInputs {
+        let days: [DayOfWeek: DayInputs]
+        let window: HourWindow
+        let candidates: [GapCandidate]
+    }
+
+    /// 여러 요일의 재료를 **한 번에** 거른다 — 기록(모든 주에 걸쳐 쌓인다)과 블록을 한 바퀴씩만 훑는다.
+    private func dayInputs(for days: [DayOfWeek]) -> [DayOfWeek: DayInputs] {
+        let cal = Calendar(identifier: .iso8601)
+        let wanted = Set(days)
+        let weekOf = Dictionary(uniqueKeysWithValues: days.map { ($0, storedWeek(for: $0)) })
+        var occs: [DayOfWeek: [RoutineOccurrence]] = [:]
+        for o in allOccurrences {
+            let d = o.day
+            guard wanted.contains(d), let w = weekOf[d], cal.isDate(o.weekStartDate, inSameDayAs: w) else { continue }
+            occs[d, default: []].append(o)
+        }
+        var places: [DayOfWeek: [QuotaPlacement]] = [:]
+        for p in allQuotaPlacements {
+            let d = p.day
+            guard wanted.contains(d), let w = weekOf[d], cal.isDate(p.weekStartDate, inSameDayAs: w) else { continue }
+            places[d, default: []].append(p)
+        }
+        var blocks: [DayOfWeek: [PlanBlock]] = [:]
+        for b in weekBlocks where wanted.contains(b.day) { blocks[b.day, default: []].append(b) }
+        let fixed = routines.filter { $0.kind == .fixed }.sorted { $0.startHour < $1.startHour }
+        let quota = routines.filter { $0.kind == .quota }
+
+        var result: [DayOfWeek: DayInputs] = [:]
+        for day in days {
+            let dayOccs = occs[day] ?? []
+            let shown = Set(dayOccs.filter { !$0.hidden }.map(\.routineName))
+            let hidden = Set(dayOccs.filter(\.hidden).map(\.routineName))
+            let dayBlocks = blocks[day] ?? []
+            result[day] = DayInputs(routines: fixed.filter { shown.contains($0.name) },
+                                    hidden: fixed.filter { hidden.contains($0.name) },
+                                    quota: quota,
+                                    occurrences: dayOccs,
+                                    placements: places[day] ?? [],
+                                    blocks: dayBlocks,
+                                    load: todoLoad(on: day, blocks: dayBlocks))
+        }
+        return result
     }
 
     /// **한 주의 세로 시간표 — 한 판.** 일곱 날이 같은 24시 축이라 시각 글씨는 왼쪽 한 줄에만,
@@ -919,13 +982,16 @@ struct ContentView: View {
     private var weekTimelines: some View {
         let todayIndex = todayIndexInShownDays
         let days = Array(shownDays.enumerated())
+        let week = WeekInputs(days: dayInputs(for: shownDays),
+                              window: timelineWindow(on: shownDays),
+                              candidates: gapCandidates)
         return VStack(spacing: 0) {
             HStack(alignment: .top, spacing: 0) {
                 Color.clear.frame(width: DayScheduleView.axisWidth, height: 1)
                 ForEach(days, id: \.element) { index, day in
                     VStack(alignment: .leading, spacing: 6) {
                         weekTimelineHeader(day, isToday: index == todayIndex)
-                        dayScheduleView(for: day, scrollsTimeline: false, inWeek: true, part: .head)
+                        dayScheduleView(for: day, scrollsTimeline: false, inWeek: true, part: .head, week: week)
                     }
                     .padding(.horizontal, 6)
                     .frame(maxWidth: .infinity, alignment: .topLeading)
@@ -938,10 +1004,10 @@ struct ContentView: View {
                     HStack(alignment: .top, spacing: 0) {
                         // 공통 축 — 오늘이 이 주에 있으면 그날로 세워 지금 시각 알약을 단다.
                         dayScheduleView(for: todayIndex.map { shownDays[$0] } ?? shownDays[0],
-                                        scrollsTimeline: false, inWeek: true, part: .axis)
+                                        scrollsTimeline: false, inWeek: true, part: .axis, week: week)
                         ForEach(days, id: \.element) { index, day in
                             dayScheduleView(for: day, scrollsTimeline: false, inWeek: true,
-                                            part: .track, isAxisColumn: index == 0)
+                                            part: .track, isAxisColumn: index == 0, week: week)
                                 .frame(maxWidth: .infinity, alignment: .top)
                                 .background(alignment: .leading) {
                                     Rectangle().fill(Color.secondary.opacity(0.08)).frame(width: 1)
@@ -951,7 +1017,7 @@ struct ContentView: View {
                     }
                     .padding(.top, 8)
                 }
-                .onAppear { scrollWeekToNow(proxy) }
+                .defaultScrollAnchor(DayScheduleView.nowAnchor(in: timelineWindow(on: shownDays)))
                 .onChange(of: selectedWeek) { _, _ in scrollWeekToNow(proxy) }
             }
         }
@@ -960,7 +1026,7 @@ struct ContentView: View {
 
     /// 한 주 판을 지금 시각으로. 판이 다 선 다음에 한 번.
     private func scrollWeekToNow(_ proxy: ScrollViewProxy) {
-        DispatchQueue.main.asyncAfter(deadline: .now() + 0.05) {
+        DispatchQueue.main.async {
             proxy.scrollTo(DayScheduleView.nowAnchorID, anchor: UnitPoint(x: 0, y: 0.3))
         }
     }
@@ -994,7 +1060,6 @@ struct ContentView: View {
         HStack(alignment: .top, spacing: 14) {
             dayScheduleView(scrollsTimeline: true)
                 .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
-                .dashboardPanel(padding: 14)
                 .zIndex(dayZones.isDragging ? 10 : 0)
             if showsDaySides {
                 BacklogSection(allItems: backlogItems,
@@ -1287,7 +1352,6 @@ struct ContentView: View {
                 ZStack(alignment: .topLeading) {
                     dayScheduleView(scrollsTimeline: false)
                     .frame(maxHeight: .infinity, alignment: .top)
-                    .dashboardPanel(padding: 14)
                     .expandable(.schedule, expanded: $expandedPanel)
                     // 날이 바뀌면 한 장을 옆으로 넘긴다 — 넘긴 쪽에서 들어온다.
                     .id("\(selectedWeek.timeIntervalSince1970)-\(selectedDay.rawValue)")
@@ -1482,9 +1546,12 @@ struct ContentView: View {
 
     /// 그 요일에 해야 할 일의 수 — 일간 요일 줄과 주간 두 보기의 무지개가 같은 값을 본다 (→ TodoRainbow).
     private func todoLoad(on day: DayOfWeek) -> TodoLoad {
+        todoLoad(on: day, blocks: weekBlocks.filter { $0.day == day })
+    }
+
+    private func todoLoad(on day: DayOfWeek, blocks dayBlocks: [PlanBlock]) -> TodoLoad {
         let date = dayDate(day)
         // 아이폰 무지개 일정도 그날의 칸으로 센다 — 기간 안이면 한 칸, 하는 날이면 진하게.
-        let dayBlocks = weekBlocks.filter { $0.day == day }
         // 장기 플랜의 회차가 그날 블록으로 서 있으면 블록 칸이 그 회차다 — 플랜 칸은 그날 세지 않는다.
         let rainbow = rainbowEvents
             .filter { e in e.spans(date) && !dayBlocks.contains { e.carriesSession(blockTitle: $0.title, on: date) } }
@@ -1764,9 +1831,12 @@ struct ContentView: View {
     /// 한 요일의 구간들. **요일 칸·시간축·일간이 모두 같은 입력으로 이것을 그린다.**
     /// 시간축 줄과 일간은 같은 값을 넘겨 각자 `TimelineLayout.segments`를 부르고, 요일 칸은 여기서 받는다.
     private func daySegments(on day: DayOfWeek) -> [TimeSegment] {
-        let cal = Calendar(identifier: .iso8601)
-        let occs = allOccurrences.filter { $0.day == day && cal.isDate($0.weekStartDate, inSameDayAs: storedWeek(for: day)) }
-        let placements = allQuotaPlacements.filter { $0.day == day && cal.isDate($0.weekStartDate, inSameDayAs: storedWeek(for: day)) }
+        daySegments(dayInputs(for: [day])[day] ?? .empty)
+    }
+
+    private func daySegments(_ input: DayInputs) -> [TimeSegment] {
+        let occs = input.occurrences
+        let placements = input.placements
 
         var startOverride: [String: Double] = [:]
         for o in occs where o.startHourOverride >= 0 { startOverride[o.routineName] = o.startHourOverride }
@@ -1776,14 +1846,14 @@ struct ContentView: View {
         for p in placements where p.hidden { quotaHiddenMap[p.routineName, default: []].insert(p.sessionIndex) }
 
         return TimelineLayout.segments(
-            routines: fixedRoutines(on: day),
-            blocks: weekBlocks.filter { $0.day == day },
-            quota: routines.filter { $0.kind == .quota },
+            routines: input.routines,
+            blocks: input.blocks,
+            quota: input.quota,
             routineStartOverride: startOverride,
             quotaPlacement: quotaPlace,
             quotaHidden: quotaHiddenMap,
-            hiddenRoutines: hiddenFixedRoutines(on: day),
-            blockColors: todoLoad(on: day).colors
+            hiddenRoutines: input.hidden,
+            blockColors: input.load?.colors ?? [:]
         )
     }
 

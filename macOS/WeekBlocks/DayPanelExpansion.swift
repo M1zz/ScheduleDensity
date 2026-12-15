@@ -202,7 +202,7 @@ enum DayWeekExpansion {
 
     /// 펼침의 결. 판 하나에 가리개 하나만 움직이므로 무거운 시간표를 다시 놓지 않는다 —
     /// 칸마다 따로 미끄러뜨리던 것(칸 일곱 개 × 오프셋 · 늦춘 시작)이 버벅임의 원인이었다.
-    static let animation = Animation.spring(response: 0.5, dampingFraction: 0.9)
+    static let animation = Animation.snappy(duration: 0.36)
 
     /// 칸 하나의 폭과 그 왼쪽 끝 (전체 폭에 대한 비율).
     private static let columnWidth: CGFloat = 1 / 7
