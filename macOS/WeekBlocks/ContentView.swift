@@ -342,7 +342,7 @@ struct ContentView: View {
             addSampleData()
         }
         #endif
-        .frame(minWidth: 980, minHeight: 700)
+        .frame(minWidth: minWindowWidth, minHeight: 560)
         // 마우스 없이도 보는 자리를 바꾼다 (⌘1 · ⌘2), 타이머는 창이 가려져도 일정에 맞춘다.
         .background {
             if level >= .views {
@@ -1133,6 +1133,14 @@ struct ContentView: View {
     }
 
     /// 이번 주에서 오늘이 몇째 칸인가 (0...6). 오늘 하루가 펼쳐지고 접히는 자리다.
+    /// 창이 좁아질 수 있는 끝. 보는 것이 적으면 창도 작게 —
+    /// 오늘 시간표 하나만이면 옆에 띄워 두는 작은 창으로도 쓴다.
+    /// 계획 보기를 켜면 이 값이 커지고, 그보다 좁던 창은 그만큼 넓어진다.
+    private var minWindowWidth: CGFloat {
+        if showsBoard { return 980 }
+        return showsDaySides ? 720 : 400
+    }
+
     private var todayColumn: Int {
         let start = Date().shownWeekStart(sundayFirst: weekStartsOnSunday)
         let days = Calendar.current.dateComponents([.day], from: Calendar.current.startOfDay(for: start),
