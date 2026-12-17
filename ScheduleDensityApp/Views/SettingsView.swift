@@ -267,6 +267,7 @@ struct SettingsView: View {
                     }
                     NavigationLink(LeeoRoadmapText.entry) { RoadmapScreen() }
                     LeeoSupportSection<ScheduleDensityAppSpec>(showFamily: false)
+                    LeeoShareAppLink<ScheduleDensityAppSpec>()
                 } header: {
                     Text("지원")
                 }
