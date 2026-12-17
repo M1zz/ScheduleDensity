@@ -266,7 +266,7 @@ struct SettingsView: View {
                         Label("새로 생긴 것", systemImage: "sparkles")
                     }
                     NavigationLink(LeeoRoadmapText.entry) { RoadmapScreen() }
-                    LeeoSupportSection<ScheduleDensityAppSpec>()
+                    LeeoSupportSection<ScheduleDensityAppSpec>(showFamily: false)
                 } header: {
                     Text("지원")
                 }

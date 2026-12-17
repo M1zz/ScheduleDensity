@@ -346,7 +346,7 @@ struct SettingsView: View {
                 }
 
                 Section {
-                    LeeoSupportSection<WeekBlocksSpec>()
+                    LeeoSupportSection<WeekBlocksSpec>(showFamily: false)
                     NavigationLink(LeeoRoadmapText.entry) { RoadmapScreen() }
                 } header: {
                     Text("피드백 & 리뷰")
