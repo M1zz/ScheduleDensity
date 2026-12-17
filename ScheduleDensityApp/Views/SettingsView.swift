@@ -233,7 +233,7 @@ struct SettingsView: View {
                         .disabled(purchases.isWorking)
                     }
                 } header: {
-                    Text("요금제와 응원")
+                    Text(LeeoTipText.planSection)
                 }
 
                 // ⚠️ 첫 화면에는 **갈래 이름만** 세우고, 줄은 한 칸 안쪽 화면에 둔다(클립키보드와 같다).

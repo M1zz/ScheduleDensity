@@ -117,9 +117,12 @@ struct SettingsView: View {
         // 제목과 닫기는 설정 창의 제목 줄이 맡는다.
         NavigationStack {
             Form {
+                // 요금제 · 응원 · 선물은 맨 위 한 칸에 (→ purchaseSection).
+                purchaseSection
+
                 if leadsWithCalendar { calendarSection }
 
-                // 맨 위에 둔다 — 화면 글자를 못 읽는 사람이 가장 먼저 찾는 자리다 (→ AppLanguage.swift).
+                // 요금제 칸 바로 아래에 둔다. 화면 글자를 못 읽는 사람이 가장 먼저 찾는 자리다 (→ AppLanguage.swift).
                 // 글자는 번역하지 않고 두 말로 적는다. 어느 쪽 사람이든 여기가 언어 자리인 줄 안다.
                 // 언어가 23개라 한 줄씩 늘어놓으면 설정 첫 화면이 언어로 다 찬다 — 고르개 하나로 접는다.
                 // 이름은 저마다 그 언어로 적혀 있어 못 읽는 화면에서도 자기 말을 찾는다.
@@ -282,18 +285,6 @@ struct SettingsView: View {
                 schemaPrimerSection
 
                 if !leadsWithCalendar { calendarSection }
-
-                purchaseSection
-
-                // Pro 선물하기 · 선물 코드 넣기 — 요금 칸 바로 아래 (→ GiftRows).
-                if let gift = purchases.store.gift, let last = purchases.store.gifts.last {
-                    GiftRows(gift: gift, last: last, gifts: purchases.store.gifts, isPro: isPro)
-                }
-
-                // 개발자 응원하기(팁) — 선물 바로 아래. 상품이 와야 선다 (→ TipRow).
-                if let tipJar = purchases.store.tipJar {
-                    TipRow(tipJar: tipJar)
-                }
 
                 Section {
                     // 함께 쓰면 좋은 내 다른 앱들 — 짝인 아이폰 앱이 맨 앞에 선다 (→ WeekBlocksSpec.familyID).
@@ -544,7 +535,7 @@ struct SettingsView: View {
         .animation(Motion.disclose, value: nothingChosen)
     }
 
-    /// **지금 무엇을 쓰고 있는가, 그리고 산 것을 되찾는 자리.**
+    /// **지금 무엇을 쓰고 있는가, 응원 · 선물, 그리고 산 것을 되찾는 자리.** 설정 맨 위 칸.
     ///
     /// 등급은 팔기 전에도 **언제나 보인다.** "내가 프로인가 무료인가"는 살 수 있는지와
     /// 상관없이 사람이 늘 궁금해하는 것이고, 문의가 왔을 때 서로 가리킬 자리도 필요하다.
@@ -595,6 +586,16 @@ struct SettingsView: View {
                 }
             }
 
+            // 개발자 응원하기(팁). 상품이 와야 선다 (→ TipRow).
+            if let tipJar = purchases.store.tipJar {
+                TipRow(tipJar: tipJar)
+            }
+
+            // Pro 선물하기 · 선물 코드 넣기 (→ GiftRows).
+            if let gift = purchases.store.gift, let last = purchases.store.gifts.last {
+                GiftRows(gift: gift, last: last, gifts: purchases.store.gifts, isPro: isPro)
+            }
+
             if purchases.offersPro, !purchases.products.isEmpty || isPaid {
                 Button {
                     Task { await purchases.restore() }
@@ -625,7 +626,7 @@ struct SettingsView: View {
                 .font(.caption)
                 .foregroundStyle(.secondary)
         } header: {
-            Text("요금")
+            Text(LeeoTipText.planSection)
         }
         // 사고 나면 단추가 내려가고 문구가 바뀐다. 그 순간이 툭 갈리지 않게.
         .animation(Motion.disclose, value: purchases.tier)
@@ -712,7 +713,7 @@ struct SettingsView: View {
 
 // MARK: - 선물
 
-/// 설정의 **선물** 줄. 요금 칸 바로 아래에 선다.
+/// 설정의 **선물** 줄. 요금제 칸 안, 응원 아래에 선다.
 ///
 /// - 보내기: Pro 를 다른 사람에게 보낸다(보내는 사람은 소모성 선물 상품을 산다).
 /// - 받기: 받은 코드를 넣는다. 받는 사람은 Pro 평생(`WeekBlocksSpec.proLifetimeID`)을 산 것과 같아진다.
@@ -745,49 +746,47 @@ private struct GiftRows: View {
 
     var body: some View {
         let senders = self.senders
-        if !senders.isEmpty || gift.redeemed != nil {
-            Section {
-                if !senders.isEmpty {
-                    NavigationLink {
-                        // 선물이 안 되면 결제 번호·코드를 붙여 문의하게 한다 — 막힌 사람을 놓치지 않게.
-                        LeeoGiftPickerView<WeekBlocksSpec>(gifts: senders, showsRedeemLink: false,
-                                                           onContactSupport: { showSupport = true })
-                    } label: {
-                        Label(LeeoGiftText.sendEntry, systemImage: "gift.fill")
-                    }
-                }
-                // 이미 Pro 인 사람은 받을 것이 없다 — 받은 적이 있으면 그 기록을 볼 수 있게만 남긴다.
-                if !isPro || gift.redeemed != nil {
-                    NavigationLink {
-                        LeeoGiftRedeemView<WeekBlocksSpec>(gift: gift,
-                                                           onContactSupport: { showSupport = true })
-                    } label: {
-                        Label(LeeoGiftText.redeemEntry, systemImage: "giftcard")
-                    }
-                }
-            }
-            .sheet(isPresented: $showSupport) {
-                NavigationStack {
-                    LeeoFeedbackView<WeekBlocksSpec>(initialType: .bug, extraInfo: gifts.flatMap(\.supportLines),
-                                                     initialCategory: .purchase)
-                }
-                .frame(minWidth: 480, minHeight: 560)
+        if !senders.isEmpty {
+            NavigationLink {
+                // 선물이 안 되면 결제 번호·코드를 붙여 문의하게 한다. 막힌 사람을 놓치지 않게.
+                LeeoGiftPickerView<WeekBlocksSpec>(gifts: senders, showsRedeemLink: false,
+                                                   onContactSupport: { showSupport = true })
+                    .sheet(isPresented: $showSupport) { supportSheet }
+            } label: {
+                Label(LeeoGiftText.sendEntry, systemImage: "gift.fill")
             }
         }
+        // 받기는 선물 줄이 설 때만. 이미 Pro 인 사람은 받을 것이 없다. 받은 적이 있으면 그 기록을 볼 수 있게만 남긴다.
+        if (!senders.isEmpty || gift.redeemed != nil) && (!isPro || gift.redeemed != nil) {
+            NavigationLink {
+                LeeoGiftRedeemView<WeekBlocksSpec>(gift: gift,
+                                                   onContactSupport: { showSupport = true })
+                    .sheet(isPresented: $showSupport) { supportSheet }
+            } label: {
+                Label(LeeoGiftText.redeemEntry, systemImage: "giftcard")
+            }
+        }
+    }
+
+    /// 선물 문의. 요금제 칸 안의 줄들이라 시트는 들어간 화면(보내기 · 받기)에 단다.
+    private var supportSheet: some View {
+        NavigationStack {
+            LeeoFeedbackView<WeekBlocksSpec>(initialType: .bug, extraInfo: gifts.flatMap(\.supportLines),
+                                             initialCategory: .purchase)
+        }
+        .frame(minWidth: 480, minHeight: 560)
     }
 }
 
 // MARK: - 팁
 
-/// 설정의 **개발자 응원하기** 줄. 판매 중인 팁이 없으면 칸째 숨는다 — 빈 칸이 서지 않게.
+/// 설정의 **개발자 응원하기** 줄(요금제 칸 안). 판매 중인 팁이 없으면 줄째 숨는다.
 private struct TipRow: View {
     @ObservedObject var tipJar: LeeoTipJar
 
     var body: some View {
         if tipJar.isAvailable {
-            Section {
-                LeeoTipJarLink<WeekBlocksSpec>(tipJar: tipJar)
-            }
+            LeeoTipJarLink<WeekBlocksSpec>(tipJar: tipJar)
         }
     }
 }
