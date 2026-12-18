@@ -642,7 +642,7 @@ struct AddEventView: View {
                                 .foregroundColor(.orange)
                             Text("3개 이상의 일정이 겹치는 날이 있습니다.")
                                 .font(.caption)
-                                .foregroundColor(.orange)
+                                .foregroundColor(Color("OrangeText"))
                         }
                         .padding(.top, 4)
                     }

@@ -336,7 +336,7 @@ struct ReflectionView: View {
                 .tint(.green)
                 .help("시간이 지난 일정을 모두 끝낸 것으로 찍습니다")
             }
-            .foregroundStyle(.orange)
+            .foregroundStyle(Color("OrangeText"))
             .padding(.horizontal, 16)
             .padding(.vertical, 12)
 
@@ -637,7 +637,7 @@ struct DayReflectionPanel: View {
                     .tint(.green)
                     .help("시간이 지난 일정을 모두 끝낸 것으로 찍습니다")
                 }
-                .foregroundStyle(.orange)
+                .foregroundStyle(Color("OrangeText"))
                 .padding(.horizontal, 10)
                 .padding(.vertical, 7)
                 .background(Color.orange.opacity(0.12), in: .soft(Corner.chip))
@@ -1021,7 +1021,7 @@ struct ReflectionRow: View {
     private var overdueBadge: some View {
         Label("시간 지남", systemImage: "clock.badge.exclamationmark.fill")
             .font(.body.weight(.semibold))
-            .foregroundStyle(.orange)
+            .foregroundStyle(Color("OrangeText"))
             .padding(.horizontal, 8)
             .padding(.vertical, 2)
             .background(Color.orange.opacity(0.14), in: Capsule())

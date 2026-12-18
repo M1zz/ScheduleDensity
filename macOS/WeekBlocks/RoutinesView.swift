@@ -276,7 +276,7 @@ struct RoutineEditorView: View {
                             VStack(alignment: .leading, spacing: 3) {
                                 Label("이미 세워 둔 것과 겹칩니다", systemImage: "exclamationmark.triangle.fill")
                                     .font(.caption.weight(.medium))
-                                    .foregroundStyle(.orange)
+                                    .foregroundStyle(Color("OrangeText"))
                                 ForEach(conflicts, id: \.self) { line in
                                     Text(line)
                                         .font(.caption)
@@ -380,7 +380,7 @@ struct RoutineEditorView: View {
                     Label("\(missing.joined(separator: " · "))을(를) 채워 주세요",
                           systemImage: "exclamationmark.circle.fill")
                         .font(.caption)
-                        .foregroundStyle(.orange)
+                        .foregroundStyle(Color("OrangeText"))
                         .padding(.leading, 4)
                         .transition(.control)
                 }

@@ -358,7 +358,7 @@ struct TodoDetailView: View {
                 VStack(alignment: .leading, spacing: 6) {
                     Text(root.stepOrder == .free ? "지금 집을 것" : "지금 단계")
                         .font(.caption.weight(.semibold))
-                        .foregroundStyle(.orange)
+                        .foregroundStyle(Color("OrangeText"))
                         .padding(.horizontal, 7)
                         .padding(.vertical, 2)
                         .background(Capsule().fill(Color.orange.opacity(0.15)))

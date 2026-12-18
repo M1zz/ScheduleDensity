@@ -50,7 +50,7 @@ struct VaultRecoverySheet: View {
                     Label("업데이트하지 않은 기기가 있습니다. 그 기기에서 일부러 지운 것이라면 그대로 두세요.",
                           systemImage: "exclamationmark.triangle")
                         .font(.callout)
-                        .foregroundStyle(.orange)
+                        .foregroundStyle(Color("OrangeText"))
                         .fixedSize(horizontal: false, vertical: true)
                 }
 
@@ -173,7 +173,7 @@ struct VaultSettingsSection: View {
 
             LabeledContent("iCloud Drive") {
                 if let iCloudError {
-                    Text(iCloudError).font(.body).foregroundStyle(.orange)
+                    Text(iCloudError).font(.body).foregroundStyle(Color("OrangeText"))
                 } else if let iCloudLast {
                     Text(iCloudLast.formatted(date: .abbreviated, time: .shortened)).font(.body)
                 } else {

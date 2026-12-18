@@ -255,7 +255,7 @@ struct TodoStepsView: View {
                             // 기호 하나로는 이게 '지금 할 것'이라는 뜻이 안 읽힌다. 말로 적는다.
                             Text("지금 단계")
                                 .font(.system(size: 11, weight: .semibold))
-                                .foregroundStyle(.orange)
+                                .foregroundStyle(Color("OrangeText"))
                                 .padding(.horizontal, 6)
                                 .padding(.vertical, 2)
                                 .background(Capsule().fill(Color.orange.opacity(0.15)))
@@ -568,7 +568,7 @@ private struct StepRow: View {
                     if isCurrent {
                         Text("지금")
                             .font(.body.weight(.semibold))
-                            .foregroundStyle(.orange)
+                            .foregroundStyle(Color("OrangeText"))
                             .padding(.horizontal, 7)
                             .padding(.vertical, 1)
                             .background(Capsule().fill(Color.orange.opacity(0.15)))

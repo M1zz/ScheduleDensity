@@ -271,7 +271,7 @@ struct SettingsView: View {
                     if refetchArmed {
                         Text("앱을 다시 켜면 iCloud에서 처음부터 받아옵니다.")
                             .font(.caption)
-                            .foregroundStyle(.orange)
+                            .foregroundStyle(Color("OrangeText"))
                     }
                 } header: {
                     Text("iCloud")
@@ -433,7 +433,7 @@ struct SettingsView: View {
                     if calendars.failureMessage == nil, nothingChosen {
                         Text("가져올 캘린더를 먼저 고르세요.")
                             .font(.caption)
-                            .foregroundStyle(.orange)
+                            .foregroundStyle(Color("OrangeText"))
                     }
                     ForEach(calendars.importableCalendars, id: \.calendarIdentifier) { cal in
                         Toggle(isOn: Binding(
@@ -522,7 +522,7 @@ struct SettingsView: View {
             if let message = calendars.failureMessage {
                 Text(message)
                     .font(.caption)
-                    .foregroundStyle(.orange)
+                    .foregroundStyle(Color("OrangeText"))
                     .transition(.disclose)
             }
         } header: {
@@ -618,7 +618,7 @@ struct SettingsView: View {
             if let message = purchases.failureMessage, purchases.offersPro {
                 Text(message)
                     .font(.caption)
-                    .foregroundStyle(.orange)
+                    .foregroundStyle(Color("OrangeText"))
                     .transition(.disclose)
             }
 

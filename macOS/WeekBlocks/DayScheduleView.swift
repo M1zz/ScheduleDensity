@@ -2558,7 +2558,7 @@ struct DayScheduleView: View {
         } label: {
             Label("\(crowd.columns)줄 · 2줄로 줄이기", systemImage: "rectangle.split.3x1")
                 .font(.system(size: 13, weight: .semibold))
-                .foregroundStyle(Color.orange)
+                .foregroundStyle(Color("OrangeText"))
                 .padding(.horizontal, 8)
                 .padding(.vertical, 3)
                 .floatingBackdrop(in: Capsule())

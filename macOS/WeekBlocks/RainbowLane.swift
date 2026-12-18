@@ -653,7 +653,7 @@ struct RainbowSessionPasteSheet: View {
             Group {
                 if p.sessionCount > 0 && p.dateCount != p.sessionCount {
                     Text("날짜 \(p.dateCount)개 · 회차 \(p.sessionCount)개 — 적은 쪽에 맞춰 \(p.sessions.count)개를 채웁니다")
-                        .foregroundStyle(.orange)
+                        .foregroundStyle(Color("OrangeText"))
                 } else {
                     Text("회차 \(p.sessions.count)개")
                         .foregroundStyle(.secondary)

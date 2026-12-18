@@ -284,7 +284,7 @@ struct EventManagementRow: View {
                         Text(String(format: String(localized: "%.1f시간/일"), event.hoursPerDay))
                             .scaledFont(size: 13)
                     }
-                    .foregroundColor(.orange)
+                    .foregroundColor(Color("OrangeText"))
 
                     // 선택된 요일 (있는 경우)
                     if let weekdays = event.selectedWeekdays, !weekdays.isEmpty {

@@ -973,7 +973,7 @@ struct SettingsView: View {
                         } else {
                             Text("iCloud를 사용하려면 설정에서 Apple ID로 로그인해주세요.")
                                 .font(.caption)
-                                .foregroundColor(.orange)
+                                .foregroundColor(Color("OrangeText"))
                         }
                     }
                     .padding(.vertical, 4)
@@ -1638,7 +1638,7 @@ extension SettingsView {
                 }
             } else {
                 // 한 번도 안 돈 것과 실패한 것은 다르다. 섞어 적지 않는다.
-                Text("아직 안 돌았음").foregroundColor(.orange)
+                Text("아직 안 돌았음").foregroundColor(Color("OrangeText"))
             }
         }
     }

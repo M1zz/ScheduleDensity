@@ -196,7 +196,7 @@ struct ScheduleShareSettingsSection: View {
             Text("일정 공유")
         } footer: {
             if let message = store.errorMessage {
-                Text(message).foregroundStyle(.orange)
+                Text(message).foregroundStyle(Color("OrangeText"))
             } else {
                 Text("링크를 받은 사람은 내 주간 일정을 '보기 전용'으로만 봅니다. 일정이 바뀌면 자동으로 갱신됩니다.")
             }

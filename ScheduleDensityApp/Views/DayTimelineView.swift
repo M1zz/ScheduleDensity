@@ -611,7 +611,7 @@ struct DayTimeAnalysisView: View {
                     if fits > 0 {
                         Label("조각 \(fits)개", systemImage: "bolt.fill")
                             .labelStyle(.titleAndIcon)
-                            .foregroundStyle(.orange)
+                            .foregroundStyle(Color("OrangeText"))
                     }
                 }
                 .font(.system(size: 11, weight: .medium, design: .rounded))
@@ -797,7 +797,7 @@ struct DayTimeAnalysisView: View {
                     .scaledFont(size: 13, weight: .bold, design: .rounded)
                 Spacer()
             }
-            .foregroundStyle(.orange)
+            .foregroundStyle(Color("OrangeText"))
 
             ForEach(shown) { item in
                 HStack(spacing: 10) {

@@ -464,7 +464,7 @@ struct BlockEditorView: View {
             } else {
                 VStack(alignment: .leading, spacing: 6) {
                     Label("아직 추상적입니다", systemImage: "exclamationmark.triangle.fill")
-                        .foregroundStyle(.orange)
+                        .foregroundStyle(Color("OrangeText"))
                         .font(.callout.weight(.medium))
                     ForEach(issues) { issue in
                         HStack(alignment: .top, spacing: 6) {
@@ -487,7 +487,7 @@ struct BlockEditorView: View {
             if let crowding {
                 Label(crowding, systemImage: "exclamationmark.triangle.fill")
                     .font(.caption)
-                    .foregroundStyle(.orange)
+                    .foregroundStyle(Color("OrangeText"))
                     .transition(.disclose)
             }
 
@@ -512,7 +512,7 @@ struct BlockEditorView: View {
             if !missing.isEmpty && !isCompact {
                 Label("\(missing.joined(separator: " · "))", systemImage: "exclamationmark.circle.fill")
                     .font(.caption)
-                    .foregroundStyle(.orange)
+                    .foregroundStyle(Color("OrangeText"))
                     .padding(.trailing, 4)
                     .transition(.control)
             }
