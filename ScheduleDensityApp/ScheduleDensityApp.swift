@@ -7,6 +7,7 @@
 
 import SwiftUI
 import SwiftData
+import UserNotifications
 import AppIntents
 import CloudKit
 import LeeoKit
@@ -171,6 +172,9 @@ struct ScheduleDensityApp: App {
         // Siri 인텐트가 같은 일정 저장소를 읽게 한다 (→ Utilities/DensityIntents.swift)
         let events = sharedModelContainer
         AppDependencyManager.shared.add(dependency: events)
+        // 일요일 저녁 다음 주 미리 보기가 같은 일정을 읽고, 누르면 무지개를 연다 (→ Services/ComebackReminder.swift).
+        ComebackReminder.container = events
+        UNUserNotificationCenter.current().delegate = ComebackReminderDelegate.shared
         todoContainer = Self.openTodoContainer()
         // 할 일도 Siri · Spotlight 가 같은 저장소를 읽게 한다
         let todos = todoContainer
@@ -492,6 +496,12 @@ struct ScheduleDensityApp: App {
                 todoPane
             }
         }
+        // 다음 주 미리 보기 알림을 눌렀다 — 무지개를 연다.
+        .onChange(of: ComebackRouter.shared.opensRainbow, initial: true) { _, opens in
+            guard opens else { return }
+            ComebackRouter.shared.opensRainbow = false
+            selectedTab = .rainbow
+        }
         .onChange(of: selectedTab, initial: true) { _, tab in
             switch tab {
             case .rainbow:
@@ -736,6 +746,8 @@ struct ScheduleDensityApp: App {
                     TodoArchive.write(from: todoContainer.mainContext)
                     // 모든 것을 한 벌 — 같은 내용이면 금고가 알아서 건너뛴다 (→ DataVault.swift).
                     VaultMonitor.shared.snapshotNow(reason: "background")
+                    // 다음 주 미리 보기를 지금 일정으로 다시 셈한다.
+                    ComebackReminder.refresh()
                 }
                 if phase == .active {
                     // 며칠 켜 둔 채 돌아온 날도 '연 날'이다 (→ UsageReporting.logOpenIfAllowed).

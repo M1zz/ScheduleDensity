@@ -63,6 +63,7 @@
 		2FFB02ED619D5555D94746AF /* LongPlanCalendars.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2B7E619F3A5B6B149D4DDD51 /* LongPlanCalendars.swift */; };
 		311CA0F21D2F2B2823AE65BC /* PaywallView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1832BF9F6714B639A8E0D9C6 /* PaywallView.swift */; };
 		3192A934C4AA9D2A38502E7E /* CoreLogicTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2D316804853FEFDF78E7B2CC /* CoreLogicTests.swift */; };
+		B11C2307E890D986980F7E5F /* ComebackReminderTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = FB762A0E5BB0AD03889FEFB5 /* ComebackReminderTests.swift */; };
 		328FC97C1960AA48840EF5FA /* MeaningPage.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2E4CB493D00C71A3EE298B98 /* MeaningPage.swift */; };
 		32FC78C8F1E9C739F5653CCB /* TodoTree.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7ACBCE5618A7870516A70B25 /* TodoTree.swift */; };
 		33D6ACC9BD68190735A80AA7 /* OnboardingView.swift in Sources */ = {isa = PBXBuildFile; fileRef = BCC28363E02E05EE65819CD1 /* OnboardingView.swift */; };
@@ -103,6 +104,7 @@
 		5026DBD76AADE916345F26A6 /* IPadScreenshotDemo.swift in Sources */ = {isa = PBXBuildFile; fileRef = 37D35CD8FA6F3C39E761D4F6 /* IPadScreenshotDemo.swift */; };
 		5161D3BD74FBF3E4098A1F35 /* ArabicLocale.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8108248B735AB774568D1C44 /* ArabicLocale.swift */; };
 		51E2D031312EC6001BCC848B /* TodoArchive.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0913AF014705CF42B5A7C188 /* TodoArchive.swift */; };
+		BB43D9565161743C04B6320D /* ComebackReminder.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1134244903B09A255EA50848 /* ComebackReminder.swift */; };
 		527B9804DF786573CA2878F0 /* CalendarExport.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6CEFFA1E5B849AA535D46382 /* CalendarExport.swift */; };
 		5390E76678BF8A12D2C019B7 /* RainbowEvent.swift in Sources */ = {isa = PBXBuildFile; fileRef = A51613652922D4FA79BA2DC2 /* RainbowEvent.swift */; };
 		54BB4DE6E68CAC2FA873F5AF /* WidgetKit.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = DDC66692C09EDE78C7D58ECB /* WidgetKit.framework */; };
@@ -410,6 +412,7 @@
 		0836541D0110AA5C63A6D59F /* Routine.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Routine.swift; sourceTree = "<group>"; };
 		0848F76F33A75A2DC8489886 /* TodoTips.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TodoTips.swift; sourceTree = "<group>"; };
 		0913AF014705CF42B5A7C188 /* TodoArchive.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TodoArchive.swift; sourceTree = "<group>"; };
+		1134244903B09A255EA50848 /* ComebackReminder.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ComebackReminder.swift; sourceTree = "<group>"; };
 		094038A30FE0C5205D38B208 /* TodoEventBridge.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TodoEventBridge.swift; sourceTree = "<group>"; };
 		0CFC92E1EC2EDB41AF3C0551 /* TimerWidget.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TimerWidget.swift; sourceTree = "<group>"; };
 		0D0C62DF411290916F011B02 /* AppLog.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppLog.swift; sourceTree = "<group>"; };
@@ -440,6 +443,7 @@
 		2B945C3D30F9CF5D8687D4A7 /* WeekBlocksTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = WeekBlocksTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		2C853BE37B3248C998610275 /* PressHaptics.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PressHaptics.swift; sourceTree = "<group>"; };
 		2D316804853FEFDF78E7B2CC /* CoreLogicTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CoreLogicTests.swift; sourceTree = "<group>"; };
+		FB762A0E5BB0AD03889FEFB5 /* ComebackReminderTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ComebackReminderTests.swift; sourceTree = "<group>"; };
 		2E12D3302BACA3BDB91BE201 /* ShareViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ShareViewController.swift; sourceTree = "<group>"; };
 		2E4CB493D00C71A3EE298B98 /* MeaningPage.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MeaningPage.swift; sourceTree = "<group>"; };
 		3009F1B24941B0C00ADE8154 /* SharedScheduleSection.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SharedScheduleSection.swift; sourceTree = "<group>"; };
@@ -834,6 +838,7 @@
 				4164272EB750B716814E94EB /* SyncSettingsManager.swift */,
 				A5F614A05FBCBB13C8329E44 /* TimerWidgetSync.swift */,
 				0913AF014705CF42B5A7C188 /* TodoArchive.swift */,
+				1134244903B09A255EA50848 /* ComebackReminder.swift */,
 				094038A30FE0C5205D38B208 /* TodoEventBridge.swift */,
 				6EF8BA6154DE9430653A8F56 /* TodoShareIntake.swift */,
 				979A4AF622853CA818289703 /* TodoWidgetSync.swift */,
@@ -1160,6 +1165,7 @@
 			isa = PBXGroup;
 			children = (
 				2D316804853FEFDF78E7B2CC /* CoreLogicTests.swift */,
+				FB762A0E5BB0AD03889FEFB5 /* ComebackReminderTests.swift */,
 				3D7C1BD08EB897B54A581380 /* EntitlementLatchTests.swift */,
 				48600023683E2F4ADD438C89 /* OpenSeatsTests.swift */,
 				946E603EE42C844D99638C82 /* PricingTierTests.swift */,
@@ -1803,6 +1809,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				3192A934C4AA9D2A38502E7E /* CoreLogicTests.swift in Sources */,
+				B11C2307E890D986980F7E5F /* ComebackReminderTests.swift in Sources */,
 				EB93209C20BF97475DA3BCEB /* EntitlementLatchTests.swift in Sources */,
 				797125D6E2262ABE00CD8AE0 /* OpenSeatsTests.swift in Sources */,
 				10C47EA18AF8BA18F7D9CE82 /* PricingTierTests.swift in Sources */,
@@ -1950,6 +1957,7 @@
 				AD981FACEF11D81D10379ADC /* TimerWidgetSync.swift in Sources */,
 				73798D0C3C4B836F959BECD7 /* TodayModesView.swift in Sources */,
 				51E2D031312EC6001BCC848B /* TodoArchive.swift in Sources */,
+				BB43D9565161743C04B6320D /* ComebackReminder.swift in Sources */,
 				8F4252EBC0246EBBC967E3B5 /* TodoDeletion.swift in Sources */,
 				8DFF99514D06C1499F68AD41 /* TodoDetailView.swift in Sources */,
 				8EF6A3F88DC451E9C685ED91 /* TodoEventBridge.swift in Sources */,

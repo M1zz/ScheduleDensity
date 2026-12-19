@@ -248,6 +248,11 @@ struct SettingsView: View {
                     Text("매일 쓰는 것")
                 }
 
+                // 일요일 저녁, 다음 주 미리 보기 — 무료 (→ Services/ComebackReminder.swift)
+                Section {
+                    ComebackReminderRows(title: "일요일 저녁 다음 주 미리 보기")
+                }
+
                 Section {
                     categoryRow("내 데이터", systemImage: "externaldrive") { dataScreen }
                     categoryRow("사용법", systemImage: "questionmark.circle") { helpScreen }
