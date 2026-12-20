@@ -1,5 +1,157 @@
 # 릴리즈 노트
 
+## 2026.51.1
+
+### 앱스토어 (한국어)
+
+일요일 저녁에 다음 주를 미리 보여 드려요
+주황 글자가 더 또렷하게 보여요
+설정에서 친구에게 앱을 소개할 수 있어요
+
+### App Store (en)
+
+A look at the week ahead every Sunday evening
+Orange text is easier to read
+Tell a friend about the app from Settings
+
+### App Store (en-GB)
+
+A look at the week ahead every Sunday evening
+Orange text is easier to read
+Tell a friend about the app from Settings
+
+### App Store (zh-Hant)
+
+每週日晚上帶你預覽下一週
+橘色文字更清楚了
+可以在設定裡把 App 推薦給朋友
+
+### App Store (zh-Hans)
+
+每周日晚上带你预览下一周
+橙色文字更清楚了
+可以在设置里把应用推荐给朋友
+
+### App Store (ja)
+
+日曜の夜に翌週の予定をひと目でお見せします
+オレンジ色の文字が見やすくなりました
+設定から友だちにアプリを紹介できます
+
+### App Store (de)
+
+Jeden Sonntagabend ein Blick auf die neue Woche
+Orange Schrift ist besser lesbar
+Empfiehl die App in den Einstellungen weiter
+
+### App Store (es)
+
+Un vistazo a la semana cada domingo por la tarde
+El texto naranja se lee mejor
+Recomienda la app a un amigo desde Ajustes
+
+### App Store (fr)
+
+Un aperçu de la semaine chaque dimanche soir
+Le texte orange se lit mieux
+Recommandez l'app à un ami depuis les réglages
+
+### App Store (it)
+
+Uno sguardo alla settimana ogni domenica sera
+Il testo arancione si legge meglio
+Consiglia l'app a un amico dalle impostazioni
+
+### App Store (pt-BR)
+
+Uma prévia da semana todo domingo à noite
+O texto laranja ficou mais legível
+Indique o app a um amigo nos Ajustes
+
+### App Store (ru)
+
+Обзор следующей недели каждый вечер воскресенья
+Оранжевый текст стал читаемее
+Расскажите другу о приложении в настройках
+
+### App Store (cs)
+
+Náhled dalšího týdne každou neděli večer
+Oranžový text je čitelnější
+Doporučte aplikaci příteli v nastavení
+
+### App Store (da)
+
+Et kig på den kommende uge hver søndag aften
+Orange tekst er lettere at læse
+Anbefal appen til en ven i indstillingerne
+
+### App Store (el)
+
+Μια ματιά στη νέα εβδομάδα κάθε Κυριακή βράδυ
+Το πορτοκαλί κείμενο διαβάζεται πιο εύκολα
+Προτείνετε την εφαρμογή σε φίλο από τις ρυθμίσεις
+
+### App Store (fi)
+
+Katsaus tulevaan viikkoon joka sunnuntai-ilta
+Oranssi teksti on helpompi lukea
+Suosittele sovellusta ystävälle asetuksista
+
+### App Store (id)
+
+Intip minggu depan setiap Minggu malam
+Teks oranye lebih mudah dibaca
+Kenalkan aplikasi ke teman lewat Pengaturan
+
+### App Store (nb)
+
+Et blikk på uken som kommer hver søndagskveld
+Oransje tekst er lettere å lese
+Tips en venn om appen i innstillingene
+
+### App Store (nl)
+
+Elke zondagavond een blik op de komende week
+Oranje tekst is beter leesbaar
+Raad de app aan bij een vriend via Instellingen
+
+### App Store (pl)
+
+Podgląd nowego tygodnia w każdą niedzielę wieczorem
+Pomarańczowy tekst jest czytelniejszy
+Poleć aplikację znajomemu w ustawieniach
+
+### App Store (sv)
+
+En titt på veckan som kommer varje söndagskväll
+Orange text är lättare att läsa
+Tipsa en vän om appen i inställningarna
+
+### App Store (th)
+
+สรุปสัปดาห์หน้าให้ดูทุกเย็นวันอาทิตย์
+ตัวอักษรสีส้มอ่านง่ายขึ้น
+แนะนำแอปให้เพื่อนได้จากการตั้งค่า
+
+### App Store (tr)
+
+Her pazar akşamı gelecek haftaya kısa bir bakış
+Turuncu yazılar daha okunaklı
+Ayarlardan uygulamayı bir arkadaşınıza önerin
+
+### App Store (vi)
+
+Xem trước tuần tới mỗi tối Chủ nhật
+Chữ màu cam dễ đọc hơn
+Giới thiệu ứng dụng cho bạn bè trong Cài đặt
+
+### App Store (ar)
+
+نظرة على الأسبوع القادم كل مساء أحد
+النص البرتقالي أوضح للقراءة
+أخبر صديقًا عن التطبيق من الإعدادات
+
 ## 2026.50.3
 
 ### 앱스토어 (한국어, ko)
