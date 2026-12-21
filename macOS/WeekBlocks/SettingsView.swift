@@ -535,7 +535,7 @@ struct SettingsView: View {
         .animation(Motion.disclose, value: nothingChosen)
     }
 
-    /// **지금 무엇을 쓰고 있는가, 응원 · 선물, 그리고 산 것을 되찾는 자리.** 설정 맨 위 칸.
+    /// **지금 무엇을 쓰고 있는가, 내 회원 카드 · 응원 · 선물, 그리고 산 것을 되찾는 자리.** 설정 맨 위 칸.
     ///
     /// 등급은 팔기 전에도 **언제나 보인다.** "내가 프로인가 무료인가"는 살 수 있는지와
     /// 상관없이 사람이 늘 궁금해하는 것이고, 문의가 왔을 때 서로 가리킬 자리도 필요하다.
@@ -585,6 +585,9 @@ struct SettingsView: View {
                     Label(LeeoLadderText.switchToLifetimeEntry, systemImage: "graduationcap")
                 }
             }
+
+            // 내 회원 카드 — 요금제 · 응원 중 높은 쪽의 등급. 등급이 있을 때만 선다.
+            LeeoMemberCardRow<WeekBlocksSpec>()
 
             // 개발자 응원하기(팁). 상품이 와야 선다 (→ TipRow).
             if let tipJar = purchases.store.tipJar {

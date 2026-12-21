@@ -209,6 +209,9 @@ struct SettingsView: View {
                         Button(LeeoLadderText.switchToLifetimeEntry) { showingGraduation = true }
                     }
 
+                    // 내 회원 카드 — 요금제 · 응원 중 높은 쪽의 등급. 등급이 있을 때만 선다.
+                    LeeoMemberCardRow<ScheduleDensityAppSpec>()
+
                     // 응원 — 낸 사람에게는 후원자 배지가 선다. 팁 상품이 와야 줄이 선다.
                     if let tipJar = purchases.store.tipJar {
                         LeeoTipJarLink<ScheduleDensityAppSpec>(tipJar: tipJar)
