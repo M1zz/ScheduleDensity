@@ -685,6 +685,7 @@ struct BlockChip: View {
                     TimerMenuItems(token: block.dragToken, title: block.title, hours: block.durationHours,
                                    colorName: colorName, scheduledStart: currentSlot?.start)
                 }
+                ReturnToTodosButton(block: block)
             }
             // 내리는 길이 생겼으니 말해 준다 — 손짓은 있는데 아무도 모르면 없는 것과 같다.
             // VoiceOver 는 칩 하나를 한 덩어리로 읽고, 누르면 편집기가 열린다.

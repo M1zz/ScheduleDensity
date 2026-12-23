@@ -842,6 +842,7 @@ struct DayTimelineRow: View {
                                    scheduledStart: seg.scheduledStart(on: date))
                     Divider()
                 }
+                if case .planBlock(let block) = seg.source { ReturnToTodosButton(block: block) }
                 Button(role: .destructive) { deleteSegment(seg) } label: {
                     Label(deleteLabel(seg), systemImage: "trash")
                 }
@@ -859,6 +860,7 @@ struct DayTimelineRow: View {
             if ghost {
                 Button(restoreLabel(seg)) { restoreSegment(seg) }
             } else {
+                if case .planBlock(let block) = seg.source { ReturnToTodosButton(block: block) }
                 Button(deleteLabel(seg), role: .destructive) { deleteSegment(seg) }
             }
         }

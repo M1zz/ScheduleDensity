@@ -1136,7 +1136,7 @@ struct DayTimeAnalysisView: View {
         for e in stored { eventsByKey[e.laneKey] = e }
         let todoTitles = Dictionary(todos.map { ($0.dragToken, $0.title) }, uniquingKeysWith: { first, _ in first })
 
-        let returnable = Set(input.blocks.filter { WeekBlocksStore.canReturnToTodos($0, todos: todos) }
+        let returnable = Set(input.blocks.filter { $0.canReturn(to: todos) }
             .map(\.persistentModelID))
 
         return DayContent(segments: result.segments,
@@ -1274,7 +1274,7 @@ struct DayTimeAnalysisView: View {
         var pickups: [Pickup] = []
         /// 눌렀을 때 상세를 꺼내 오는 자리. 블록 id → 블록, 루틴 이름 → 루틴, 일정 레인 키 → 일정.
         var blocksByKey: [String: PlanBlock] = [:]
-        /// 할 일로 되돌려도 잃는 것이 없는 블록들 (→ WeekBlocksStore.canReturnToTodos).
+        /// 할 일로 되돌려도 잃는 것이 없는 블록들 (→ PlanBlock.canReturn).
         var returnable: Set<PersistentIdentifier> = []
         var routinesByName: [String: Routine] = [:]
         var eventsByKey: [String: Event] = [:]

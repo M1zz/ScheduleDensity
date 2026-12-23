@@ -37,6 +37,8 @@ struct ContentView: View {
     @State private var calendarNotice: String?
     /// 끼워 넣은 것이 틈보다 커서 겹쳤을 때 뜨는 붉은 줄.
     @State private var conflictNotice: String?
+    /// 방금 시간표에 놓은 할 일의 블록. 잠깐 '되돌리기'가 선다 (→ ReturnToTodos.swift).
+    @State private var justPlaced: PersistentIdentifier?
     /// 캘린더에서 사라져 지울 참인 블록들. **묻기 전에는 안 지운다.**
     @State private var pendingRemovals: [PlanBlock] = []
     /// 자동 가져오기가 찾은, 캘린더에서 사라진 일정의 블록들. 창으로 묻지 않고 배너로 세운다.
@@ -376,6 +378,20 @@ struct ContentView: View {
         // 계획을 닫을 때는 굴리지 않는다 — 오늘 판이 처음부터 지금 시각에 선다 (→ DayScheduleView.nowAnchor).
         .onChange(of: selectedDay) { _, _ in if dayOffset == 0 { scrollToNow(scrollProxy) } }
         }
+        .overlay(alignment: .bottom) {
+            // ⌘Z 로 먼저 되돌렸으면 블록이 없다 — 단추도 같이 사라진다.
+            if let placed = allBlocks.first(where: { $0.persistentModelID == justPlaced }) {
+                UndoPlacementButton { returnToTodos(placed) } onExpire: {
+                    withAnimation(Motion.banner) { justPlaced = nil }
+                }
+                .id(placed.persistentModelID)
+                .transition(.opacity)
+            }
+        }
+        .environment(\.returnToTodos, ReturnToTodos(
+            isPossible: { $0.canReturn(to: backlogItems) },
+            perform: returnToTodos
+        ))
         .modifier(UndoWiring(context: context, undoManager: undoManager, canUndo: $canUndo))
         #if DEBUG
         // 화면 확인용: 시험 모드(메모리 스토어)로 띄우며 `-seedSample` 을 주면 견본을 깐다.
@@ -957,8 +973,7 @@ struct ContentView: View {
                     },
                     zones: dayZones,
                     onReturnToBacklog: { block in
-                        BacklogSection.returnToBacklog(block, allItems: backlogItems,
-                                                       weekStart: selectedWeek, context: context)
+                        returnToTodos(block)
                     },
                     onClearTime: { block in
                         // 시각만 무른다. 그날의 계획에는 남고, 시간표에서는 시간대 자리로 돌아간다.
@@ -2856,6 +2871,13 @@ struct ContentView: View {
         )
         context.insert(block)
         try? context.save()
+        withAnimation(Motion.banner) { justPlaced = block.persistentModelID }
+    }
+
+    /// 놓은 것을 할 일로 되돌린다 — 단추 · 블록 메뉴 · 끌어 내리기가 모두 여기로 온다.
+    private func returnToTodos(_ block: PlanBlock) {
+        if block.persistentModelID == justPlaced { withAnimation(Motion.banner) { justPlaced = nil } }
+        BacklogSection.returnToBacklog(block, allItems: backlogItems, weekStart: selectedWeek, context: context)
     }
 
     private func timeBand(for startHour: Double) -> TimeBand { .containing(startHour) }

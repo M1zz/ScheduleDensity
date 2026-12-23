@@ -1875,6 +1875,7 @@ struct DayScheduleView: View {
                 if seg.isGhost {
                     Button(seg.restoreLabel) { actions.restore(seg) }
                 } else {
+                    if let block { ReturnToTodosButton(block: block) }
                     Button(seg.deleteLabel(on: day, isToday: isToday), role: .destructive) { actions.delete(seg) }
                 }
             }
@@ -1952,6 +1953,7 @@ struct DayScheduleView: View {
                                    scheduledStart: seg.scheduledStart(on: date))
                     Divider()
                 }
+                if let block = planBlock(seg) { ReturnToTodosButton(block: block) }
                 Button(role: .destructive) { actions.delete(seg) } label: {
                     Label(seg.deleteLabel(on: day, isToday: isToday), systemImage: "trash")
                 }
