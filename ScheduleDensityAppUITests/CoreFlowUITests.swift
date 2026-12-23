@@ -32,6 +32,9 @@ final class CoreFlowUITests: XCTestCase {
             "-LeeoSaleOff", "YES",
         ]
         app.launch()
+        // 마지막에 타임라인을 보고 있었으면 그대로 열린다. 시험은 늘 목록에서 시작한다.
+        let listMode = app.buttons["할 일"].firstMatch
+        if listMode.waitForExistence(timeout: 15), !listMode.isSelected { listMode.tap() }
     }
 
     func testAddTodoThenVisitRainbowAndSettings() throws {
@@ -227,7 +230,7 @@ final class CoreFlowUITests: XCTestCase {
         }
     }
 
-    /// 목록 ↔ 타임라인. 타임라인에서는 할 일이 오른쪽 알약으로 줄고, 끌어 놓으면 그 시각에 선다.
+    /// 목록 ↔ 타임라인. 타임라인에서는 할 일이 아래 알약 한 줄로 줄고, 끌어 놓으면 그 시각에 선다.
     func testTimelineModeShrinksTodosAndPlacesOnDrop() throws {
         let add = app.navigationBars.buttons["할 일 추가"]
         XCTAssertTrue(add.waitForExistence(timeout: 15))
@@ -248,12 +251,36 @@ final class CoreFlowUITests: XCTestCase {
         attachScreenshot("타임라인 모드")
 
         let chip = app.staticTexts[title].firstMatch
-        XCTAssertTrue(chip.waitForExistence(timeout: 5), "할 일이 알약으로 옆에 선다")
+        XCTAssertTrue(chip.waitForExistence(timeout: 5), "할 일이 알약으로 아래에 선다")
+        XCTAssertGreaterThan(chip.frame.minY, app.frame.midY, "타임라인 아래에 선다")
         let target = app.coordinate(withNormalizedOffset: CGVector(dx: 0.45, dy: 0.55))
         chip.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5))
-            .press(forDuration: 1.0, thenDragTo: target)
+            .press(forDuration: 1.0, thenDragTo: target, withVelocity: .slow, thenHoldForDuration: 0.6)
         sleep(2)
         attachScreenshot("끌어 놓은 뒤")
+
+        // 놓은 직후에는 '되돌리기' 한 번으로 아래 줄에 돌아온다.
+        let placed = app.descendants(matching: .any)
+            .matching(NSPredicate(format: "label BEGINSWITH %@", title + ", ")).firstMatch
+        XCTAssertTrue(placed.waitForExistence(timeout: 5), "타임라인에 선다")
+        app.buttons["되돌리기"].tap()
+        XCTAssertTrue(chip.waitForExistence(timeout: 5), "되돌리면 할 일 줄에 돌아온다")
+        XCTAssertTrue(placed.waitForNonExistence(timeout: 5), "타임라인에서는 내려간다")
+
+        // 나중에는 블록을 눌러 되돌린다.
+        sleep(1)
+        chip.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5))
+            .press(forDuration: 1.0, thenDragTo: target, withVelocity: .slow, thenHoldForDuration: 0.6)
+        XCTAssertTrue(placed.waitForExistence(timeout: 5))
+        XCTAssertTrue(app.buttons["되돌리기"].waitForNonExistence(timeout: 15), "되돌리기는 잠깐만 선다")
+        placed.tap()
+        let back = app.buttons["할 일로 되돌리기"]
+        XCTAssertTrue(back.waitForExistence(timeout: 5))
+        sleep(1)
+        attachScreenshot("블록 카드")
+        back.tap()
+        XCTAssertTrue(chip.waitForExistence(timeout: 5), "카드에서도 할 일 줄로 돌아온다")
+        XCTAssertTrue(placed.waitForNonExistence(timeout: 5))
 
         app.buttons["할 일"].firstMatch.tap()
         sleep(1)

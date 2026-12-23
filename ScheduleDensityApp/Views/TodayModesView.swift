@@ -5,9 +5,11 @@
 //  **오늘 — 목록과 타임라인 두 모드.** 맥 '오늘' 화면(하루 + 할 일 두 판)을 아이폰 폭에 맞춘 것.
 //
 //  목록 모드는 할 일 화면 그대로다 — 오늘 할 일과 아직 정하지 않은 일을 넓은 줄로 보고 정한다.
-//  타임라인 모드로 넘어가면 그 할 일들이 오른쪽으로 모이며 **좁은 알약**으로 줄어든다.
-//  하루 타임라인이 화면 대부분을 차지하고, 알약은 길게 눌러 끌어다 놓을 손잡이만 남는다.
-//  글씨는 잘려도 된다 — 여기서는 놓기만 한다. 목록으로 돌아가면 다시 넓어진다 (사용자 의견, 2026-12-14).
+//  타임라인 모드로 넘어가면 그 할 일들이 아래로 모이며 **가로 한 줄**로 줄어든다.
+//  하루 타임라인이 화면 폭을 다 쓰고, 알약은 길게 눌러 위로 끌어다 놓는다. 목록으로 돌아가면 다시 펴진다.
+//
+//  ⚠️ 옆으로 나누지 않는다. 한때 오른쪽에 84pt 기둥으로 세웠더니 제목이 서너 글자에서 잘리고
+//     타임라인도 그만큼 좁아졌다 — 폰의 폭은 둘이 나눠 가질 만큼 넓지 않다 (사용자 의견, 2026-12-23).
 //
 //  ⚠️ 시스템 TabView 를 쓰지 않는다. 탭을 바꾸면 화면을 통째로 갈아 끼워서
 //     줄이 알약으로 줄어드는 연결이 탭 사이를 건너가지 못한다. 한 화면 안의 두 모드다.
@@ -29,12 +31,9 @@ struct TodayModesView<ListContent: View>: View {
 
     /// 타임라인이 서 있는가. 목록으로 돌아갈 때는 알약이 다 펴진 다음에 내린다.
     @State private var showsTimeline = false
-    /// 알약 기둥이 펴져 있는가 — 목록에서 넘어올 때 넓은 줄로 시작해 좁아진다.
+    /// 할 일이 목록처럼 펴져 있는가 — 목록에서 넘어올 때 펴진 채로 시작해 아래 한 줄로 줄어든다.
     @State private var railWide = true
     @State private var dayDate = Calendar.current.startOfDay(for: Date())
-
-    /// 알약 기둥의 폭. 손가락으로 잡기 좋은 알약(72) + 여백.
-    static var railWidth: CGFloat { 84 }
 
     private var mode: TodayMode { TodayMode(rawValue: modeRaw) ?? .list }
     private var morph: Animation? { reduceMotion ? nil : .spring(response: 0.42, dampingFraction: 0.86) }
@@ -48,12 +47,12 @@ struct TodayModesView<ListContent: View>: View {
 
             if showsTimeline {
                 GeometryReader { geo in
-                    HStack(spacing: 0) {
+                    VStack(spacing: 0) {
                         DayTab(viewModel: schedule, date: $dayDate, acceptsTodoDrops: true)
                             .opacity(railWide ? 0 : 1)
                             .allowsHitTesting(!railWide)
                         TodoRail(wide: railWide)
-                            .frame(width: railWide ? geo.size.width : Self.railWidth)
+                            .frame(height: railWide ? geo.size.height : nil)
                     }
                 }
                 .transition(.opacity)
@@ -123,10 +122,10 @@ struct TodayModesView<ListContent: View>: View {
     }
 }
 
-// MARK: - 알약 기둥
+// MARK: - 놓을 할 일들
 
-/// 아직 오늘 시각을 안 정한 할 일들. 넓으면 목록 줄, 좁으면 끌어 놓을 알약이다.
-/// 오늘 이미 타임라인에 놓은 일은 빠진다 — 놓는 순간 기둥에서 내려가 타임라인 카드로만 선다.
+/// 아직 오늘 시각을 안 정한 할 일들. 펴지면 목록 줄, 줄어들면 옆으로 넘기는 알약 한 줄이다.
+/// 오늘 이미 타임라인에 놓은 일은 빠진다 — 놓는 순간 줄에서 내려가 타임라인 카드로만 선다.
 private struct TodoRail: View {
     let wide: Bool
 
@@ -152,22 +151,27 @@ private struct TodoRail: View {
     }
 
     var body: some View {
-        ScrollView(.vertical) {
-            VStack(alignment: wide ? .leading : .center, spacing: 8) {
+        let layout = wide
+            ? AnyLayout(VStackLayout(alignment: .leading, spacing: 8))
+            : AnyLayout(HStackLayout(spacing: 10))
+        ScrollView(wide ? .vertical : .horizontal) {
+            layout {
                 ForEach(items) { item in
                     RailChip(item: item, tint: tint(of: item), wide: wide)
                 }
             }
-            .padding(.horizontal, wide ? 16 : 6)
-            .padding(.vertical, 12)
-            .frame(maxWidth: .infinity, alignment: wide ? .leading : .center)
+            .padding(.horizontal, 16)
+            // 다 놓았으면 빈 줄을 남기지 않는다.
+            .padding(.vertical, wide || !items.isEmpty ? 12 : 0)
+            .frame(maxWidth: wide ? .infinity : nil, alignment: .leading)
         }
         .scrollIndicators(.hidden)
-        .background(alignment: .leading) {
-            // 좁을 때만 타임라인과 가르는 가는 선.
+        .fixedSize(horizontal: false, vertical: !wide)
+        .background(alignment: .top) {
+            // 줄었을 때만 타임라인과 가르는 가는 선.
             Rectangle()
-                .fill(Color.primary.opacity(wide ? 0 : 0.06))
-                .frame(width: 1)
+                .fill(Color.primary.opacity(wide || items.isEmpty ? 0 : 0.08))
+                .frame(height: 1)
         }
         .background(Color(.systemBackground).opacity(wide ? 1 : 0))
         .onAppear(perform: refresh)
@@ -189,17 +193,14 @@ private struct TodoRail: View {
     }
 }
 
-/// 할 일 하나 — 넓으면 목록 줄, 좁으면 72pt 알약. 같은 뷰가 모양만 바꿔서 줄이 알약으로 줄어든다.
+/// 할 일 하나 — 펴지면 목록 줄, 줄어들면 제 글자만큼의 알약. 같은 뷰가 모양만 바꿔서 줄이 알약으로 줄어든다.
 private struct RailChip: View {
     let item: BacklogItem
     let tint: Color
     let wide: Bool
 
     var body: some View {
-        let layout = wide
-            ? AnyLayout(HStackLayout(alignment: .center, spacing: 12))
-            : AnyLayout(VStackLayout(alignment: .center, spacing: 2))
-        layout {
+        HStack(spacing: wide ? 12 : 8) {
             if wide {
                 Circle()
                     .strokeBorder(tint, lineWidth: 2)
@@ -211,23 +212,25 @@ private struct RailChip: View {
                 .lineLimit(1)
                 .truncationMode(.tail)
                 .frame(maxWidth: wide ? .infinity : nil, alignment: .leading)
+                .layoutPriority(wide ? 0 : -1)
             // 시간을 안 정한 일은 '0분'이라고 거짓말하지 않는다 — 비워 둔다.
             if item.durationHours > 0 {
-                Text(shortDuration(item.durationHours))
+                Text(formatDuration(item.durationHours))
                     .font(.body)
                     .monospacedDigit()
                     .foregroundStyle(.secondary)
                     .lineLimit(1)
             }
         }
-        .padding(.horizontal, wide ? 14 : 6)
-        .padding(.vertical, wide ? 12 : 8)
-        .frame(width: wide ? nil : 72)
-        .frame(maxWidth: wide ? .infinity : nil, minHeight: wide ? 52 : 60)
-        .background(tint.opacity(0.14), in: RoundedRectangle(cornerRadius: wide ? 16 : 30, style: .continuous))
-        .overlay(RoundedRectangle(cornerRadius: wide ? 16 : 30, style: .continuous)
+        .padding(.horizontal, wide ? 14 : 16)
+        .padding(.vertical, 12)
+        // 아주 긴 제목 하나가 줄을 다 차지하지 않게 — 옆에 더 있다는 것이 보여야 넘겨 본다.
+        .frame(maxWidth: wide ? .infinity : 240, minHeight: wide ? 52 : 48)
+        .fixedSize(horizontal: !wide, vertical: false)
+        .background(tint.opacity(0.14), in: RoundedRectangle(cornerRadius: wide ? 16 : 24, style: .continuous))
+        .overlay(RoundedRectangle(cornerRadius: wide ? 16 : 24, style: .continuous)
             .strokeBorder(tint.opacity(0.35), lineWidth: 1))
-        .contentShape(RoundedRectangle(cornerRadius: wide ? 16 : 30, style: .continuous))
+        .contentShape(RoundedRectangle(cornerRadius: wide ? 16 : 24, style: .continuous))
         // 길게 눌러 들어 타임라인에 놓는다 (→ DayTimeAnalysisView 의 TodoTimeDrop).
         .draggable(item.dragToken) {
             let _ = TodoDragSession.began(title: item.title, hours: item.durationHours)
@@ -240,17 +243,6 @@ private struct RailChip: View {
         }
         .accessibilityElement(children: .combine)
         .accessibilityHint(Text("길게 눌러 타임라인에 끌어다 놓기"))
-    }
-
-    /// 좁은 알약에 들어갈 길이 — '1시간 30분' 대신 '1.5시간', 한 시간이 안 되면 '30분'.
-    private func shortDuration(_ hours: Double) -> String {
-        if !wide {
-            if hours < 1 { return String(localized: "\(Int((hours * 60).rounded()))분") }
-            let whole = hours.rounded() == hours
-            return whole ? String(localized: "\(Int(hours))시간")
-                         : String(localized: "\(hours.formatted(.number.precision(.fractionLength(1))))시간")
-        }
-        return formatDuration(hours)
     }
 }
 

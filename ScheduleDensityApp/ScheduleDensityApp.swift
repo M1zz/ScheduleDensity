@@ -545,7 +545,7 @@ struct ScheduleDensityApp: App {
     /// 할 일 목록. 펴면 오른쪽 판에 고른 할 일의 결과가 선다.
     private var todoPane: some View {
         FoldSplitView {
-            // 목록 ↔ 타임라인 두 모드 (→ TodayModesView). 타임라인에서는 할 일이 알약으로 줄어 옆에 선다.
+            // 목록 ↔ 타임라인 두 모드 (→ TodayModesView). 타임라인에서는 할 일이 알약으로 줄어 아래 한 줄로 선다.
             TodayModesView(schedule: schedule) {
                 TodoView().timerBar()
             }
