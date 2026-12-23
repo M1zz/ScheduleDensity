@@ -27,7 +27,7 @@ fileGroups:
 packages:
   LeeoKit:
     url: https://github.com/M1zz/LeeoKit.git
-    majorVersion: 3.96.0
+    majorVersion: 3.98.0
 settings:
   base:
 # ⚠️ MARKETING_VERSION 과 CURRENT_PROJECT_VERSION 은 **여기 두지 않는다.**
@@ -105,6 +105,8 @@ targets:
       - path: Shared
     dependencies:
       - package: LeeoKit
+      - package: LeeoKit
+        product: LeeoHolidays
       - target: TodoWidgetExtension
       - target: TodoShareExtension
     settings:
@@ -270,6 +272,8 @@ targets:
       - path: Shared
     dependencies:
       - package: LeeoKit
+      - package: LeeoKit
+        product: LeeoHolidays
       - target: MacTodoShareExtension
       - target: TimerWidgetExtension
     # **권한 창 앞에 '허용'을 세우지 않는다** (→ macOS/scripts/check-permission-wording.sh).
