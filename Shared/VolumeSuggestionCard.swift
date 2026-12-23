@@ -8,6 +8,7 @@
 //  **정할 때만** 나온다.
 //
 
+import LeeoHolidays
 import SwiftUI
 
 struct VolumeSuggestionCard: View {
@@ -114,13 +115,18 @@ struct VolumeBlocksView: View {
             .filter { !$0.isEmpty }.joined(separator: ", ")))
     }
 
-    /// 보이는 날들 가운데 공휴일. 설날처럼 이어지는 같은 이름은 하나로 묶는다.
+    /// 보이는 날들 가운데 공휴일. '설날 연휴 · 설날 · 설날 연휴' 처럼 이어지는 것은 짧은 이름 하나로 묶는다.
     private var holidays: [(name: String, days: [Date])] {
         var result: [(name: String, days: [Date])] = []
         for day in days {
-            guard let name = KoreanHolidays.name(on: day) else { continue }
-            if result.last?.name == name { result[result.count - 1].days.append(day) }
-            else { result.append((name, [day])) }
+            guard let name = PublicHolidays.name(on: day) else { continue }
+            if let last = result.last, let previous = last.days.last,
+               Calendar.current.dateComponents([.day], from: previous, to: day).day == 1,
+               name.hasPrefix(last.name) || last.name.hasPrefix(name) {
+                result[result.count - 1] = (name.count < last.name.count ? name : last.name, last.days + [day])
+            } else {
+                result.append((name, [day]))
+            }
         }
         return result
     }

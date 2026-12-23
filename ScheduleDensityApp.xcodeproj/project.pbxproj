@@ -81,6 +81,7 @@
 		3C0A681017A284A979F1A12F /* FeatureStage.swift in Sources */ = {isa = PBXBuildFile; fileRef = F47AB3011646B33DE0042B90 /* FeatureStage.swift */; };
 		3C892AB3EA9C8B5F384E8630 /* TodoWidgetSnapshot.swift in Sources */ = {isa = PBXBuildFile; fileRef = E0F72F9EC4C2F155B4FA16D8 /* TodoWidgetSnapshot.swift */; };
 		3CB0F4C3D9B05BAFF607D3BF /* WeekCopyView.swift in Sources */ = {isa = PBXBuildFile; fileRef = FF4DB29FD6EC49A3983491EB /* WeekCopyView.swift */; };
+		3DD35DE7539C3262C367660F /* LeeoHolidays in Frameworks */ = {isa = PBXBuildFile; productRef = 91F741F0E799FA650695DE32 /* LeeoHolidays */; };
 		3DDA89214D144FEB43B2B2CC /* TaskTimer.swift in Sources */ = {isa = PBXBuildFile; fileRef = D1F4226CA4A29CD539794E24 /* TaskTimer.swift */; };
 		3F50A12CF01A1BF3825A0647 /* InfoPlist.xcstrings in Resources */ = {isa = PBXBuildFile; fileRef = DA1B0D42D7A246B79CB2674E /* InfoPlist.xcstrings */; };
 		41111B02B5AAF903D06ACBC8 /* TodoSplitAdvisor.swift in Sources */ = {isa = PBXBuildFile; fileRef = F8269608274636783CC386E0 /* TodoSplitAdvisor.swift */; };
@@ -121,6 +122,7 @@
 		58CA179BE13638A7FAB030AE /* WeekBlocksFlag.swift in Sources */ = {isa = PBXBuildFile; fileRef = BF7E3A066B0FF5DEA93EE935 /* WeekBlocksFlag.swift */; };
 		5B21D07248C94CD8FDB8A629 /* WeekDensityView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4D4588973A0D03582D8296C3 /* WeekDensityView.swift */; };
 		5BD084E0CFCA79A3B76131DF /* CategoryManagerView.swift in Sources */ = {isa = PBXBuildFile; fileRef = EE8E24BB61AC534A0517FC98 /* CategoryManagerView.swift */; };
+		5C17D5839B994D71D8FC5551 /* LeeoHolidays in Frameworks */ = {isa = PBXBuildFile; productRef = E72AF05CC32DB534DA0E9ECE /* LeeoHolidays */; };
 		5CA7AF639085A47D9F389D75 /* TodoShareIntake.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6EF8BA6154DE9430653A8F56 /* TodoShareIntake.swift */; };
 		5D0DF380879BA7832C3F8934 /* ComebackReminderTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0498F519B4757793B1F098D2 /* ComebackReminderTests.swift */; };
 		5D974B7E5FBD5AC44A35992D /* TimerWidgetSnapshot.swift in Sources */ = {isa = PBXBuildFile; fileRef = A76B9BB4E043E31C8D819351 /* TimerWidgetSnapshot.swift */; };
@@ -141,7 +143,6 @@
 		6C53659D0D178740321370ED /* WeekBlocksSpec.swift in Sources */ = {isa = PBXBuildFile; fileRef = F3A4134AFEB34A46CC6265C7 /* WeekBlocksSpec.swift */; };
 		6C735DD50198CBD25526823D /* UsageAnalytics.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9034F91023F0FAA93436F32D /* UsageAnalytics.swift */; };
 		6D3582BC1068463217CE94C4 /* Localizable.xcstrings in Resources */ = {isa = PBXBuildFile; fileRef = 3C7B6EB50D0B4B7A9324429A /* Localizable.xcstrings */; };
-		6D723FDE474E883CECD290B1 /* KoreanHolidays.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3155F6386B1DA3E37C9BCB06 /* KoreanHolidays.swift */; };
 		6E2D4DB1A37A82C855C96400 /* CloudSchemaProbe.swift in Sources */ = {isa = PBXBuildFile; fileRef = B152BA511813FF0AD6412A7C /* CloudSchemaProbe.swift */; };
 		6F12EBAD65BCDF33209904BC /* FragmentMark.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2A25397A90AF67293DBF60A2 /* FragmentMark.swift */; };
 		7100C2E9407B6C23936F98F9 /* TodoWidgetExtension.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = CCF1AED059EB801B4CC2F8E2 /* TodoWidgetExtension.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
@@ -298,7 +299,6 @@
 		EE6103CD971CCF5B567F08E0 /* ShareTodoView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2835800C474145C1D9D637BB /* ShareTodoView.swift */; };
 		EF1323A6D687C5AF531D3189 /* Corner.swift in Sources */ = {isa = PBXBuildFile; fileRef = D283574BAF62E8D9D56056BA /* Corner.swift */; };
 		EF8901B59FEA51772454910D /* AppLanguage.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3E743CF4EF0B965E613776E5 /* AppLanguage.swift */; };
-		F059C173864FCB1FA3AC251B /* KoreanHolidaysTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = D5497E4CC45887AF9D72D5D0 /* KoreanHolidaysTests.swift */; };
 		F1F5B371D761C4DD54A4FB70 /* Surface.swift in Sources */ = {isa = PBXBuildFile; fileRef = 32C4ADF65E643F662EA3CFA6 /* Surface.swift */; };
 		F2A49ADD4F26DE6CD4F46249 /* MacTodoShareExtension.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = 460A2375246FF0BE428EF422 /* MacTodoShareExtension.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
 		F2CDB380CFFCD21144FDB7EC /* ScheduleAdviceSheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = 362169DF366C12994F2741BC /* ScheduleAdviceSheet.swift */; };
@@ -320,7 +320,6 @@
 		FE352D58B171672C6A3B88B0 /* QAStoreClaimsUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1A2EBA4472E9336CCF4EBEF6 /* QAStoreClaimsUITests.swift */; };
 		FE863F70242622A7D2645EC1 /* AppIcon.icon in Resources */ = {isa = PBXBuildFile; fileRef = 6772C20003A4580E41616F0F /* AppIcon.icon */; };
 		FEC04360BC23FA65C85A607D /* Localizable.xcstrings in Resources */ = {isa = PBXBuildFile; fileRef = FD190E36511B72612020479E /* Localizable.xcstrings */; };
-		FFD321548A282A1124BDAC55 /* KoreanHolidays.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3155F6386B1DA3E37C9BCB06 /* KoreanHolidays.swift */; };
 		FFD364CF5E6FACAC734F8D2A /* MacEntitlement.swift in Sources */ = {isa = PBXBuildFile; fileRef = ED4EC0DFD0BC272357249D7C /* MacEntitlement.swift */; };
 		FFDEF631BCCCA1BB741BFB1A /* AddEventView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B5F27359D56BF2678D1330BE /* AddEventView.swift */; };
 		FFEB76BC32345EC0DF6AF483 /* TodoSplitAdvisor.swift in Sources */ = {isa = PBXBuildFile; fileRef = F8269608274636783CC386E0 /* TodoSplitAdvisor.swift */; };
@@ -463,7 +462,6 @@
 		2E75891511E128F3A3F11B11 /* TodoFocusTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TodoFocusTests.swift; sourceTree = "<group>"; };
 		3009F1B24941B0C00ADE8154 /* SharedScheduleSection.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SharedScheduleSection.swift; sourceTree = "<group>"; };
 		30AB1FA10C16E232C616DA89 /* DayTimelineLayout.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DayTimelineLayout.swift; sourceTree = "<group>"; };
-		3155F6386B1DA3E37C9BCB06 /* KoreanHolidays.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KoreanHolidays.swift; sourceTree = "<group>"; };
 		3215B66DD0A2807FFFC43DED /* SeatBoard.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SeatBoard.swift; sourceTree = "<group>"; };
 		32C4ADF65E643F662EA3CFA6 /* Surface.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Surface.swift; sourceTree = "<group>"; };
 		33A408D723099545035043CD /* GraduationOffer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GraduationOffer.swift; sourceTree = "<group>"; };
@@ -636,7 +634,6 @@
 		D1EFC7D8766C57DAEF2CB283 /* RainbowWidgetSnapshot.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RainbowWidgetSnapshot.swift; sourceTree = "<group>"; };
 		D1F4226CA4A29CD539794E24 /* TaskTimer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TaskTimer.swift; sourceTree = "<group>"; };
 		D283574BAF62E8D9D56056BA /* Corner.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Corner.swift; sourceTree = "<group>"; };
-		D5497E4CC45887AF9D72D5D0 /* KoreanHolidaysTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KoreanHolidaysTests.swift; sourceTree = "<group>"; };
 		D5A142C0D69AD26EDCB2B3CC /* Event.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Event.swift; sourceTree = "<group>"; };
 		D5AF13BA064577118A497C7A /* FoldPanes.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FoldPanes.swift; sourceTree = "<group>"; };
 		D5DD9039B947CF18D06EE58E /* TimerLiveActivity.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TimerLiveActivity.swift; sourceTree = "<group>"; };
@@ -721,6 +718,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				8831639B1F428D5F5A7120AE /* LeeoKit in Frameworks */,
+				5C17D5839B994D71D8FC5551 /* LeeoHolidays in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -729,6 +727,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				C3570B640BED636DC7372662 /* LeeoKit in Frameworks */,
+				3DD35DE7539C3262C367660F /* LeeoHolidays in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -962,7 +961,6 @@
 				06A27FF8D63F1CD3A8F09BD4 /* DataVault.swift */,
 				A1A4BE774EEB0CF81E8C9902 /* DeletionMark.swift */,
 				5162E00B52D9CB5F9422763D /* EventStartReminder.swift */,
-				3155F6386B1DA3E37C9BCB06 /* KoreanHolidays.swift */,
 				131A463F3580A48328A38D54 /* Models.swift */,
 				72FF6C9AC9CD7DEF8671615D /* PlanBlock.swift */,
 				77AE9727717CBBD4ABBB6574 /* PlanBlock+Return.swift */,
@@ -1201,7 +1199,6 @@
 				2D316804853FEFDF78E7B2CC /* CoreLogicTests.swift */,
 				3D7C1BD08EB897B54A581380 /* EntitlementLatchTests.swift */,
 				A041DACD08A8BE2B644691B0 /* EventStartReminderTests.swift */,
-				D5497E4CC45887AF9D72D5D0 /* KoreanHolidaysTests.swift */,
 				48600023683E2F4ADD438C89 /* OpenSeatsTests.swift */,
 				946E603EE42C844D99638C82 /* PricingTierTests.swift */,
 				72E68CB82C63998DF290D445 /* ReturnToTodosTests.swift */,
@@ -1338,6 +1335,7 @@
 			name = ScheduleDensityApp;
 			packageProductDependencies = (
 				3B0B7D594FCCABF21917463C /* LeeoKit */,
+				91F741F0E799FA650695DE32 /* LeeoHolidays */,
 			);
 			productName = ScheduleDensityApp;
 			productReference = 2941CBDEC91A603C6B1B3F52 /* ScheduleDensityApp.app */;
@@ -1400,6 +1398,7 @@
 			name = WeekBlocks;
 			packageProductDependencies = (
 				7B69967F2B36F06A51D417F1 /* LeeoKit */,
+				E72AF05CC32DB534DA0E9ECE /* LeeoHolidays */,
 			);
 			productName = WeekBlocks;
 			productReference = A44F124A3B9E8B213EE4FAC0 /* WeekBlocks.app */;
@@ -1745,7 +1744,6 @@
 				3C0A681017A284A979F1A12F /* FeatureStage.swift in Sources */,
 				2316476A7A179FE56D3D4D11 /* GraduationOffer.swift in Sources */,
 				564161A94C65ECFCEB2A9187 /* IPhoneCompanionView.swift in Sources */,
-				FFD321548A282A1124BDAC55 /* KoreanHolidays.swift in Sources */,
 				4E6FBBF0402004CA36FC1C3C /* LaunchEnvironment.swift in Sources */,
 				A4E384E59093A0AFA547CAB0 /* LongPlanCalendarView.swift in Sources */,
 				FFD364CF5E6FACAC734F8D2A /* MacEntitlement.swift in Sources */,
@@ -1854,7 +1852,6 @@
 				3192A934C4AA9D2A38502E7E /* CoreLogicTests.swift in Sources */,
 				EB93209C20BF97475DA3BCEB /* EntitlementLatchTests.swift in Sources */,
 				77DB0DA936E173E87C7C512D /* EventStartReminderTests.swift in Sources */,
-				F059C173864FCB1FA3AC251B /* KoreanHolidaysTests.swift in Sources */,
 				797125D6E2262ABE00CD8AE0 /* OpenSeatsTests.swift in Sources */,
 				10C47EA18AF8BA18F7D9CE82 /* PricingTierTests.swift in Sources */,
 				CCCDFAC6DE6EBB4B73359CD0 /* ReturnToTodosTests.swift in Sources */,
@@ -1947,7 +1944,6 @@
 				7FD3DE5F775004A1426710E1 /* HangingWorkList.swift in Sources */,
 				5026DBD76AADE916345F26A6 /* IPadScreenshotDemo.swift in Sources */,
 				86E37C9CBFC1BA89B2800156 /* KeyboardDismiss.swift in Sources */,
-				6D723FDE474E883CECD290B1 /* KoreanHolidays.swift in Sources */,
 				2FFB02ED619D5555D94746AF /* LongPlanCalendars.swift in Sources */,
 				60C4121A7DCB81DF4293BBEB /* MacCompanionView.swift in Sources */,
 				328FC97C1960AA48840EF5FA /* MeaningPage.swift in Sources */,
@@ -2789,7 +2785,7 @@
 			repositoryURL = "https://github.com/M1zz/LeeoKit.git";
 			requirement = {
 				kind = upToNextMajorVersion;
-				minimumVersion = 3.96.0;
+				minimumVersion = 3.98.0;
 			};
 		};
 /* End XCRemoteSwiftPackageReference section */
@@ -2805,10 +2801,20 @@
 			package = D5D349C3E464375FE4995E70 /* XCRemoteSwiftPackageReference "LeeoKit" */;
 			productName = LeeoKit;
 		};
+		91F741F0E799FA650695DE32 /* LeeoHolidays */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = D5D349C3E464375FE4995E70 /* XCRemoteSwiftPackageReference "LeeoKit" */;
+			productName = LeeoHolidays;
+		};
 		D56CD32F64B6228D8EAE8F5B /* LeeoKit */ = {
 			isa = XCSwiftPackageProductDependency;
 			package = D5D349C3E464375FE4995E70 /* XCRemoteSwiftPackageReference "LeeoKit" */;
 			productName = LeeoKit;
+		};
+		E72AF05CC32DB534DA0E9ECE /* LeeoHolidays */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = D5D349C3E464375FE4995E70 /* XCRemoteSwiftPackageReference "LeeoKit" */;
+			productName = LeeoHolidays;
 		};
 /* End XCSwiftPackageProductDependency section */
 	};
