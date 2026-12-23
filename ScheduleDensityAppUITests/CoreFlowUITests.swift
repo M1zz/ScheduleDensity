@@ -67,6 +67,11 @@ final class CoreFlowUITests: XCTestCase {
         attachScreenshot("무지개 시트")
         // 4. 설정을 열고 '새로 생긴 것'을 다시 본다.
         settings.tap()
+        // 일정 시작 알림은 요금제와 상관없이 첫 화면에 있다.
+        let reminder = app.descendants(matching: .any).matching(NSPredicate(format: "label BEGINSWITH %@", "일정 시작 알림")).firstMatch
+        for _ in 0..<4 where !reminder.isHittable { app.swipeUp(velocity: .slow) }
+        XCTAssertTrue(reminder.isHittable, "설정에 일정 시작 알림이 없다")
+        attachScreenshot("설정 - 일정 시작 알림")
         let whatsNew = app.buttons["새로 생긴 것"]
         var swipes = 0
         while !whatsNew.isHittable && swipes < 12 {

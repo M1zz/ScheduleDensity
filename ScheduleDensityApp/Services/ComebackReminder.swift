@@ -88,24 +88,30 @@ enum ComebackReminder {
     }
 }
 
-/// 알림을 누르면 무지개를 연다. 앱이 앞에 있으면 미리보기만 배너로 보인다(타이머 알림은 그대로).
+/// 알림을 누르면 미리보기는 무지개를, 일정 시작 알림은 하루를 연다.
+/// 앱이 앞에 있어도 이 둘은 배너로 보인다(타이머 알림은 그대로).
 @MainActor @Observable
 final class ComebackRouter {
     static let shared = ComebackRouter()
     var opensRainbow = false
+    var opensDay = false
 }
 
 final class ComebackReminderDelegate: NSObject, UNUserNotificationCenterDelegate, @unchecked Sendable {
     static let shared = ComebackReminderDelegate()
 
     func userNotificationCenter(_ center: UNUserNotificationCenter, didReceive response: UNNotificationResponse) async {
-        guard response.notification.request.identifier.hasPrefix(ComebackReminder.idPrefix) else { return }
-        await MainActor.run { ComebackRouter.shared.opensRainbow = true }
+        let id = response.notification.request.identifier
+        await MainActor.run {
+            if id.hasPrefix(ComebackReminder.idPrefix) { ComebackRouter.shared.opensRainbow = true }
+            if id.hasPrefix(EventStartReminder.idPrefix) { ComebackRouter.shared.opensDay = true }
+        }
     }
 
     func userNotificationCenter(_ center: UNUserNotificationCenter,
                                 willPresent notification: UNNotification) async -> UNNotificationPresentationOptions {
-        notification.request.identifier.hasPrefix(ComebackReminder.idPrefix) ? [.banner, .sound] : []
+        let id = notification.request.identifier
+        return id.hasPrefix(ComebackReminder.idPrefix) || id.hasPrefix(EventStartReminder.idPrefix) ? [.banner, .sound] : []
     }
 }
 

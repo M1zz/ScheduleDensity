@@ -206,6 +206,23 @@ final class WeekBlocksStore {
         return Set(blocks.filter { Self.matches($0, key: key) }.map(\.title))
     }
 
+    /// 시각을 정해 둔 계획 전부 (→ EventStartReminder). 회사 같은 루틴 안에 넣은 것도 든다.
+    /// 종일 · 시각 미정 · 이미 돌아본 것은 뺀다.
+    @MainActor
+    func timedPlans() -> [EventStartReminder.Plan] {
+        container.map { Self.timedPlans(in: ModelContext($0)) } ?? []
+    }
+
+    @MainActor
+    static func timedPlans(in context: ModelContext) -> [EventStartReminder.Plan] {
+        let blocks = (try? context.fetch(
+            FetchDescriptor<PlanBlock>(predicate: #Predicate { $0.startHour >= 0 && $0.reviewStatusRaw == nil }))) ?? []
+        return blocks.filter { TodoSharing.isVisible($0) && !isStaleCalendarCopy($0) }.compactMap { block in
+            EventStartReminder.startDate(weekStart: block.weekStartDate, day: block.dayRaw, hour: block.startHour)
+                .map { EventStartReminder.Plan(title: block.title, start: $0) }
+        }
+    }
+
     // MARK: - 사람이 놓은 것만 쓴다
 
     /// **사람이 할 일을 타임라인의 한 시각에 끌어 놓았다** — 그 날 그 시각에 계획 블록 하나를 세운다.

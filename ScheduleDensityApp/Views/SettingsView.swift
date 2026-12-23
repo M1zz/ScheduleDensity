@@ -251,8 +251,9 @@ struct SettingsView: View {
                     Text("매일 쓰는 것")
                 }
 
-                // 일요일 저녁, 다음 주 미리 보기 — 무료 (→ Services/ComebackReminder.swift)
+                // 알림 둘, 모두 무료 (→ Services/EventStartReminder.swift · ComebackReminder.swift)
                 Section {
+                    EventStartReminderRow()
                     ComebackReminderRows(title: "일요일 저녁 다음 주 미리 보기")
                 }
 
