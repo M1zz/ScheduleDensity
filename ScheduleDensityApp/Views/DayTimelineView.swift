@@ -37,6 +37,8 @@ struct DayTimeAnalysisView: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     /// 끌고 있는 할 일이 놓일 시각. 시각 칸에 선 하나로 보인다.
     @State private var dropHour: Double?
+    /// 방금 놓은 블록. 잠깐 '되돌리기'가 서고, 그 뒤에는 블록을 눌러 되돌린다.
+    @State private var justPlaced: PersistentIdentifier?
 
     /// 한 시간의 키. 알약과 글씨가 숨 쉴 자리가 있어야 말랑하게 읽힌다 (맥과 같은 값).
     private static let hourHeight: CGFloat = 46
@@ -105,6 +107,7 @@ struct DayTimeAnalysisView: View {
                     nowHour = Self.currentHour()
                 }
             }
+            .overlay(alignment: .bottom) { undoPlacement }
             .navigationTitle(formatDateFull(date))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
@@ -140,9 +143,15 @@ struct DayTimeAnalysisView: View {
                                           inspected = nil
                                           editingEvent = event
                                       }
+                                  },
+                                  onReturnToTodos: subject.returnable.map { id in
+                                      {
+                                          inspected = nil
+                                          returnToTodos(id)
+                                      }
                                   })
                 // 적힌 것이 없으면 낮게, 있으면 반쯤 — 더 길면 끌어 올려 다 읽는다.
-                .presentationDetents(subject.details.isEmpty ? [.height(280), .medium] : [.medium, .large])
+                .presentationDetents(subject.details.isEmpty ? [.height(subject.returnable == nil ? 280 : 340), .medium] : [.medium, .large])
                 .presentationDragIndicator(.visible)
             }
             .sheet(item: $editingEvent, onDismiss: { day = load() }) { event in
@@ -385,9 +394,48 @@ struct DayTimeAnalysisView: View {
     /// 할 일을 그 시각에 놓는다 — 맥과 함께 쓰는 계획 블록 하나가 선다 (→ WeekBlocksStore.placeTodo).
     private func placeTodo(token: String, at hour: Double) {
         dropHour = nil
-        guard WeekBlocksStore.shared.placeTodo(token: token, on: date, at: hour) != nil else { return }
+        guard let block = WeekBlocksStore.shared.placeTodo(token: token, on: date, at: hour) else { return }
         UIImpactFeedbackGenerator(style: .medium).impactOccurred()
-        withAnimation(Self.squish) { day = load() }
+        withAnimation(Self.squish) {
+            day = load()
+            justPlaced = block.persistentModelID
+        }
+    }
+
+    /// 놓은 것을 할 일로 되돌린다. 아래 할 일 줄은 알림을 받고 스스로 다시 선다 (→ TodoRail).
+    private func returnToTodos(_ id: PersistentIdentifier) {
+        let returned = WeekBlocksStore.shared.returnToTodos(id)
+        if returned { UIImpactFeedbackGenerator(style: .light).impactOccurred() }
+        withAnimation(Self.squish) {
+            justPlaced = nil
+            day = load()
+        }
+    }
+
+    /// 놓은 직후 잠깐 서는 '되돌리기'.
+    @ViewBuilder
+    private var undoPlacement: some View {
+        if let id = justPlaced {
+            Button { returnToTodos(id) } label: {
+                Label("되돌리기", systemImage: "arrow.uturn.backward")
+                    .font(.body.weight(.semibold))
+                    .foregroundStyle(Color.primary)
+                    .padding(.horizontal, 18)
+                    .padding(.vertical, 12)
+                    .background(.regularMaterial, in: Capsule())
+                    .overlay(Capsule().strokeBorder(Color.primary.opacity(0.1), lineWidth: 1))
+                    .shadow(color: .black.opacity(0.12), radius: 10, y: 3)
+                    .contentShape(Capsule())
+            }
+            .buttonStyle(.plain)
+            .padding(.bottom, 12)
+            .transition(.opacity)
+            .task(id: id) {
+                try? await Task.sleep(for: .seconds(8))
+                guard !Task.isCancelled else { return }
+                withAnimation(.easeOut(duration: 0.2)) { justPlaced = nil }
+            }
+        }
     }
 
     /// 정시마다 아주 옅은 선, 3시간마다 시각 글씨를 조금 더 또렷하게.
@@ -1088,6 +1136,9 @@ struct DayTimeAnalysisView: View {
         for e in stored { eventsByKey[e.laneKey] = e }
         let todoTitles = Dictionary(todos.map { ($0.dragToken, $0.title) }, uniquingKeysWith: { first, _ in first })
 
+        let returnable = Set(input.blocks.filter { WeekBlocksStore.canReturnToTodos($0, todos: todos) }
+            .map(\.persistentModelID))
+
         return DayContent(segments: result.segments,
                           unplaced: result.unplaced,
                           window: window,
@@ -1101,6 +1152,7 @@ struct DayTimeAnalysisView: View {
                           carried: carried,
                           pickups: pickups,
                           blocksByKey: blocksByKey,
+                          returnable: returnable,
                           routinesByName: routinesByName,
                           eventsByKey: eventsByKey,
                           todoTitles: todoTitles,
@@ -1222,6 +1274,8 @@ struct DayTimeAnalysisView: View {
         var pickups: [Pickup] = []
         /// 눌렀을 때 상세를 꺼내 오는 자리. 블록 id → 블록, 루틴 이름 → 루틴, 일정 레인 키 → 일정.
         var blocksByKey: [String: PlanBlock] = [:]
+        /// 할 일로 되돌려도 잃는 것이 없는 블록들 (→ WeekBlocksStore.canReturnToTodos).
+        var returnable: Set<PersistentIdentifier> = []
         var routinesByName: [String: Routine] = [:]
         var eventsByKey: [String: Event] = [:]
         /// 할 일 토큰 → 제목. 일정에 이어진 할 일을 말할 때.
@@ -1239,6 +1293,7 @@ struct DayTimeAnalysisView: View {
             case .planBlock:
                 if let blk = blocksByKey[DayTimeAnalysisView.blockKey(ofSegment: seg.id)] {
                     subject.details = Self.details(of: blk)
+                    subject.returnable = returnable.contains(blk.persistentModelID) ? blk.persistentModelID : nil
                 }
             case .routine, .quota:
                 if let r = routinesByName[seg.title] { subject.details = Self.details(of: r) }
@@ -1278,6 +1333,7 @@ struct DayTimeAnalysisView: View {
             if let blk = blocksByKey[item.id] {
                 subject.status = blk.reviewStatus
                 subject.details = Self.details(of: blk)
+                subject.returnable = returnable.contains(blk.persistentModelID) ? blk.persistentModelID : nil
             }
             return subject
         }
@@ -1526,6 +1582,8 @@ struct DetailSubject: Identifiable {
     var details: [DetailLine] = []
     /// 이 앱의 무지개 일정이면 — 여기서 고칠 수 있다.
     var event: Event? = nil
+    /// 할 일로 되돌릴 수 있는 계획 블록이면 그 블록.
+    var returnable: PersistentIdentifier? = nil
 }
 
 struct DetailLine: Identifiable {
@@ -1541,6 +1599,8 @@ private struct SegmentDetailCard: View {
     let onStartTimer: (() -> Void)?
     /// 이 앱의 일정일 때만.
     let onEdit: (() -> Void)?
+    /// 할 일에서 온 계획 블록일 때만.
+    let onReturnToTodos: (() -> Void)?
 
     var body: some View {
         ScrollView {
@@ -1619,6 +1679,17 @@ private struct SegmentDetailCard: View {
                     }
                 }
                 .padding(.top, 4)
+
+                // 말이 긴 언어가 많아 타이머 옆이 아니라 제 줄에 선다.
+                if let onReturnToTodos {
+                    Button(action: onReturnToTodos) {
+                        Label("할 일로 되돌리기", systemImage: "arrow.uturn.backward")
+                            .font(.body.weight(.semibold))
+                            .frame(maxWidth: .infinity)
+                            .padding(.vertical, 6)
+                    }
+                    .buttonStyle(.bordered)
+                }
             }
             .padding(20)
             .padding(.top, 8)

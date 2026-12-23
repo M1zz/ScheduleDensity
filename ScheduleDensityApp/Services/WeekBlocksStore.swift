@@ -224,7 +224,7 @@ final class WeekBlocksStore {
     ///
     /// 아래 '쓰지 않는다'가 막은 것은 앱이 마감을 보고 **스스로** 약속을 적는 일이다.
     /// 이것은 사람이 손으로 시각을 고른 약속이라 맥에서 끌어 놓는 것과 같다 (→ 맥 ContentView.placePlan).
-    /// 새로 만들기만 하고, 제목으로 찾아 고치거나 지우지 않는다.
+    /// 새로 만들기만 한다. 지우는 길은 사람이 그 블록을 짚었을 때뿐이다 (→ returnToTodos).
     @MainActor
     @discardableResult
     func placeTodo(token: String, on date: Date, at hour: Double) -> PlanBlock? {
@@ -247,6 +247,43 @@ final class WeekBlocksStore {
         try? context.save()
         NotificationCenter.default.post(name: .weekBlocksPlanDidChange, object: nil)
         return block
+    }
+
+    /// 이 블록을 할 일로 되돌려도 잃는 것이 없는가.
+    ///
+    /// 되돌리기는 블록을 지우는 일이다. 돌아갈 할 일이 목록에 남아 있고, 블록에 따로 적은 것
+    /// (성공 기준 · 메모 · 회고 · 잰 시간)이 없을 때만 된다. 캘린더에서 온 것은 캘린더가 주인이다.
+    static func canReturnToTodos(_ block: PlanBlock, todos: [BacklogItem]) -> Bool {
+        let written = [block.successCriteria, block.deliverable, block.nextAction, block.reviewNote]
+            .contains { !($0 ?? "").trimmingCharacters(in: .whitespacesAndNewlines).isEmpty }
+        guard !written, block.calendarEventID == nil, block.reviewStatusRaw == nil, block.actualMinutes == nil
+        else { return false }
+        // 단계를 올린 블록은 "할 일 · 단계" 꼴이다. 앞머리가 할 일의 이름이다 (맥 returnToBacklog 와 같은 규칙).
+        let root = block.title.components(separatedBy: " · ").first ?? block.title
+        return todos.contains { !$0.isCompleted && ($0.title == block.title || $0.title == root) }
+    }
+
+    /// **타임라인에 놓은 것을 할 일로 되돌린다.** 제목이 아니라 사람이 짚은 그 블록 하나만 지운다.
+    @MainActor
+    @discardableResult
+    func returnToTodos(_ id: PersistentIdentifier) -> Bool {
+        guard let context = container?.mainContext, Self.returnToTodos(id, in: context) else { return false }
+        NotificationCenter.default.post(name: .weekBlocksPlanDidChange, object: nil)
+        return true
+    }
+
+    static func returnToTodos(_ id: PersistentIdentifier, in context: ModelContext) -> Bool {
+        let blocks = (try? context.fetch(FetchDescriptor<PlanBlock>())) ?? []
+        let todos = (try? context.fetch(FetchDescriptor<BacklogItem>())) ?? []
+        // 카드를 띄워 둔 사이 맥에서 무언가 적었을 수 있어, 지우기 직전에 한 번 더 본다.
+        guard let block = blocks.first(where: { $0.persistentModelID == id }),
+              canReturnToTodos(block, todos: todos) else { return false }
+        context.delete(block)
+        do { try context.save() } catch {
+            context.rollback()
+            return false
+        }
+        return true
     }
 
     // MARK: - 쓰지 않는다

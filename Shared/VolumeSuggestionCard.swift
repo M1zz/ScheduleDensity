@@ -78,6 +78,8 @@ struct VolumeBlocksView: View {
     var accent: Color = .accentColor
     var taken: Color = Color.secondary.opacity(0.35)
 
+    @Environment(\.colorScheme) private var colorScheme
+
     private var cells: Int { Int(VolumePlanner.dayCapacity) }
 
     private var days: [Date] {
@@ -90,17 +92,54 @@ struct VolumeBlocksView: View {
 
     var body: some View {
         let planned = Set(plan.days)
-        HStack(alignment: .bottom, spacing: 4) {
-            ForEach(days, id: \.self) { day in
-                column(day, isPlanned: planned.contains(day))
-                    .frame(maxWidth: .infinity)
+        let holidays = self.holidays
+        VStack(alignment: .leading, spacing: 8) {
+            HStack(alignment: .bottom, spacing: 4) {
+                ForEach(days, id: \.self) { day in
+                    column(day, isPlanned: planned.contains(day),
+                           isRest: Calendar.current.isDateInWeekend(day) || holidays.contains { $0.days.contains(day) })
+                        .frame(maxWidth: .infinity)
+                }
+            }
+            // 빨간 날이 왜 빨간지. 칸이 좁아 이름은 그림 아래 한 줄로 적는다.
+            if !holidays.isEmpty {
+                Text(verbatim: holidayLine(holidays))
+                    .font(.body)
+                    .foregroundStyle(restInk)
+                    .fixedSize(horizontal: false, vertical: true)
             }
         }
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel(Text(VolumeSuggestionText.when(plan)))
+        .accessibilityLabel(Text(verbatim: [VolumeSuggestionText.when(plan), holidayLine(holidays)]
+            .filter { !$0.isEmpty }.joined(separator: ", ")))
     }
 
-    private func column(_ day: Date, isPlanned: Bool) -> some View {
+    /// 보이는 날들 가운데 공휴일. 설날처럼 이어지는 같은 이름은 하나로 묶는다.
+    private var holidays: [(name: String, days: [Date])] {
+        var result: [(name: String, days: [Date])] = []
+        for day in days {
+            guard let name = KoreanHolidays.name(on: day) else { continue }
+            if result.last?.name == name { result[result.count - 1].days.append(day) }
+            else { result.append((name, [day])) }
+        }
+        return result
+    }
+
+    private func holidayLine(_ holidays: [(name: String, days: [Date])]) -> String {
+        let style = Date.FormatStyle.dateTime.month(.defaultDigits).day()
+        return holidays.map { holiday in
+            let ends = [holiday.days.first, holiday.days.count > 1 ? holiday.days.last : nil].compactMap { $0?.formatted(style) }
+            return ends.joined(separator: "–") + " " + holiday.name
+        }
+        .joined(separator: " · ")
+    }
+
+    /// 쉬는 날의 빨강. 시스템 빨강은 글자로 쓰기에 대비가 모자라 한 단 진하게 (→ 무지개 날짜 칸과 같은 값).
+    private var restInk: Color {
+        colorScheme == .dark ? Color(red: 1.0, green: 0.45, blue: 0.42) : Color(red: 0.75, green: 0.1, blue: 0.08)
+    }
+
+    private func column(_ day: Date, isPlanned: Bool, isRest: Bool) -> some View {
         // 칸 단위로 반올림해 그린다 — 블록이라 반 칸은 없다. 제안은 언제나 보이게 맨 위로 올린다.
         let usedCells = min(cells, Int(used(day).rounded()))
         let mine = isPlanned ? max(1, Int(plan.hoursPerDay.rounded())) : 0
@@ -112,12 +151,17 @@ struct VolumeBlocksView: View {
                     .fill(fill(i, usedCells: usedCells, mineStart: mineStart, mine: mine))
                     .frame(height: 9)
             }
-            Text(day.formatted(.dateTime.weekday(.narrow)))
-                .font(.body.weight(isToday ? .bold : .regular))
-                .foregroundStyle(isPlanned ? accent : .secondary)
-                .lineLimit(1)
-                .minimumScaleFactor(0.6)
-                .padding(.top, 4)
+            VStack(spacing: 0) {
+                Text(day.formatted(.dateTime.weekday(.narrow)))
+                    .foregroundStyle(isRest ? restInk : isPlanned ? accent : .secondary)
+                Text(verbatim: Calendar.current.component(.day, from: day).formatted())
+                    .monospacedDigit()
+                    .foregroundStyle(isRest ? restInk : isPlanned ? accent : .primary)
+            }
+            .font(.body.weight(isToday || isPlanned ? .bold : .regular))
+            .lineLimit(1)
+            .minimumScaleFactor(0.6)
+            .padding(.top, 4)
         }
     }
 
