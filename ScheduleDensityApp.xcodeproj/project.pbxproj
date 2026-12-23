@@ -125,6 +125,7 @@
 		5C17D5839B994D71D8FC5551 /* LeeoHolidays in Frameworks */ = {isa = PBXBuildFile; productRef = E72AF05CC32DB534DA0E9ECE /* LeeoHolidays */; };
 		5CA7AF639085A47D9F389D75 /* TodoShareIntake.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6EF8BA6154DE9430653A8F56 /* TodoShareIntake.swift */; };
 		5D0DF380879BA7832C3F8934 /* ComebackReminderTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0498F519B4757793B1F098D2 /* ComebackReminderTests.swift */; };
+		5D63D63C202BBE3712AF7122 /* MyPlanView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 844808688153CD8A28567D43 /* MyPlanView.swift */; };
 		5D974B7E5FBD5AC44A35992D /* TimerWidgetSnapshot.swift in Sources */ = {isa = PBXBuildFile; fileRef = A76B9BB4E043E31C8D819351 /* TimerWidgetSnapshot.swift */; };
 		5FEC567E03FF858D81E7EE6D /* TimerWidget.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0CFC92E1EC2EDB41AF3C0551 /* TimerWidget.swift */; };
 		6074452A987673BB86C0113C /* ScheduleViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8BD6C1CBF9A87B23F80F9269 /* ScheduleViewModel.swift */; };
@@ -173,6 +174,7 @@
 		88ECA4C0CCD0A67728AFB059 /* AppIcon.icon in Resources */ = {isa = PBXBuildFile; fileRef = E7C1EEAFEB12C98925176BBE /* AppIcon.icon */; };
 		89120574BD350F6F1D87BDCC /* DensityIntents.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1F098D64402B806BD63E76A2 /* DensityIntents.swift */; };
 		894FD8EA0C67CCA2A52AAF35 /* TodoShareIntake.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4A755B21E844B03EB7D07C79 /* TodoShareIntake.swift */; };
+		8AED0A6036BDF0324F7DAB1D /* MyPlanView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 844808688153CD8A28567D43 /* MyPlanView.swift */; };
 		8B83E1F95AD6A98D3F1CCF5C /* DayTimelineView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8C47F24DFAAB24463CEF320A /* DayTimelineView.swift */; };
 		8C481777010B7DB840761A77 /* DensityChartView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 487173E8267E76CC3E7ECAB7 /* DensityChartView.swift */; };
 		8C6CD4ED6D469E5163F37ADA /* AllDaySpans.swift in Sources */ = {isa = PBXBuildFile; fileRef = 425D6CC2500025C3B24DA40D /* AllDaySpans.swift */; };
@@ -551,6 +553,7 @@
 		8108248B735AB774568D1C44 /* ArabicLocale.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ArabicLocale.swift; sourceTree = "<group>"; };
 		82AA5977A04ACF9EED7C7BCA /* ProEntitlement.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ProEntitlement.swift; sourceTree = "<group>"; };
 		83C0D6AA7C0C4872C883DA44 /* ScheduleDensityApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ScheduleDensityApp.swift; sourceTree = "<group>"; };
+		844808688153CD8A28567D43 /* MyPlanView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MyPlanView.swift; sourceTree = "<group>"; };
 		858E4758B03396C312CD7CE0 /* CalendarImport.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CalendarImport.swift; sourceTree = "<group>"; };
 		8654F872D9B538B84E2953B0 /* RainbowLane.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RainbowLane.swift; sourceTree = "<group>"; };
 		88CFB5D8A2281DBA1DBC8ABB /* TodoDetailView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TodoDetailView.swift; sourceTree = "<group>"; };
@@ -962,6 +965,7 @@
 				A1A4BE774EEB0CF81E8C9902 /* DeletionMark.swift */,
 				5162E00B52D9CB5F9422763D /* EventStartReminder.swift */,
 				131A463F3580A48328A38D54 /* Models.swift */,
+				844808688153CD8A28567D43 /* MyPlanView.swift */,
 				72FF6C9AC9CD7DEF8671615D /* PlanBlock.swift */,
 				77AE9727717CBBD4ABBB6574 /* PlanBlock+Return.swift */,
 				A5F9A6B98DF3C76F86DDA731 /* ProMark.swift */,
@@ -1749,6 +1753,7 @@
 				FFD364CF5E6FACAC734F8D2A /* MacEntitlement.swift in Sources */,
 				68B971B45D87BA2F2B3AFFB4 /* Models.swift in Sources */,
 				A30D5AF5C99F86D76B87BE35 /* Motion.swift in Sources */,
+				5D63D63C202BBE3712AF7122 /* MyPlanView.swift in Sources */,
 				DAEDF60366C3BC67B302BFF5 /* OfferCode.swift in Sources */,
 				33D6ACC9BD68190735A80AA7 /* OnboardingView.swift in Sources */,
 				90A2B07671FB0F3E665B7588 /* OverlapRule.swift in Sources */,
@@ -1948,6 +1953,7 @@
 				60C4121A7DCB81DF4293BBEB /* MacCompanionView.swift in Sources */,
 				328FC97C1960AA48840EF5FA /* MeaningPage.swift in Sources */,
 				967C42F8C2616BA03922BF91 /* Models.swift in Sources */,
+				8AED0A6036BDF0324F7DAB1D /* MyPlanView.swift in Sources */,
 				E5CE20E6D3E50317602C1B43 /* OpenSeatsRainbowView.swift in Sources */,
 				C7245A2729B900B1AA6B248F /* PaywallShowcase.swift in Sources */,
 				311CA0F21D2F2B2823AE65BC /* PaywallView.swift in Sources */,

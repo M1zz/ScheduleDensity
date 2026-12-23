@@ -88,6 +88,34 @@ struct SettingsView: View {
 
     // MARK: - 내 버전 (설정 맨 위)
 
+    private var planRow: some View {
+        HStack(spacing: 12) {
+            Image(systemName: purchases.tier > .free ? "checkmark.seal.fill" : "lock.fill")
+                .font(.title3)
+                .foregroundStyle(purchases.tier > .free ? Color.green : Color.secondary)
+                .frame(width: 24)
+            VStack(alignment: .leading, spacing: 4) {
+                Text(entitlementTitle)
+                    .font(.headline)
+                    .foregroundColor(.primary)
+                Text(entitlementNote)
+                    .font(.body)
+                    .foregroundColor(.secondary)
+            }
+            Spacer()
+        }
+        .padding(.vertical, 4)
+        .accessibilityElement(children: .combine)
+    }
+
+    /// 내 요금제: 회원 카드와 이 칸에서 열린 것 (→ Shared/MyPlanView.swift).
+    private var myPlan: some View {
+        MyPlanView(appName: ScheduleDensityAppSpec.displayName,
+                   planName: purchases.tier == .plus ? "Plus" : "Pro",
+                   summary: entitlementNote,
+                   items: purchases.tier.planItems)
+    }
+
     /// 무료인가 열려 있는가. 한 단어로 먼저 답한다.
     ///
     /// ⚠️ **모를 때는 단정하지 않는다.** 영수증을 아직 못 읽었는데 '무료 버전'이라고 적으면,
@@ -163,23 +191,12 @@ struct SettingsView: View {
                 //    "나는 지금 무료인가, 열려 있는가"인데, 전에는 이 답이 설정 바닥에
                 //    있어서 끝까지 내려가야 알 수 있었다.
                 Section {
-                    HStack(spacing: 12) {
-                        Image(systemName: purchases.tier > .free ? "checkmark.seal.fill" : "lock.fill")
-                            .font(.title3)
-                            .foregroundStyle(purchases.tier > .free ? Color.green : Color.secondary)
-                            .frame(width: 24)
-                        VStack(alignment: .leading, spacing: 4) {
-                            Text(entitlementTitle)
-                                .font(.headline)
-                                .foregroundColor(.primary)
-                            Text(entitlementNote)
-                                .font(.caption)
-                                .foregroundColor(.secondary)
-                        }
-                        Spacer()
+                    // 산 사람은 눌러서 회원 카드와 열려 있는 것들을 본다. 무료는 바로 아래 줄이 요금제로 간다.
+                    if purchases.tier > .free {
+                        NavigationLink { myPlan } label: { planRow }
+                    } else {
+                        planRow
                     }
-                    .padding(.vertical, 4)
-                    .accessibilityElement(children: .combine)
 
                     if purchases.tier < .pro {
                         // 설정의 다른 줄처럼 화면으로 넘어간다(시트가 아니다).
@@ -208,9 +225,6 @@ struct SettingsView: View {
                         Button("구독 관리") { managingSubscription = true }
                         Button(LeeoLadderText.switchToLifetimeEntry) { showingGraduation = true }
                     }
-
-                    // 내 회원 카드 — 요금제 · 응원 중 높은 쪽의 등급. 등급이 있을 때만 선다.
-                    LeeoMemberCardRow<ScheduleDensityAppSpec>()
 
                     // 응원 — 낸 사람에게는 후원자 배지가 선다. 팁 상품이 와야 줄이 선다.
                     if let tipJar = purchases.store.tipJar {
@@ -1756,5 +1770,21 @@ private struct GiftRow: View {
                                                          initialCategory: .purchase)
             }
         }
+    }
+}
+
+// MARK: - 이 칸에서 열린 것 (→ MyPlanView)
+
+extension ProTier {
+    /// 새로 열린 것부터, 아래 칸에서 열린 것까지.
+    var planItems: [PlanItem] {
+        var items = ProTier.allCases.reversed().filter { $0 <= self }
+            .flatMap(ProFeature.opened(by:))
+            .map { PlanItem(icon: $0.systemImage, title: Text($0.title), note: Text($0.note)) }
+        if self == .pro {
+            items.append(PlanItem(icon: "laptopcomputer", title: Text("맥 '무지개 공방' Pro"),
+                                  note: Text("산 칸은 맥 '무지개 공방'에서도 그대로 열립니다.")))
+        }
+        return items
     }
 }

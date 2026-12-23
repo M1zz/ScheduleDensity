@@ -552,18 +552,15 @@ struct SettingsView: View {
     /// 살 수 있을 때만 사고·되찾는 단추가 붙는다 — 살 수도 없는 것의 단추는 고장으로 읽힌다.
     private var purchaseSection: some View {
         Section {
-            HStack {
-                Image(systemName: !purchases.isKnown ? "hourglass"
-                                  : (isPaid ? "checkmark.seal.fill" : "leaf"))
-                    .foregroundStyle(isPaid ? (Color(hex: Rainbow.indigo) ?? .indigo)
-                                            : (Color(hex: Rainbow.green) ?? .green))
-                Text("요금제")
-                Spacer()
-                // 아직 애플에게 답을 못 받았으면 '무료'라고 단정하지 않는다 —
-                // 산 사람이 첫 실행에서 무료라고 읽으면 그건 거짓말이다.
-                Text(tierName)
-                    .foregroundStyle(isPaid ? .primary : .secondary)
-                    .fontWeight(isPaid ? .semibold : .regular)
+            // 산 사람은 눌러서 회원 카드와 열려 있는 것들을 본다 (→ Shared/MyPlanView.swift).
+            if isPaid {
+                NavigationLink {
+                    MyPlanView(appName: WeekBlocksSpec.displayName, planName: isPro ? "Pro" : "Plus",
+                               summary: tierNote,
+                               items: isPro ? PlanItem.pro.dropFirst() + PlanItem.plus : PlanItem.plus)
+                } label: { planRow }
+            } else {
+                planRow
             }
 
             // 동기화는 값을 받지 않는다고 **적어 둔다.** 한때 이걸 팔려 했던 앱이라,
@@ -595,9 +592,6 @@ struct SettingsView: View {
                     Label(LeeoLadderText.switchToLifetimeEntry, systemImage: "graduationcap")
                 }
             }
-
-            // 내 회원 카드 — 요금제 · 응원 중 높은 쪽의 등급. 등급이 있을 때만 선다.
-            LeeoMemberCardRow<WeekBlocksSpec>()
 
             // 개발자 응원하기(팁). 상품이 와야 선다 (→ TipRow).
             if let tipJar = purchases.store.tipJar {
@@ -681,6 +675,22 @@ struct SettingsView: View {
             Text("끄면 이 기기에서는 아무것도 나가지 않습니다. 이미 보낸 기록의 삭제를 원하시면 개발자에게 알려 주세요.")
                 .font(.caption)
                 .foregroundStyle(.secondary)
+        }
+    }
+
+    private var planRow: some View {
+        HStack {
+            Image(systemName: !purchases.isKnown ? "hourglass"
+                              : (isPaid ? "checkmark.seal.fill" : "leaf"))
+                .foregroundStyle(isPaid ? (Color(hex: Rainbow.indigo) ?? .indigo)
+                                        : (Color(hex: Rainbow.green) ?? .green))
+            Text("요금제")
+            Spacer()
+            // 아직 애플에게 답을 못 받았으면 '무료'라고 단정하지 않는다 —
+            // 산 사람이 첫 실행에서 무료라고 읽으면 그건 거짓말이다.
+            Text(tierName)
+                .foregroundStyle(isPaid ? .primary : .secondary)
+                .fontWeight(isPaid ? .semibold : .regular)
         }
     }
 

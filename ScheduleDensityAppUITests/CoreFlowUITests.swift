@@ -107,6 +107,25 @@ final class CoreFlowUITests: XCTestCase {
         XCTAssertTrue(row.waitForNonExistence(timeout: 5), "시험이 적은 줄을 지웠다")
     }
 
+    /// 설정 맨 위의 요금제 줄을 누르면 회원 카드와 그 칸에서 열린 것들이 나온다 (개발 빌드는 늘 Pro 다).
+    func testPlanRowOpensMemberCardAndFeatures() throws {
+        let rainbow = app.navigationBars.buttons["무지개"]
+        XCTAssertTrue(rainbow.waitForExistence(timeout: 15))
+        rainbow.tap()
+        XCTAssertTrue(settingsButton.waitForExistence(timeout: 10))
+        settingsButton.tap()
+        let plan = app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", "무지개 Pro")).firstMatch
+        XCTAssertTrue(plan.waitForExistence(timeout: 5), "설정에 요금제 줄이 없다")
+        plan.tap()
+        let card = app.descendants(matching: .any).matching(NSPredicate(format: "label CONTAINS %@", "골드, Pro")).firstMatch
+        XCTAssertTrue(card.waitForExistence(timeout: 5), "회원 카드가 없다")
+        for name in ["홈·잠금 화면 위젯", "회수 장부 전체 기간"] {
+            XCTAssertTrue(app.staticTexts.matching(NSPredicate(format: "label CONTAINS %@", name)).firstMatch.exists,
+                          "열린 기능에 '\(name)'이 없다")
+        }
+        attachScreenshot("내 요금제")
+    }
+
     /// 상세의 별표 하나로 목록이 갈린다 — '중요한 일' 칸이 서고, 날을 정하라고 권한다. 떼면 예전 목록이다.
     func testStarRaisesTodoAndUnstarRestores() throws {
         let add = app.navigationBars.buttons["할 일 추가"]
