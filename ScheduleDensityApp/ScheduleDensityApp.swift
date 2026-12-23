@@ -176,7 +176,7 @@ struct ScheduleDensityApp: App {
         ComebackReminder.container = events
         UNUserNotificationCenter.current().delegate = ComebackReminderDelegate.shared
         // 계획이 바뀌면 일정 시작 알림을 다시 건다 (→ Services/EventStartReminder.swift).
-        EventStartReminder.start()
+        EventStartReminder.start(changes: .weekBlocksPlanDidChange) { WeekBlocksStore.shared.timedPlans() }
         todoContainer = Self.openTodoContainer()
         // 할 일도 Siri · Spotlight 가 같은 저장소를 읽게 한다
         let todos = todoContainer

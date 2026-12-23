@@ -53,6 +53,7 @@ enum ProFeature: String, CaseIterable, Identifiable {
     case scheduleShare
     case statistics
     case ledger
+    case importance
 
     var id: String { rawValue }
 
@@ -68,7 +69,7 @@ enum ProFeature: String, CaseIterable, Identifiable {
     var tier: ProTier {
         switch self {
         case .statistics, .ledger:                    .plus
-        case .widget, .calendarImport, .scheduleShare: .pro
+        case .widget, .calendarImport, .scheduleShare, .importance: .pro
         }
     }
 
@@ -82,6 +83,7 @@ enum ProFeature: String, CaseIterable, Identifiable {
         case .scheduleShare:  return String(localized: "일정 공유")
         case .statistics:     return String(localized: "일정 통계")
         case .ledger:         return String(localized: "회수 장부 전체 기간")
+        case .importance:     return String(localized: "중요한 일 먼저")
         }
     }
 
@@ -92,6 +94,7 @@ enum ProFeature: String, CaseIterable, Identifiable {
         case .scheduleShare:  return String(localized: "내 일정을 읽기 전용으로 나눠 봅니다.")
         case .statistics:     return String(localized: "쌓인 일정을 통째로 들여다봅니다.")
         case .ledger:         return String(localized: "2주보다 앞선 주도 끝까지 거슬러 봅니다.")
+        case .importance:     return String(localized: "별표 하나로 급하고 중요한 일이 맨 위에 섭니다.")
         }
     }
 
@@ -102,6 +105,7 @@ enum ProFeature: String, CaseIterable, Identifiable {
         case .scheduleShare:  return "person.2"
         case .statistics:     return "chart.bar.xaxis"
         case .ledger:         return "book.closed"
+        case .importance:     return "star"
         }
     }
 }

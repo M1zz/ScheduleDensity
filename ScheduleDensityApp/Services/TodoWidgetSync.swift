@@ -63,6 +63,9 @@ enum TodoWidgetSync {
                 let rRank = rank(item: rhs.element.0, isCarryover: rhs.element.1,
                                  assignedToday: assignedToday, tree: tree)
                 if lRank != rRank { return lRank < rRank }
+                // 급하기가 같으면 별표가 먼저다 (→ BacklogItem+Importance.swift).
+                let (lStar, rStar) = (lhs.element.0.isImportant, rhs.element.0.isImportant)
+                if lStar != rStar { return lStar }
                 return lhs.offset < rhs.offset
             }
             .map(\.element)

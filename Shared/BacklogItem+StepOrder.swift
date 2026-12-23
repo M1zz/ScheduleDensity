@@ -65,17 +65,17 @@ extension BacklogItem {
     /// 단계가 없는 줄에서는 아무 뜻이 없다 — 읽으면 언제나 `.sequential`이다.
     var stepOrder: StepOrder {
         get {
-            guard let raw = labelRaw, raw.hasPrefix(Self.orderPrefix) else { return .sequential }
+            guard let raw = plainLabel, raw.hasPrefix(Self.orderPrefix) else { return .sequential }
             return StepOrder(rawValue: String(raw.dropFirst(Self.orderPrefix.count))) ?? .sequential
         }
         set {
             guard newValue != .sequential else {
                 // 기본값으로 되돌릴 때만 자리를 비운다. 내가 쓴 값이 아니면 건드리지 않는다 —
                 // 잎이었다가 단계를 얻어 묶음이 된 줄에는 옛 `pick:` 답이 남아 있을 수 있다.
-                if let raw = labelRaw, raw.hasPrefix(Self.orderPrefix) { labelRaw = nil }
+                if let raw = plainLabel, raw.hasPrefix(Self.orderPrefix) { plainLabel = nil }
                 return
             }
-            labelRaw = Self.orderPrefix + newValue.rawValue
+            plainLabel = Self.orderPrefix + newValue.rawValue
         }
     }
 }

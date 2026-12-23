@@ -38,6 +38,7 @@ extension ProFeature {
         case .scheduleShare:  ShareArt()
         case .statistics:     StatisticsArt()
         case .ledger:         LedgerArt()
+        case .importance:     ImportanceArt()
         }
     }
 }
@@ -213,6 +214,28 @@ private struct ShareArt: View {
                             .frame(width: 20, height: 20)
                             .background(spectrum[i == 0 ? 3 : 4], in: Circle())
                     }
+                }
+            }
+        }
+    }
+}
+
+/// 중요한 일 먼저: 별표 붙은 줄이 맨 위에, 나머지는 옅게 아래로.
+private struct ImportanceArt: View {
+    var body: some View {
+        ArtCard(width: 240) {
+            VStack(alignment: .leading, spacing: 14) {
+                ForEach(0..<4, id: \.self) { i in
+                    HStack(spacing: 12) {
+                        Image(systemName: i < 2 ? "star.fill" : "circle")
+                            .font(.title3)
+                            .foregroundStyle(i < 2 ? Color.orange : .secondary)
+                            .frame(width: 26)
+                        Capsule()
+                            .fill(spectrum[(i * 2) % spectrum.count])
+                            .frame(width: [150, 110, 130, 80][i], height: 10)
+                    }
+                    .opacity(i < 2 ? 1 : 0.4)
                 }
             }
         }

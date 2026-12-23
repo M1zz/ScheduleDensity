@@ -215,12 +215,7 @@ final class WeekBlocksStore {
 
     @MainActor
     static func timedPlans(in context: ModelContext) -> [EventStartReminder.Plan] {
-        let blocks = (try? context.fetch(
-            FetchDescriptor<PlanBlock>(predicate: #Predicate { $0.startHour >= 0 && $0.reviewStatusRaw == nil }))) ?? []
-        return blocks.filter { TodoSharing.isVisible($0) && !isStaleCalendarCopy($0) }.compactMap { block in
-            EventStartReminder.startDate(weekStart: block.weekStartDate, day: block.dayRaw, hour: block.startHour)
-                .map { EventStartReminder.Plan(title: block.title, start: $0) }
-        }
+        EventStartReminder.plans(in: context, skipping: isStaleCalendarCopy)
     }
 
     // MARK: - 사람이 놓은 것만 쓴다

@@ -58,6 +58,7 @@ struct TodoDetailView: View {
     /// 이름·소요시간·기간·분류를 정하는 시트. 카드를 눌러야 열린다 —
     /// 한 번 정하고 나면 일하는 내내 볼 것이 아니라서 화면에 깔아 두지 않는다.
     @State private var showingSettings = false
+    @State private var showingImportancePaywall = false
     /// 쪼개기 도우미 — 목록에 펼쳐 두지 않고 눌러서 연다.
     @State private var showingSplitHelper = false
     /// 맥 '무지개 공방' 소개를 밀어 넣는 중인가 (→ MacCompanionView.swift).
@@ -180,7 +181,24 @@ struct TodoDetailView: View {
         .navigationDestination(item: $pushedStep) { step in
             TodoDetailView(root: step)
         }
+        .paywall(for: .importance, isPresented: $showingImportancePaywall)
         .toolbar {
+            // 별표는 할 일 전체에 붙는다. 쪼갠 단계의 상세에는 없다 (→ BacklogItem+Importance.swift).
+            if root.parentToken == nil {
+                ToolbarItem(placement: .topBarTrailing) {
+                    Button {
+                        guard root.isImportant || PurchaseManager.shared.allows(.importance) else {
+                            showingImportancePaywall = true
+                            return
+                        }
+                        root.isImportant.toggle()
+                        save()
+                    } label: {
+                        Image(systemName: root.isImportant ? "star.fill" : "star")
+                    }
+                    .accessibilityLabel(root.isImportant ? "중요 표시 거두기" : "중요로 표시")
+                }
+            }
             ToolbarItem(placement: .topBarTrailing) {
                 Button {
                     inputFocused = true

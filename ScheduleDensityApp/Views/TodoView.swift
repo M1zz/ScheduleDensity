@@ -87,6 +87,10 @@ struct TodoView: View {
     @AppStorage(LeeoPreview.key("design.new")) private var newDesign = false
     /// 할 일마다 놓아 둔 날 (→ TodoEventBridge.placedDaysByToken). '오늘 놓아 둔 일'이 여기서 나온다.
     @State private var placedDays: [String: [Date]] = [:]
+    /// 별표가 있을 때 접어 두는 칸('나머지')을 펼쳤는가 (→ TodoFocus).
+    @AppStorage("todo.showsFolded") private var showsFolded = false
+    /// 별표는 Pro 기능이다. 처음 붙이려 할 때 페이월이 선다.
+    @State private var showingImportancePaywall = false
     /// 오늘 남은 빈 시간. 무지개 쪽 셈을 읽어 온다.
     @State private var todaySlack: Double?
     /// '날 정하기'로 열 일.
@@ -200,6 +204,7 @@ struct TodoView: View {
             // 세그먼트를 바 아래로 내리면서 제목도 인라인으로 바꾼다.
             // 큰 제목을 그대로 두면 세그먼트 뒤에 깔려 위쪽에 빈 띠만 남는다.
             .navigationBarTitleDisplayMode(.inline)
+            .paywall(for: .importance, isPresented: $showingImportancePaywall)
             .sheet(item: $deadlinePickerItem) { item in
                 deadlinePickerSheet(for: item)
             }
@@ -485,7 +490,11 @@ struct TodoView: View {
         //
         // (지난 주에 밀린 일도 같은 이유로 안 가른다 — 주차는 앱이 알아서 이번 주로
         //  끌어오고(→ pullForwardOverdueWeeks), 밀렸다는 사실은 날짜가 말한다.)
-        let (allErrands, allMarked, allItems) = splitErrands(carryover + open, tree: tree)
+        //
+        // 별표를 붙인 일이 있으면 그것이 위로 올라가고, 안 중요하고 안 급한 줄은 아래로 접힌다.
+        // 별표가 하나도 없으면 `rest`가 전부라 아래는 그대로다 (→ TodoFocus).
+        let focus = tree.focus(carryover + open) { periods[$0.dragToken]?.end }
+        let (allErrands, allMarked, allItems) = splitErrands(focus.rest, tree: tree)
         let errands = urgentFirst(allErrands, tree: tree)
         // 안 쪼갠 일 + 쪼갠 일 안의 '바로' 단계.
         let marked = urgentFirst(allMarked + markedPicks(carryover + open, tree: tree), tree: tree)
@@ -495,6 +504,9 @@ struct TodoView: View {
         return ScrollViewReader { proxy in
         List {
             rainbowPendingSection
+
+            focusSection("지금 할 일", items: focus.now, tree: tree)
+            focusSection("중요한 일", items: focus.important, tree: tree)
 
             Section {
                 // 1. 번개 안내. 화면을 덮는 대신 목록의 줄 하나로 선다 —
@@ -573,24 +585,14 @@ struct TodoView: View {
                 }
 
                 // 5. 시간을 잡은 일 — 바탕색 그대로.
-                ForEach(items) { item in
-                    TodoRow(item: item,
-                            tree: tree,
-                            category: category(of: item),
-                            project: project(of: item),
-                            when: when(item),
-                            deadline: periods[item.dragToken]?.end,
-                            onAdvance: advance)
-                        // 앱이 조각으로 본 줄도 같은 연두다. 사용자가 표시한 것과 뜻이 같고
-                        // (그냥 집으면 된다), 다른 색을 하나 더 두면 색이 말을 시작한다.
-                        .listRowBackground(isFragment(item, tree: tree) ? Self.markedTint : nil)
-                        // ⚠️ 스와이프에는 번개 하나만 둔다. '오늘'·'이번 주로'는 상세의
-                        //    날짜가 답하고(→ TodoWhen), '시간 잡기'는 상세의 스테퍼가
-                        //    답한다. 손끝에서 정할 일이 둘을 넘으면 스와이프는 메뉴가 되고,
-                        //    메뉴는 열 때마다 읽어야 한다.
-                        .swipeActions(edge: .leading) { markButton(for: item, tree: tree) }
-                        .asksToDeleteOnSwipe { askToDelete(item, tree: tree) }
-                        .contextMenu { itemMenu(for: item, tree: tree) }
+                ForEach(items) { plannedRow($0, tree: tree) }
+
+                // 5-1. 안 중요하고 안 급한 일 — 한 줄로 접어 둔다. 별표가 있을 때만 선다.
+                if !focus.folded.isEmpty {
+                    foldedToggle(focus.folded.count)
+                    if showsFolded {
+                        ForEach(urgentFirst(focus.folded, tree: tree)) { plannedRow($0, tree: tree) }
+                    }
                 }
 
                 // 6. 완료 — 목록에는 줄 하나만 남기고 상세로 넘긴다. 끝난 일은
@@ -616,7 +618,7 @@ struct TodoView: View {
                         reached: RainbowTipMoments.reached(done: tree.roots.filter(\.isCompleted).count))
                 }
             } footer: {
-                listFooter(items: items, errands: errands, marked: marked, done: done)
+                listFooter(items: focus.now + focus.important + items + focus.folded, errands: errands, marked: marked, done: done)
             }
         }
         .listStyle(.insetGrouped)
@@ -648,6 +650,91 @@ struct TodoView: View {
         }
     }
 
+    /// 시간을 잡은 일 한 줄.
+    private func plannedRow(_ item: BacklogItem, tree: TodoTree, nudges: Bool = false) -> some View {
+        HStack(spacing: 8) {
+            TodoRow(item: item,
+                    tree: tree,
+                    category: category(of: item),
+                    project: project(of: item),
+                    when: when(item),
+                    deadline: periods[item.dragToken]?.end,
+                    onAdvance: advance)
+            if nudges { nudgeButton(for: item, tree: tree) }
+        }
+            // 앱이 조각으로 본 줄도 같은 연두다. 사용자가 표시한 것과 뜻이 같고
+            // (그냥 집으면 된다), 다른 색을 하나 더 두면 색이 말을 시작한다.
+            .listRowBackground(isFragment(item, tree: tree) ? Self.markedTint : nil)
+            // ⚠️ 스와이프에는 번개 하나만 둔다. '오늘'·'이번 주로'는 상세의
+            //    날짜가 답하고(→ TodoWhen), '시간 잡기'는 상세의 스테퍼가
+            //    답한다. 손끝에서 정할 일이 둘을 넘으면 스와이프는 메뉴가 되고,
+            //    메뉴는 열 때마다 읽어야 한다. 별표도 그래서 메뉴와 상세에 있다.
+            .swipeActions(edge: .leading) { markButton(for: item, tree: tree) }
+            .asksToDeleteOnSwipe { askToDelete(item, tree: tree) }
+            .contextMenu { itemMenu(for: item, tree: tree) }
+    }
+
+    // MARK: - 별표 (→ BacklogItem+Importance.swift)
+
+    /// 별표를 붙인 일의 칸. 비어 있으면 서지 않는다.
+    @ViewBuilder
+    private func focusSection(_ title: LocalizedStringKey, items: [BacklogItem], tree: TodoTree) -> some View {
+        if !items.isEmpty {
+            Section {
+                ForEach(items) { plannedRow($0, tree: tree, nudges: true) }
+            } header: {
+                Label(title, systemImage: "star.fill")
+                    .font(.body.weight(.semibold))
+                    .foregroundStyle(.primary)
+                    .textCase(nil)
+            }
+        }
+    }
+
+    /// 중요한 일 끝에 서는 권유 하나. 큰 일은 쪼개기, 날이 없으면 날 정하기.
+    @ViewBuilder
+    private func nudgeButton(for item: BacklogItem, tree: TodoTree) -> some View {
+        switch tree.nudge(for: item, hasDay: periods[item.dragToken] != nil) {
+        case .split:
+            Button("쪼개기") { open(item) }.buttonStyle(.bordered).fixedSize()
+        case .pickDay:
+            Button("날 정하기") { beginDeadlinePick(for: item) }.buttonStyle(.bordered).fixedSize()
+        case nil:
+            EmptyView()
+        }
+    }
+
+    /// 접어 둔 줄들을 여닫는 한 줄.
+    private func foldedToggle(_ count: Int) -> some View {
+        Button {
+            withAnimation { showsFolded.toggle() }
+        } label: {
+            HStack {
+                Text("나머지 \(count)개")
+                Spacer()
+                Image(systemName: "chevron.down")
+                    .rotationEffect(.degrees(showsFolded ? 180 : 0))
+                    .accessibilityHidden(true)
+            }
+            .foregroundStyle(.secondary)
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityValue(showsFolded ? Text("펼침") : Text("접힘"))
+    }
+
+    /// 별표를 붙이고 뗀다. 붙이는 것만 Pro 다 — 이미 붙인 것은 언제든 뗄 수 있다.
+    private func toggleImportant(_ item: BacklogItem) {
+        guard item.isImportant || purchases.allows(.importance) else {
+            showingImportancePaywall = true
+            return
+        }
+        withAnimation {
+            item.isImportant.toggle()
+            save()
+        }
+    }
+
     // MARK: - 새 디자인의 목록
     //
     // 위에서부터: 오늘 놓아 둔 일 → 5분이 나면(노란 조각) → 시간을 떼어 둘 일(덩어리).
@@ -657,10 +744,14 @@ struct TodoView: View {
     private var seatList: some View {
         let tree = self.tree
         let all = carryoverItems(tree) + openItems(tree)
-        let (allErrands, allMarked, allItems) = splitErrands(all, tree: tree)
+        let today = Calendar.current.startOfDay(for: Date())
+        // 별표가 있으면 중요한 일이 위로, 나머지는 아래로 접힌다. 오늘 놓아 둔 일은 접지 않는다 (→ TodoFocus).
+        let focus = tree.focus(all) { periods[$0.dragToken]?.end }
+        let isPlacedToday = { (item: BacklogItem) in placedDays[item.dragToken]?.contains(today) == true }
+        let folded = urgentFirst(focus.folded.filter { !isPlacedToday($0) }, tree: tree)
+        let (allErrands, allMarked, allItems) = splitErrands(focus.rest + focus.folded.filter(isPlacedToday), tree: tree)
         let marked = urgentFirst(allMarked + markedPicks(all, tree: tree), tree: tree)
         let others = urgentFirst(allErrands + allItems, tree: tree)
-        let today = Calendar.current.startOfDay(for: Date())
         let placedToday = others.filter { placedDays[$0.dragToken]?.contains(today) == true }
         let rest = others.filter { placedDays[$0.dragToken]?.contains(today) != true }
         let pieces = rest.filter { isFragment($0, tree: tree) }
@@ -684,6 +775,8 @@ struct TodoView: View {
                 }
             }
 
+            seatFocusSection(String(localized: "지금 할 일"), items: focus.now, tree: tree)
+
             if !placedToday.isEmpty {
                 Section {
                     ForEach(placedToday) { item in
@@ -695,6 +788,8 @@ struct TodoView: View {
                     } ?? String(localized: "오늘 놓아 둔 일"))
                 }
             }
+
+            seatFocusSection(String(localized: "중요한 일"), items: focus.important, tree: tree)
 
             if !(marked.isEmpty && pieces.isEmpty) {
                 Section {
@@ -734,6 +829,17 @@ struct TodoView: View {
                     }
                 } header: {
                     SeatCaption(String(localized: "시간을 떼어 둘 일"))
+                }
+            }
+
+            if !folded.isEmpty {
+                Section {
+                    foldedToggle(folded.count).listRowBackground(Seat.card)
+                    if showsFolded {
+                        ForEach(folded) { item in
+                            seatRow(item, tree: tree, kind: isFragment(item, tree: tree) ? .piece : .chunk)
+                        }
+                    }
                 }
             }
 
@@ -779,6 +885,18 @@ struct TodoView: View {
         }
     }
 
+    @ViewBuilder
+    private func seatFocusSection(_ title: String, items: [BacklogItem], tree: TodoTree) -> some View {
+        if !items.isEmpty {
+            Section {
+                ForEach(items) { seatRow($0, tree: tree, kind: .chunk) }
+            } header: {
+                SeatCaption("★ " + title)
+                    .accessibilityLabel(title)
+            }
+        }
+    }
+
     /// 최상위 할 일 한 줄. 쪼갠 일이면 지금 할 단계가 제목이고 그 일 이름이 아래에 선다.
     private func seatRow(_ item: BacklogItem, tree: TodoTree, kind: SeatTodoRow<AnyView>.Kind) -> some View {
         let step = tree.currentStep(of: item) ?? item
@@ -793,7 +911,9 @@ struct TodoView: View {
                            duration: step.durationHours > 0 ? formatDuration(step.durationHours) : nil,
                            onDone: { advance(item, tree: tree) }) {
             AnyView(Group {
-                if kind == .chunk {
+                if kind == .chunk, item.isImportant, tree.nudge(for: item, hasDay: true) == .split {
+                    Button("쪼개기") { open(item) }.buttonStyle(.bordered).fixedSize()
+                } else if kind == .chunk {
                     Button {
                         planTarget = SeatPlanTarget(token: item.dragToken,
                                                     day: nextPlaced ?? Calendar.current.startOfDay(for: Date()))
@@ -1600,6 +1720,12 @@ struct TodoView: View {
         // (→ TodoWhen), 얼마나 걸리는지는 상세의 스테퍼가 답한다. 같은 것을 정하는
         // 문이 둘이면 어느 쪽이 진짜인지 매번 고르게 된다.
         // 여기 남은 '데드라인'은 그 날짜를 한 손으로 잡는 지름길이다 — 오늘부터 그 날까지.
+        Button {
+            toggleImportant(item)
+        } label: {
+            Label(item.isImportant ? "중요 표시 거두기" : "중요로 표시",
+                  systemImage: item.isImportant ? "star.slash" : "star")
+        }
         Button {
             beginDeadlinePick(for: item)
         } label: {

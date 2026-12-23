@@ -363,6 +363,13 @@ struct ContentView: View {
             .animation(Motion.screen, value: showsDaySides)
             // 계획을 닫으면 '오늘'로 돌아온다 — 기본 화면은 언제나 오늘 하루다.
             .onChange(of: showsBoard) { _, open in if !open, dayOffset != 0 { showToday() } }
+            // 일정 시작 알림을 눌렀다 (→ MacAppDelegate).
+            .onChange(of: TodayOpenRequest.shared.isPending, initial: true) { _, pending in
+                guard pending else { return }
+                TodayOpenRequest.shared.isPending = false
+                showsBoard = false
+                showToday()
+            }
         }
         // 오늘 하루를 열면 지금으로 — 지나간 일정도 위에 그대로 있다.
         .onAppear { scrollToNow(scrollProxy) }

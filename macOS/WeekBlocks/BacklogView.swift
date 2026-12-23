@@ -60,6 +60,13 @@ struct BacklogSection: View {
     /// 접으면 그 뜻을 기억한다.
     @AppStorage("backlog.showsPlaced") private var showsPlaced = true
 
+    /// 별표가 있을 때 접어 두는 칸('나머지')을 펼쳤는가 (→ TodoFocus).
+    @AppStorage("backlog.showsFolded") private var showsFolded = false
+    /// 별표는 Pro 기능이다. 처음 붙이려 할 때 페이월이 선다.
+    @State private var showingImportancePaywall = false
+    /// '날 정하기'로 기간을 고르는 중인 할 일.
+    @State private var periodItem: BacklogItem?
+
     /// 요일에서 끌어 내린 블록을 받는 중인가. 받는 자리가 어딘지 보여야 손이 안 헤맨다.
     @State private var isReturnTargeted = false
 
@@ -404,61 +411,79 @@ struct BacklogSection: View {
                 let placement = self.placement
                 if focusesToday {
                     dailyList(tree: tree, colors: colors, placement: placement)
-                } else if let groups = projectGroups(filteredItems) {
-                    // **프로젝트별로.** 머리글 아래 그 프로젝트의 카드들.
-                    VStack(alignment: .leading, spacing: 16) {
-                        if isAdding { cardGrid { newTodoCard } }
-                        ForEach(groups) { group in
-                            let key = group.project?.uuid ?? "none"
-                            VStack(alignment: .leading, spacing: 8) {
-                                projectHeader(group)
-                                // 접어 두면 머리글만 — 프로젝트가 많아도 한 화면에 훑어진다.
-                                if !collapsed.contains(key) {
-                                    cardGrid {
-                                        ForEach(group.items) { item in
-                                            sized(item) { card(item, tree: tree, colors: colors, placement: placement) }
-                                        }
-                                    }
-                                    .transition(.disclose)
-                                }
-                            }
-                            // 묶음 빈 곳·머리글에 놓으면 그 프로젝트로 (카드 위면 그 카드가 먼저 받는다).
-                            .background {
-                                if dropOnProject == key {
-                                    RoundedRectangle.soft(Corner.panel)
-                                        .fill((group.project?.displayColor ?? .secondary).opacity(0.10))
-                                        .overlay(RoundedRectangle.soft(Corner.panel)
-                                            .strokeBorder((group.project?.displayColor ?? .secondary).opacity(0.6),
-                                                          lineWidth: 1.5))
-                                        .padding(-6)
-                                        .transition(.opacity)
-                                }
-                            }
-                            .animation(Motion.target, value: dropOnProject == key)
-                            .dropDestination(for: String.self) { tokens, _ in
-                                dropOnProject = nil
-                                return drop(tokens.first, toProject: group.project?.uuid)
-                            } isTargeted: { on in
-                                if on { dropOnProject = key } else if dropOnProject == key { dropOnProject = nil }
-                            }
-                            .transition(.card)
-                        }
-                    }
-                    .animation(Motion.card, value: groups.map(\.id))
-                    .animation(Motion.card, value: filteredItems.map(\.dragToken))
                 } else {
-                    cardGrid {
-                        // 새 할 일은 목록 **맨 앞 빈 칸**으로 열린다.
-                        // 적을 자리가 목록 안에 이미 생겨 있으니 따로 '추가' 절차가 없다 —
-                        // 그 칸에 적으면 그게 곧 할 일이 된다.
-                        if isAdding { newTodoCard }
-                        ForEach(filteredItems) { item in
-                            sized(item) { card(item, tree: tree, colors: colors, placement: placement) }
+                    // 별표를 붙인 일이 있으면 위로 올리고, 안 중요하고 안 급한 일은 아래로 접는다.
+                    // 아이폰 목록과 같은 규칙이다 (→ TodoFocus). 별표가 없으면 전부 `rest`다.
+                    let focus = tree.focus(filteredItems) { [deadlines = deadlineByToken] in deadlines[$0.dragToken] }
+                    focusCards("지금 할 일", focus.now, tree: tree, colors: colors, placement: placement)
+                    focusCards("중요한 일", focus.important, tree: tree, colors: colors, placement: placement)
+                    if let groups = projectGroups(focus.rest) {
+                        // **프로젝트별로.** 머리글 아래 그 프로젝트의 카드들.
+                        VStack(alignment: .leading, spacing: 16) {
+                            if isAdding { cardGrid { newTodoCard } }
+                            ForEach(groups) { group in
+                                let key = group.project?.uuid ?? "none"
+                                VStack(alignment: .leading, spacing: 8) {
+                                    projectHeader(group)
+                                    // 접어 두면 머리글만 — 프로젝트가 많아도 한 화면에 훑어진다.
+                                    if !collapsed.contains(key) {
+                                        cardGrid {
+                                            ForEach(group.items) { item in
+                                                sized(item) { card(item, tree: tree, colors: colors, placement: placement) }
+                                            }
+                                        }
+                                        .transition(.disclose)
+                                    }
+                                }
+                                // 묶음 빈 곳·머리글에 놓으면 그 프로젝트로 (카드 위면 그 카드가 먼저 받는다).
+                                .background {
+                                    if dropOnProject == key {
+                                        RoundedRectangle.soft(Corner.panel)
+                                            .fill((group.project?.displayColor ?? .secondary).opacity(0.10))
+                                            .overlay(RoundedRectangle.soft(Corner.panel)
+                                                .strokeBorder((group.project?.displayColor ?? .secondary).opacity(0.6),
+                                                              lineWidth: 1.5))
+                                            .padding(-6)
+                                            .transition(.opacity)
+                                    }
+                                }
+                                .animation(Motion.target, value: dropOnProject == key)
+                                .dropDestination(for: String.self) { tokens, _ in
+                                    dropOnProject = nil
+                                    return drop(tokens.first, toProject: group.project?.uuid)
+                                } isTargeted: { on in
+                                    if on { dropOnProject = key } else if dropOnProject == key { dropOnProject = nil }
+                                }
+                                .transition(.card)
+                            }
+                        }
+                        .animation(Motion.card, value: groups.map(\.id))
+                        .animation(Motion.card, value: focus.rest.map(\.dragToken))
+                    } else {
+                        cardGrid {
+                            // 새 할 일은 목록 **맨 앞 빈 칸**으로 열린다.
+                            // 적을 자리가 목록 안에 이미 생겨 있으니 따로 '추가' 절차가 없다 —
+                            // 그 칸에 적으면 그게 곧 할 일이 된다.
+                            if isAdding { newTodoCard }
+                            ForEach(focus.rest) { item in
+                                sized(item) { card(item, tree: tree, colors: colors, placement: placement) }
+                            }
+                        }
+                        // 카드가 스스로 늘고 주는 자리다(@Query·다른 기기의 동기화까지).
+                        // 무엇이 서 있는가가 바뀔 때만 결이 붙는다.
+                        .animation(Motion.card, value: focus.rest.map(\.dragToken))
+                    }
+                    if !focus.folded.isEmpty {
+                        foldedToggle(focus.folded.count)
+                        if showsFolded {
+                            cardGrid {
+                                ForEach(focus.folded) { item in
+                                    sized(item) { card(item, tree: tree, colors: colors, placement: placement) }
+                                }
+                            }
+                            .transition(.disclose)
                         }
                     }
-                    // 카드가 스스로 늘고 주는 자리다(@Query·다른 기기의 동기화까지).
-                    // 무엇이 서 있는가가 바뀔 때만 결이 붙는다.
-                    .animation(Motion.card, value: filteredItems.map(\.dragToken))
                 }
             }
 
@@ -503,6 +528,17 @@ struct BacklogSection: View {
         .sheet(isPresented: $showingAllBacklog) {
             AllBacklogView(currentWeek: weekStart)
                 .frame(minWidth: 560, minHeight: 600)
+        }
+        .sheet(isPresented: $showingImportancePaywall) {
+            PaywallView(reason: WeekBlocksSpec.Gate.importance)
+        }
+        .sheet(item: $periodItem) { item in
+            TodoPeriodPicker(period: Binding(get: { nil }, set: { period in
+                guard let period else { return }
+                TodoPeriod.draw(for: item, period: period, context: context)
+                try? context.save()
+            })) { periodItem = nil }
+            .onExitCommand { periodItem = nil }
         }
         .sheet(item: $stepsSheetItem) { item in
             TodoStepsView(root: item)
@@ -578,7 +614,10 @@ struct BacklogSection: View {
                 }
             },
             onNewProject: { newProjectRequest = NewProjectRequest(item: item) },
-            onToggleNow: { toggleNow(item) }
+            onToggleNow: { toggleNow(item) },
+            onToggleImportant: { toggleImportant(item) },
+            nudge: item.isImportant ? tree.nudge(for: item, hasDay: hasDay(item)) : nil,
+            onNudge: { followNudge(item, tree: tree) }
         )
         // **다른 카드를 이 위에 놓으면 이 할 일 안으로 들어간다** (하위 할 일).
         .overlay {
@@ -658,6 +697,80 @@ struct BacklogSection: View {
         return true
     }
 
+    // MARK: 별표 (→ Shared/BacklogItem+Importance.swift)
+
+    /// 별표를 붙인 일의 칸. 비어 있으면 서지 않는다.
+    @ViewBuilder
+    private func focusCards(_ title: LocalizedStringKey, _ items: [BacklogItem], tree: TodoTree,
+                            colors: [String: Color], placement: [String: [DayOfWeek]]) -> some View {
+        if !items.isEmpty {
+            VStack(alignment: .leading, spacing: 8) {
+                focusHeader(title)
+                cardGrid {
+                    ForEach(items) { item in
+                        sized(item) { card(item, tree: tree, colors: colors, placement: placement) }
+                    }
+                }
+            }
+            .padding(.bottom, 6)
+            .animation(Motion.card, value: items.map(\.dragToken))
+        }
+    }
+
+    private func focusHeader(_ title: LocalizedStringKey) -> some View {
+        Label(title, systemImage: "star.fill")
+            .font(.body.weight(.semibold))
+            .accessibilityAddTraits(.isHeader)
+    }
+
+    /// 접어 둔 줄들을 여닫는 한 줄.
+    private func foldedToggle(_ count: Int) -> some View {
+        Button {
+            withAnimation(Motion.disclose) { showsFolded.toggle() }
+        } label: {
+            HStack(spacing: 8) {
+                Image(systemName: "chevron.forward")
+                    .font(.body.weight(.semibold))
+                    .disclosureTurn(showsFolded)
+                    .frame(width: 18)
+                Text("나머지 \(count)개")
+                    .font(.body.weight(.semibold))
+                Spacer()
+            }
+            .foregroundStyle(.secondary)
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .pointingCursor()
+        .help(showsFolded ? String(localized: "접기") : String(localized: "펼치기"))
+        .padding(.top, 6)
+    }
+
+    /// 별표를 붙이고 뗀다. 붙이는 것만 Pro 다 — 이미 붙인 것은 언제든 뗄 수 있다.
+    private func toggleImportant(_ item: BacklogItem) {
+        guard item.isImportant || PurchaseManager.shared.isPro else {
+            showingImportancePaywall = true
+            return
+        }
+        withAnimation(Motion.card) {
+            item.isImportant.toggle()
+            try? context.save()
+        }
+    }
+
+    private func hasDay(_ item: BacklogItem) -> Bool {
+        deadlineByToken[item.dragToken] != nil || placement[item.title] != nil
+    }
+
+    /// 권한 것을 연다. 큰 일은 쪼개는 창, 날이 없는 일은 기간 고르기.
+    private func followNudge(_ item: BacklogItem, tree: TodoTree) {
+        switch tree.nudge(for: item, hasDay: hasDay(item)) {
+        case .split: stepsSheetItem = item
+        case .pickDay: periodItem = item
+        case nil: break
+        }
+    }
+
     // MARK: 일간 — 오늘 / 언젠가
 
     /// 오늘 할 것인가 — '바로' 표시 · 기한이 오늘이거나 지남 · 오늘 적은 것.
@@ -678,8 +791,15 @@ struct BacklogSection: View {
         let scheduledRoots = listsToday
             ? Set(scheduled.map { $0.block.title.components(separatedBy: " · ").first ?? $0.block.title })
             : []
-        let today = filteredItems.filter { isForToday($0, tree: tree) && !scheduledRoots.contains($0.title) }
-        let someday = filteredItems.filter { !isForToday($0, tree: tree) && !scheduledRoots.contains($0.title) }
+        let open = filteredItems.filter { !scheduledRoots.contains($0.title) }
+        // 중요하고 급한 일은 오늘 맨 위에, 중요하지만 안 급한 일은 언젠가에 묻히지 않게 따로 선다 (→ TodoFocus).
+        let focus = tree.focus(open) { [deadlines = deadlineByToken] in deadlines[$0.dragToken] }
+        let urgentTokens = Set(focus.now.map(\.dragToken))
+        let today = focus.now + open.filter { isForToday($0, tree: tree) && !urgentTokens.contains($0.dragToken) }
+        let todayTokens = Set(today.map(\.dragToken))
+        let important = focus.important.filter { !todayTokens.contains($0.dragToken) }
+        let importantTokens = Set(important.map(\.dragToken))
+        let someday = open.filter { !todayTokens.contains($0.dragToken) && !importantTokens.contains($0.dragToken) }
 
         VStack(alignment: .leading, spacing: 14) {
             if listsToday && !scheduled.isEmpty {
@@ -728,6 +848,16 @@ struct BacklogSection: View {
                 .animation(Motion.card, value: today.map(\.dragToken))
             }
 
+            if !important.isEmpty {
+                VStack(alignment: .leading, spacing: 6) {
+                    focusHeader("중요한 일")
+                    ForEach(important) { item in
+                        sized(item) { todayRow(item, tree: tree, colors: colors) }
+                    }
+                }
+                .animation(Motion.card, value: important.map(\.dragToken))
+            }
+
             if !someday.isEmpty {
                 somedaySection(someday, tree: tree, colors: colors)
             }
@@ -743,7 +873,10 @@ struct BacklogSection: View {
             tint: colors[item.dragToken] ?? .secondary,
             onAdvance: { advance(item) },
             onOpen: { stepsSheetItem = item },
-            onUnmark: { toggleNow(item) },
+            onUnmark: tree.markedStep(of: item) == nil ? nil : { toggleNow(item) },
+            onToggleImportant: { toggleImportant(item) },
+            nudge: item.isImportant ? tree.nudge(for: item, hasDay: hasDay(item)) : nil,
+            onNudge: { followNudge(item, tree: tree) },
             onDelete: {
                 withAnimation(Motion.card) {
                     for node in tree.subtree(of: item) { context.delete(node) }
@@ -805,6 +938,7 @@ struct BacklogSection: View {
                                     hours: tree.totalHours(of: item),
                                     tint: colors[item.dragToken] ?? .secondary,
                                     onToday: { toggleNow(item) },
+                                    onToggleImportant: { toggleImportant(item) },
                                     onOpen: { stepsSheetItem = item },
                                     onDelete: {
                                         withAnimation(Motion.card) {
@@ -1693,6 +1827,11 @@ struct BacklogBlock: View {
     var onNewProject: () -> Void = { }
     /// '바로 하면 되는 일' 표시를 켜고 끈다.
     var onToggleNow: () -> Void = { }
+    /// '중요' 별표를 붙이고 뗀다.
+    var onToggleImportant: () -> Void = { }
+    /// 중요한 일에 권하는 것 하나 (→ TodoFocus.Nudge).
+    var nudge: TodoFocus.Nudge? = nil
+    var onNudge: () -> Void = { }
 
     @State private var hovering = false
     /// 색으로만 갈래를 가르지 않게 — 손쉬운 사용 ▸ 색상 없이 구별 (→ laneBadge).
@@ -1804,7 +1943,24 @@ struct BacklogBlock: View {
             .accessibilityAction(named: steps == nil ? Text("단계로 쪼개기…") : Text("단계 보기·편집…"), onEditSteps)
             .accessibilityAction(named: lane == .now ? Text("'바로' 표시 거두기") : Text("바로 하면 되는 일로 표시"),
                                  onToggleNow)
+            .accessibilityAction(named: item.isImportant ? Text("중요 표시 거두기") : Text("중요로 표시"),
+                                 onToggleImportant)
             .accessibilityAction(named: Text("삭제"), deleteAnnouncing)
+    }
+
+    /// 중요한 일은 제목 앞에 별표가 붙는다. 아래 줄은 시간과 요일만으로도 찬다.
+    private var titleText: Text {
+        guard item.isImportant else { return Text(item.title) }
+        return Text(Image(systemName: "star.fill")).foregroundStyle(.orange) + Text(verbatim: " ") + Text(item.title)
+    }
+
+    private var durationText: some View {
+        Text(formatDuration(steps?.totalHours ?? item.durationHours))
+            .font(.system(size: 13, weight: .medium))
+            .monospacedDigit()
+            .foregroundStyle(.secondary)
+            .lineLimit(1)
+            .fixedSize()
     }
 
     private var card: some View {
@@ -1824,7 +1980,7 @@ struct BacklogBlock: View {
 
             VStack(alignment: .leading, spacing: 3) {
                 // 제목은 늘 두 줄 자리를 잡는다 — 한 줄짜리와 두 줄짜리 카드의 키가 같아야 한다.
-                Text(item.title)
+                titleText
                     .font(.system(size: 14, weight: .semibold))
                     .lineLimit(2, reservesSpace: true)
                     .multilineTextAlignment(.leading)
@@ -1863,10 +2019,19 @@ struct BacklogBlock: View {
                 // 무슨 분류인지 확인하고 바꾸는 자리는 카드 오른쪽 클릭 메뉴다.
                 HStack(spacing: 6) {
                     laneBadge
-                    Text(formatDuration(steps?.totalHours ?? item.durationHours))
-                        .font(.system(size: 13, weight: .medium))
-                        .monospacedDigit()
-                        .foregroundStyle(.secondary)
+                    // 권유가 있으면 그것이 먼저다. 말이 긴 언어에서 자리가 모자라면 시간이 물러난다.
+                    if let nudge {
+                        ViewThatFits(in: .horizontal) {
+                            HStack(spacing: 6) {
+                                durationText
+                                Spacer(minLength: 0)
+                                NudgeButton(nudge: nudge, action: onNudge)
+                            }
+                            NudgeButton(nudge: nudge, action: onNudge)
+                        }
+                    } else {
+                        durationText
+                    }
 
                     // 요일에 올려 둔 할 일. 카드가 백로그에 그대로 남으므로,
                     // "이건 이미 언제 할지 정했다"를 이 칩 하나로 말한다.
@@ -1955,6 +2120,7 @@ struct BacklogBlock: View {
             Button(steps == nil ? "단계로 쪼개기…" : "단계 보기·편집…", action: onEditSteps)
             Button(lane == .now ? "'바로' 표시 거두기" : "바로 하면 되는 일로 표시",
                    action: onToggleNow)
+            Button(item.isImportant ? "중요 표시 거두기" : "중요로 표시", action: onToggleImportant)
             if let steps {
                 if steps.currentTitle != nil {
                     Button("지금 단계 끝내기", action: onAdvance)
@@ -2453,6 +2619,33 @@ struct ScheduledBlockRow: View {
 /// **오늘 할 일 한 줄** — 기본 화면의 옆 판. 옆 타임라인의 할 일 카드와 같은 모양이다:
 /// 제 색으로 옅게 물든 둥근 바탕, 얇은 테두리, 왼쪽 동그라미, 둥근 글씨.
 /// 파스텔 카드 격자는 주간에서 끌어다 놓을 것이 많을 때의 모양이라, 하루 옆에 두면 결이 어긋났다 (사용자 의견, 2026-12-14).
+/// '중요' 별표.
+struct ImportantStar: View {
+    var body: some View {
+        Image(systemName: "star.fill")
+            .font(.body)
+            .foregroundStyle(.orange)
+            .accessibilityLabel(Text("중요한 일"))
+    }
+}
+
+/// 중요한 일 끝에 서는 권유 하나 (→ TodoTree.nudge).
+struct NudgeButton: View {
+    let nudge: TodoFocus.Nudge
+    let action: () -> Void
+
+    var body: some View {
+        Button(action: action) {
+            Text(nudge == .split ? "쪼개기" : "날 정하기")
+                .font(.body.weight(.medium))
+                .lineLimit(1)
+        }
+        .buttonStyle(.borderless)
+        .foregroundStyle(Color.accentColor)
+        .fixedSize()
+    }
+}
+
 struct TodayTodoRow: View {
     let item: BacklogItem
     let stepTitle: String?
@@ -2460,7 +2653,11 @@ struct TodayTodoRow: View {
     let tint: Color
     let onAdvance: () -> Void
     let onOpen: () -> Void
-    let onUnmark: () -> Void
+    /// '바로' 표시로 오늘에 선 일만 뺄 수 있다. 다른 까닭으로 선 줄에서는 nil.
+    let onUnmark: (() -> Void)?
+    let onToggleImportant: () -> Void
+    var nudge: TodoFocus.Nudge? = nil
+    var onNudge: () -> Void = { }
     let onDelete: () -> Void
 
     @State private var hovering = false
@@ -2486,6 +2683,8 @@ struct TodayTodoRow: View {
                 .foregroundStyle(.secondary)
             }
             Spacer(minLength: 0)
+            if let nudge { NudgeButton(nudge: nudge, action: onNudge) }
+            if item.isImportant { ImportantStar() }
         }
         .padding(.horizontal, 10)
         .padding(.vertical, 8)
@@ -2504,10 +2703,12 @@ struct TodayTodoRow: View {
         .accessibilityElement(children: .combine)
         .accessibilityAddTraits(.isButton)
         .accessibilityAction(named: Text("끝냈다고 표시한다"), onAdvance)
+        .accessibilityAction(named: item.isImportant ? Text("중요 표시 거두기") : Text("중요로 표시"), onToggleImportant)
         .accessibilityAction(named: Text("삭제"), onDelete)
         .contextMenu {
             Button("열기", action: onOpen)
-            Button("오늘에서 빼기", action: onUnmark)
+            Button(item.isImportant ? "중요 표시 거두기" : "중요로 표시", action: onToggleImportant)
+            if let onUnmark { Button("오늘에서 빼기", action: onUnmark) }
             Divider()
             Button("삭제", role: .destructive, action: onDelete)
         }
@@ -2520,6 +2721,7 @@ struct SomedayRow: View {
     let hours: Double
     let tint: Color
     let onToday: () -> Void
+    let onToggleImportant: () -> Void
     let onOpen: () -> Void
     let onDelete: () -> Void
 
@@ -2585,9 +2787,11 @@ struct SomedayRow: View {
         .accessibilityElement(children: .combine)
         .accessibilityAddTraits(.isButton)
         .accessibilityAction(named: Text("오늘 하기"), onToday)
+        .accessibilityAction(named: item.isImportant ? Text("중요 표시 거두기") : Text("중요로 표시"), onToggleImportant)
         .accessibilityAction(named: Text("삭제"), onDelete)
         .contextMenu {
             Button("오늘 하기", action: onToday)
+            Button(item.isImportant ? "중요 표시 거두기" : "중요로 표시", action: onToggleImportant)
             Button("열기", action: onOpen)
             Divider()
             Button("삭제", role: .destructive, action: onDelete)

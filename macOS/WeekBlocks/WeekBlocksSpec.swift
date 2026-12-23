@@ -56,7 +56,7 @@ enum WeekBlocksSpec: LeeoAppSpec {
     /// 남에게 내보내는 것과 아이폰까지 함께 여는 것은 Pro.**
     ///  · 무료: 주간·일간 계획, 루틴, 할 일, 이번 주 회고(글로 복사 포함), 타이머, 캘린더 가져오기, 아이폰과 오가기
     ///  · Plus: 회고 추세 8주, 요일별·시간대별·계획 대비 실제 카드, 다른 주 계획 가져오기
-    ///  · Pro: Plus 전부 + 내 일정 공유 링크 + 아이폰 '욕망의 무지개' Pro
+    ///  · Pro: Plus 전부 + 중요한 일 먼저(별표) + 내 일정 공유 링크 + 아이폰 '욕망의 무지개' Pro
     ///
     /// ⚠️ **상품은 아이폰 '욕망의 무지개'와 같은 것이다** (한 레코드 · 유니버설 구매). 어느 기기에서 사든
     ///    양쪽 영수증에 선다. 번들 ID 가 달랐던 옛 맥앱에서 산 사람은 iCloud 에 남은 표로 잇는다 (→ ProMark.swift).
@@ -73,7 +73,7 @@ enum WeekBlocksSpec: LeeoAppSpec {
             gate: LeeoGatePolicy(
                 // 무료로도 **써 보고 알 만큼**은 연다: 지난 2주 추세는 그냥 보인다.
                 freeLimits: [Gate.trendWeeks: ReflectionTrends.freeWeekCount],
-                proOnly: [Gate.trends, Gate.weekCopy, Gate.share]),
+                proOnly: [Gate.trends, Gate.weekCopy, Gate.share, Gate.importance]),
             // Pro 선물하기. 보내는 사람은 소모성 선물 상품을 사고, 받는 사람은 Pro 평생을 산 것과 같아진다.
             // 선물 기록은 피드백과 같은 허브 컨테이너의 공개 DB 에 둔다. WeekBlocks.entitlements 에 이미 있다.
             // ⚠️ 선물 상품은 productIDs · entitlementIDs 에 넣지 않는다. 넣으면 선물을 산 사람이 Pro 가 된다.
@@ -160,6 +160,8 @@ enum WeekBlocksSpec: LeeoAppSpec {
         static let trendWeeks = "trendWeeks"
         /// 내 일정을 남에게 보기 전용 링크로 공유하기 (Pro). 회고 복사는 2026-10 부터 무료라 열쇠가 없다.
         static let share = "share"
+        /// 할 일의 '중요' 별표 (Pro). 아이폰의 `ProFeature.importance` 와 같은 이름이다.
+        static let importance = "importance"
     }
 
     /// **익명 사용 통계를 피드백 허브로 보낸다** (→ Telemetry.swift).

@@ -26,7 +26,7 @@ extension BacklogItem {
     /// 사용자가 두 질문에 직접 답한 것. 비어 있으면 앱 판정을 그대로 쓴다.
     var fragmentPick: FragmentPick {
         get {
-            guard let raw = labelRaw, raw.hasPrefix(Self.pickPrefix) else { return .none }
+            guard let raw = plainLabel, raw.hasPrefix(Self.pickPrefix) else { return .none }
             let chars = Array(raw.dropFirst(Self.pickPrefix.count))
             guard chars.count == 2 else { return .none }
             return FragmentPick(start: Self.decode(chars[0]), closing: Self.decode(chars[1]))
@@ -35,10 +35,10 @@ extension BacklogItem {
             guard newValue.isSet else {
                 // 답을 다 거둬들이면 옛 값까지 같이 지운다. 안 그러면 다음에 읽을 때
                 // 접두어 없는 찌꺼기가 남아 '답 없음'인지 '옛 착수 조건'인지 알 수 없다.
-                labelRaw = nil
+                plainLabel = nil
                 return
             }
-            labelRaw = Self.pickPrefix + Self.encode(newValue.start) + Self.encode(newValue.closing)
+            plainLabel = Self.pickPrefix + Self.encode(newValue.start) + Self.encode(newValue.closing)
         }
     }
 

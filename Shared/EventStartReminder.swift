@@ -1,10 +1,12 @@
-import CoreData  // NSPersistentStoreRemoteChange (맥에서 온 계획 변경)
+import CoreData  // NSPersistentStoreRemoteChange (다른 기기에서 온 계획 변경)
+import SwiftData
 import SwiftUI
 import UserNotifications
 
 /// 시각을 정해 둔 계획이 시작하기 몇 분 전에 울리는 알림 — 기기 안에서만 예약한다(서버 없음). 무료 기능이라 요금제 게이트가 없다.
 ///
 /// 울리는 것은 **사람이 시각을 정한 계획**뿐이다. 매일 도는 루틴(수면 · 회사)과 앱이 자리를 짐작한 것은 안 울린다.
+/// 아이폰과 맥이 이 파일 하나를 함께 쓴다 — 같은 규칙, 같은 선택지, 같은 문구. 켜고 끄는 것은 기기마다 따로다.
 /// 앱을 안 열어도 이어지도록 가까운 것부터 한꺼번에 걸어 두고, 계획이 바뀔 때마다 통째로 다시 건다.
 enum EventStartReminder {
     /// 시작 몇 분 전인가. 0이면 끈 것이다.
@@ -34,6 +36,20 @@ enum EventStartReminder {
             .prefix(limit).map { $0 }
     }
 
+    /// 시각을 정해 둔 계획 전부. 회사 같은 루틴 안에 넣은 것도 든다.
+    /// 종일 · 시각 미정 · 이미 돌아본 것은 뺀다. `skipping`은 그 앱만 아는 뺄 것(아이폰의 묵은 캘린더 사본).
+    @MainActor static func plans(in context: ModelContext, skipping: (PlanBlock) -> Bool = { _ in false }) -> [Plan] {
+        let blocks = (try? context.fetch(
+            FetchDescriptor<PlanBlock>(predicate: #Predicate { $0.startHour >= 0 && $0.reviewStatusRaw == nil }))) ?? []
+        return blocks.filter { TodoSharing.isVisible($0) && !skipping($0) }.compactMap { block in
+            startDate(weekStart: block.weekStartDate, day: block.dayRaw, hour: block.startHour)
+                .map { Plan(title: block.title, start: $0) }
+        }
+    }
+
+    /// 지금 계획을 읽는 길. 스토어가 앱마다 달라 켤 때 받아 둔다 (→ start).
+    @MainActor private static var readPlans: () -> [Plan] = { [] }
+
     /// 걸어 둔 것을 지우고, 켜져 있으면 지금 계획으로 다시 건다.
     @MainActor static func refresh() {
         let center = UNUserNotificationCenter.current()
@@ -41,10 +57,10 @@ enum EventStartReminder {
         let minutes = UserDefaults.standard.integer(forKey: minutesKey)
         guard minutes > 0 else { return }
 
-        for (n, item) in upcoming(WeekBlocksStore.shared.timedPlans(), minutes: minutes, now: .now).enumerated() {
+        for (n, item) in upcoming(readPlans(), minutes: minutes, now: .now).enumerated() {
             let content = UNMutableNotificationContent()
             content.title = item.plan.title
-            content.body = String(localized: "\(formatClockTime(item.plan.start))에 시작")
+            content.body = String(localized: "\(item.plan.start.formatted(date: .omitted, time: .shortened))에 시작")
             content.sound = .default
             content.interruptionLevel = .timeSensitive
             let when = Calendar.current.dateComponents([.year, .month, .day, .hour, .minute], from: item.fire)
@@ -57,9 +73,10 @@ enum EventStartReminder {
 
     @MainActor private static var pending: Task<Void, Never>?
 
-    /// 앱이 켜질 때 한 번. 이 폰에서 옮긴 것과 맥에서 내려온 것을 모두 듣는다.
-    @MainActor static func start() {
-        for name in [Notification.Name.weekBlocksPlanDidChange, .NSPersistentStoreRemoteChange] {
+    /// 앱이 켜질 때 한 번. 이 기기에서 옮긴 것(`changes`)과 다른 기기에서 내려온 것을 모두 듣는다.
+    @MainActor static func start(changes: Notification.Name, plans: @escaping () -> [Plan]) {
+        readPlans = plans
+        for name in [changes, .NSPersistentStoreRemoteChange] {
             NotificationCenter.default.addObserver(forName: name, object: nil, queue: .main) { _ in
                 MainActor.assumeIsolated { refreshSoon() }
             }
@@ -82,6 +99,15 @@ enum EventStartReminder {
 struct EventStartReminderRow: View {
     @AppStorage(EventStartReminder.minutesKey) private var minutes = 0
     @State private var denied = false
+    @Environment(\.openURL) private var openURL
+
+    private static var settingsURL: URL? {
+        #if os(macOS)
+        URL(string: "x-apple.systempreferences:com.apple.Notifications-Settings.extension")
+        #else
+        URL(string: UIApplication.openSettingsURLString)
+        #endif
+    }
 
     var body: some View {
         Picker("일정 시작 알림", selection: $minutes) {
@@ -104,7 +130,7 @@ struct EventStartReminderRow: View {
         }
         if denied {
             Button("알림이 꺼져 있어요. 설정에서 켜 주세요.") {
-                if let url = URL(string: UIApplication.openSettingsURLString) { UIApplication.shared.open(url) }
+                if let url = Self.settingsURL { openURL(url) }
             }
         }
     }

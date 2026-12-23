@@ -104,6 +104,46 @@ final class CoreFlowUITests: XCTestCase {
         XCTAssertTrue(row.waitForNonExistence(timeout: 5), "시험이 적은 줄을 지웠다")
     }
 
+    /// 상세의 별표 하나로 목록이 갈린다 — '중요한 일' 칸이 서고, 날을 정하라고 권한다. 떼면 예전 목록이다.
+    func testStarRaisesTodoAndUnstarRestores() throws {
+        let add = app.navigationBars.buttons["할 일 추가"]
+        XCTAssertTrue(add.waitForExistence(timeout: 15))
+        add.tap()
+        let field = app.textFields.firstMatch
+        XCTAssertTrue(field.waitForExistence(timeout: 5))
+        field.tap()
+        let title = "별표 시험 \(Int(Date().timeIntervalSince1970) % 100_000)"
+        field.typeText(title + "\n")
+        XCTAssertTrue(app.staticTexts[title].waitForExistence(timeout: 5))
+        app.typeText("\n")
+        let quick = app.buttons["금방"]
+        XCTAssertTrue(quick.waitForExistence(timeout: 5))
+        quick.tap()
+        XCTAssertTrue(quick.waitForNonExistence(timeout: 5))
+        XCTAssertFalse(app.staticTexts["중요한 일"].exists, "별표가 없으면 칸이 없다")
+
+        app.staticTexts[title].tap()
+        let star = app.navigationBars.buttons["중요로 표시"]
+        XCTAssertTrue(star.waitForExistence(timeout: 5))
+        star.tap()
+        let unstar = app.navigationBars.buttons["중요 표시 거두기"]
+        XCTAssertTrue(unstar.waitForExistence(timeout: 5))
+        attachScreenshot("별표 - 상세")
+        app.navigationBars.buttons.element(boundBy: 0).tap()
+
+        let header = app.descendants(matching: .any).matching(NSPredicate(format: "label CONTAINS %@", "중요한 일")).firstMatch
+        XCTAssertTrue(header.waitForExistence(timeout: 5), "별표를 붙이면 '중요한 일' 칸이 선다")
+        XCTAssertTrue(app.buttons["날 정하기"].exists, "날이 없는 중요한 일에는 날 정하기를 권한다")
+        attachScreenshot("별표 - 목록")
+
+        app.staticTexts[title].tap()
+        XCTAssertTrue(unstar.waitForExistence(timeout: 5))
+        unstar.tap()
+        app.navigationBars.buttons.element(boundBy: 0).tap()
+        XCTAssertTrue(app.staticTexts[title].waitForExistence(timeout: 5))
+        XCTAssertFalse(header.exists, "별표를 떼면 칸도 없다")
+    }
+
     /// 사용자 의견: "밀어서 지우면 앱이 죽는다". 단계와 할 일을 밀어서 지워도 앱이 살아 있어야 한다.
     func testSwipeDeleteStepAndTodoDoesNotCrash() throws {
         let add = app.navigationBars.buttons["할 일 추가"]

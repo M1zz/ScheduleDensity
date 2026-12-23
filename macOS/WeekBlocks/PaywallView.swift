@@ -143,6 +143,7 @@ struct PaywallView: View {
         card(title: "Pro", tier: .pro, recommended: true) {
             row("checkmark.circle", "Plus의 모든 것")
             row("person.crop.circle.badge.plus", "내 일정 공유", "내 주간 일정을 보기 전용 링크로 보냅니다.")
+            row("star", "중요한 일 먼저", "별표 하나로 급하고 중요한 일이 맨 위에 섭니다.")
             // 두 앱은 서로 다른 앱이지만, 한쪽에서 산 Pro 가 다른 쪽도 연다 (→ ProMark.swift).
             row("iphone", "한 번 사면 아이폰 앱도 함께 Pro로 열립니다.")
         } footer: {

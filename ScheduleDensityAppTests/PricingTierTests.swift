@@ -99,7 +99,7 @@ final class PricingTierTests: XCTestCase {
     }
 
     func testProOpensGoingOut() {
-        XCTAssertEqual(Set(ProFeature.opened(by: .pro)), [.widget, .calendarImport, .scheduleShare])
+        XCTAssertEqual(Set(ProFeature.opened(by: .pro)), [.widget, .calendarImport, .scheduleShare, .importance])
     }
 
     func testEveryFeatureNeedsAPaidTier() {

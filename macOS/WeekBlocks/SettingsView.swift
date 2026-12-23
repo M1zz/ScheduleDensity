@@ -172,6 +172,16 @@ struct SettingsView: View {
                 }
 
                 Section {
+                    EventStartReminderRow()
+                } header: {
+                    Text("알림")
+                } footer: {
+                    Text("시각을 정해 둔 계획이 시작하기 전에 알려 드립니다.")
+                        .font(.body)
+                        .foregroundStyle(.secondary)
+                }
+
+                Section {
                     Picker("남은 시간 표시", selection: $countdownFormat) {
                         ForEach(CountdownFormat.allCases) { f in
                             Text(f.label).tag(f)

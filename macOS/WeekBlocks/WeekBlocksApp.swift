@@ -2,6 +2,7 @@ import SwiftUI
 import SwiftData
 import CloudKit
 import LeeoKit
+import UserNotifications
 
 /// CloudKit 일정 공유 초대 링크를 눌렀을 때 수락 콜백을 받고,
 /// **조용한 푸시를 받을 자리를 연다.**
@@ -19,6 +20,13 @@ final class MacAppDelegate: NSObject, NSApplicationDelegate {
     ///    남기고 사용자에게는 말하지 않는다. 대신 로그를 보면 원인이 바로 드러난다.
     func applicationDidFinishLaunching(_ notification: Notification) {
         NSApplication.shared.registerForRemoteNotifications()
+        // 시험이 띄운 실행은 진짜 알림 센터에 아무것도 걸지 않는다 (→ LaunchEnvironment).
+        guard !LaunchEnvironment.isUnderTest else { return }
+        UNUserNotificationCenter.current().delegate = self
+        EventStartReminder.start(changes: .NSManagedObjectContextDidSave) {
+            EventStartReminder.plans(in: PlanStore.shared.context)
+        }
+        EventStartReminder.refresh()
     }
 
     func application(_ application: NSApplication,
@@ -35,6 +43,34 @@ final class MacAppDelegate: NSObject, NSApplicationDelegate {
                      userDidAcceptCloudKitShareWith metadata: CKShare.Metadata) {
         Task { await ScheduleShareStore.shared.accept(metadata) }
     }
+}
+
+// MARK: - 일정 시작 알림 (→ Shared/EventStartReminder.swift)
+
+extension MacAppDelegate: UNUserNotificationCenterDelegate {
+    /// 누르면 오늘 하루를 연다 — 아이폰과 같다.
+    func userNotificationCenter(_ center: UNUserNotificationCenter, didReceive response: UNNotificationResponse) async {
+        guard response.notification.request.identifier.hasPrefix(EventStartReminder.idPrefix) else { return }
+        await MainActor.run {
+            TodayOpenRequest.shared.isPending = true
+            NSApp.activate()
+            NSApp.windows.first { $0.identifier?.rawValue.hasPrefix(WeekBlocksWindow.main) == true }?
+                .makeKeyAndOrderFront(nil)
+        }
+    }
+
+    /// 앱이 앞에 있어도 배너로 보인다.
+    func userNotificationCenter(_ center: UNUserNotificationCenter,
+                                willPresent notification: UNNotification) async -> UNNotificationPresentationOptions {
+        [.banner, .sound]
+    }
+}
+
+/// 알림을 눌러 오늘 하루를 열어 달라는 부탁. ContentView 가 열고 비운다.
+@MainActor @Observable
+final class TodayOpenRequest {
+    static let shared = TodayOpenRequest()
+    var isPending = false
 }
 
 /// 창 id는 여는 쪽(ContentView)과 세우는 쪽(WeekBlocksApp)이 함께 쓰므로 한 곳에 둔다.
@@ -224,7 +260,10 @@ struct WeekBlocksApp: App {
                 }
                 .onChange(of: scenePhase) { _, phase in
                     // 뒤로 갈 때 한 벌 떠 둔다 — 같은 내용이면 금고가 알아서 건너뛴다.
-                    if phase == .background { VaultMonitor.shared.snapshotNow(reason: "background") }
+                    if phase == .background {
+                        VaultMonitor.shared.snapshotNow(reason: "background")
+                        EventStartReminder.refresh()
+                    }
                     // 할 일을 Spotlight 에 다시 싣는다 (→ TodoIntents.swift).
                     if phase != .inactive { Task { await TodoEntity.reindex() } }
                     guard phase == .active else { return }

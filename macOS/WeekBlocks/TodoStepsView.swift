@@ -37,6 +37,7 @@ struct TodoStepsView: View {
     @State private var showsHelper = false
     /// 끝낸 단계를 펼쳐 보는가. 기본은 접힘 — 줄기 바로 아래가 **지금 할 단계**가 되게.
     @State private var showsFinished = false
+    @State private var showingPaywall = false
 
     private var tree: TodoTree { TodoTree(allItems) }
 
@@ -275,6 +276,7 @@ struct TodoStepsView: View {
                     .monospacedDigit()
                     .foregroundStyle(progress >= 1 ? Color.green : Color.accentColor)
                     .contentTransition(.numericText())
+                if root.parentToken == nil { importantButton }
                 Button("완료") { dismiss() }
                     .buttonStyle(.borderedProminent)
             }
@@ -295,6 +297,28 @@ struct TodoStepsView: View {
         .padding(20)
         // '지금 단계'가 다음으로 넘어가고, 퍼센트가 굴러가고, 다 마쳤다는 줄이 대신 선다.
         .animation(Motion.row, value: progress)
+    }
+
+    /// 별표 하나. 붙이는 것만 Pro 다 (→ Shared/BacklogItem+Importance.swift).
+    private var importantButton: some View {
+        Button {
+            guard root.isImportant || PurchaseManager.shared.isPro else {
+                showingPaywall = true
+                return
+            }
+            withAnimation(Motion.squish) { root.isImportant.toggle() }
+            try? context.save()
+        } label: {
+            Image(systemName: root.isImportant ? "star.fill" : "star")
+                .font(.title3)
+                .foregroundStyle(root.isImportant ? Color.orange : .secondary)
+                .frame(width: 28, height: 28)
+                .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .help(root.isImportant ? Text("중요 표시 거두기") : Text("중요로 표시"))
+        .accessibilityLabel(root.isImportant ? Text("중요 표시 거두기") : Text("중요로 표시"))
+        .sheet(isPresented: $showingPaywall) { PaywallView(reason: WeekBlocksSpec.Gate.importance) }
     }
 
     /// 안 쪼갠 일에 걸리는 시간 — 눌러서 고른다. 새 할 일은 30분으로 태어나는데
