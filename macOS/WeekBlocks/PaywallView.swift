@@ -125,7 +125,7 @@ struct PaywallView: View {
 
     private var plusCard: some View {
         card(title: "Plus", tier: .plus) {
-            rows(PlanItem.plus)
+            rows(LeeoPlan.Feature.plus)
         } footer: {
             purchaseArea(term: $plusTerm,
                          yearly: purchases.product(WeekBlocksSpec.plusYearlyID),
@@ -136,7 +136,7 @@ struct PaywallView: View {
 
     private var proCard: some View {
         card(title: "Pro", tier: .pro, recommended: true) {
-            rows(PlanItem.pro)
+            rows(LeeoPlan.Feature.pro)
         } footer: {
             // Plus 평생을 이미 산 사람에게 평생 Pro 는 차액(올리기 상품)이다.
             purchaseArea(term: $proTerm,
@@ -286,24 +286,24 @@ struct PaywallView: View {
         }
     }
 
-    private func rows(_ items: [PlanItem]) -> some View {
-        ForEach(items.indices, id: \.self) { row(items[$0]) }
+    private func rows(_ items: [LeeoPlan.Feature]) -> some View {
+        ForEach(items.indices, id: \.self) { row(items[$0].icon, Text(items[$0].title), items[$0].detail.map { Text($0) }) }
     }
 
     private func row(_ icon: String, _ title: LocalizedStringKey, _ note: LocalizedStringKey? = nil) -> some View {
-        row(PlanItem(icon: icon, title: Text(title), note: note.map { Text($0) }))
+        row(icon, Text(title), note.map { Text($0) })
     }
 
-    private func row(_ item: PlanItem) -> some View {
+    private func row(_ icon: String, _ title: Text, _ note: Text?) -> some View {
         HStack(alignment: .top, spacing: 8) {
-            Image(systemName: item.icon)
+            Image(systemName: icon)
                 .font(.system(size: 12, weight: .semibold))
                 .foregroundStyle(.tint)
                 .frame(width: 16)
             VStack(alignment: .leading, spacing: 2) {
-                item.title.font(.system(size: 13, weight: .medium))
+                title.font(.system(size: 13, weight: .medium))
                     .fixedSize(horizontal: false, vertical: true)
-                if let note = item.note {
+                if let note {
                     note.font(.system(size: 11.5)).foregroundStyle(.secondary)
                         .fixedSize(horizontal: false, vertical: true)
                 }
@@ -313,26 +313,26 @@ struct PaywallView: View {
     }
 }
 
-// MARK: - 칸마다 열리는 것 (페이월과 '내 요금제' 화면이 함께 읽는다 → Shared/MyPlanView.swift)
+// MARK: - 칸마다 열리는 것 (페이월과 '내 요금제' 화면이 함께 읽는다 → LeeoPlanLink)
 
-extension PlanItem {
-    static let plus = [
-        PlanItem(icon: "chart.bar.xaxis", title: Text("회고 추세 8주"),
-                 note: Text("잘 되는 요일과 시간대, 번번이 미루는 일까지. 무료로는 지난 2주가 보입니다.")),
-        PlanItem(icon: "stopwatch", title: Text("계획 대비 실제"),
-                 note: Text("계획한 시간 중 해낸 시간, 일마다 계획보다 얼마나 더 걸리는지 봅니다.")),
-        PlanItem(icon: "square.on.square", title: Text("다른 주 계획 가져오기"),
-                 note: Text("잘 굴러간 주의 계획을 이번 주에 한 번에 깝니다.")),
+extension LeeoPlan.Feature {
+    static let plus: [Self] = [
+        Self(icon: "chart.bar.xaxis", title: String(localized: "회고 추세 8주"),
+                 detail: String(localized: "잘 되는 요일과 시간대, 번번이 미루는 일까지. 무료로는 지난 2주가 보입니다.")),
+        Self(icon: "stopwatch", title: String(localized: "계획 대비 실제"),
+                 detail: String(localized: "계획한 시간 중 해낸 시간, 일마다 계획보다 얼마나 더 걸리는지 봅니다.")),
+        Self(icon: "square.on.square", title: String(localized: "다른 주 계획 가져오기"),
+                 detail: String(localized: "잘 굴러간 주의 계획을 이번 주에 한 번에 깝니다.")),
     ]
 
     /// 첫 줄은 'Plus의 모든 것'. 내 요금제 화면은 그 줄 대신 Plus 의 것을 풀어 적는다.
-    static let pro = [
-        PlanItem(icon: "checkmark.circle", title: Text("Plus의 모든 것")),
-        PlanItem(icon: "person.crop.circle.badge.plus", title: Text("내 일정 공유"),
-                 note: Text("내 주간 일정을 보기 전용 링크로 보냅니다.")),
-        PlanItem(icon: "star", title: Text("중요한 일 먼저"),
-                 note: Text("별표 하나로 급하고 중요한 일이 맨 위에 섭니다.")),
+    static let pro: [Self] = [
+        Self(icon: "checkmark.circle", title: String(localized: "Plus의 모든 것")),
+        Self(icon: "person.crop.circle.badge.plus", title: String(localized: "내 일정 공유"),
+                 detail: String(localized: "내 주간 일정을 보기 전용 링크로 보냅니다.")),
+        Self(icon: "star", title: String(localized: "중요한 일 먼저"),
+                 detail: String(localized: "별표 하나로 급하고 중요한 일이 맨 위에 섭니다.")),
         // 두 앱은 서로 다른 앱이지만, 한쪽에서 산 Pro 가 다른 쪽도 연다 (→ ProMark.swift).
-        PlanItem(icon: "iphone", title: Text("한 번 사면 아이폰 앱도 함께 Pro로 열립니다.")),
+        Self(icon: "iphone", title: String(localized: "한 번 사면 아이폰 앱도 함께 Pro로 열립니다.")),
     ]
 }

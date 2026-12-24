@@ -108,14 +108,6 @@ struct SettingsView: View {
         .accessibilityElement(children: .combine)
     }
 
-    /// 내 요금제: 회원 카드와 이 칸에서 열린 것 (→ Shared/MyPlanView.swift).
-    private var myPlan: some View {
-        MyPlanView(appName: ScheduleDensityAppSpec.displayName,
-                   planName: purchases.tier == .plus ? "Plus" : "Pro",
-                   summary: entitlementNote,
-                   items: purchases.tier.planItems)
-    }
-
     /// 무료인가 열려 있는가. 한 단어로 먼저 답한다.
     ///
     /// ⚠️ **모를 때는 단정하지 않는다.** 영수증을 아직 못 읽었는데 '무료 버전'이라고 적으면,
@@ -192,10 +184,8 @@ struct SettingsView: View {
                 //    있어서 끝까지 내려가야 알 수 있었다.
                 Section {
                     // 산 사람은 눌러서 회원 카드와 열려 있는 것들을 본다. 무료는 바로 아래 줄이 요금제로 간다.
-                    if purchases.tier > .free {
-                        NavigationLink { myPlan } label: { planRow }
-                    } else {
-                        planRow
+                    LeeoPlanLink<ScheduleDensityAppSpec>(purchases.tier.plan(summary: entitlementNote)) { planRow } plans: {
+                        PaywallView()
                     }
 
                     if purchases.tier < .pro {
@@ -1773,18 +1763,21 @@ private struct GiftRow: View {
     }
 }
 
-// MARK: - 이 칸에서 열린 것 (→ MyPlanView)
+// MARK: - 이 칸에서 열린 것 (→ LeeoPlanLink)
 
 extension ProTier {
-    /// 새로 열린 것부터, 아래 칸에서 열린 것까지.
-    var planItems: [PlanItem] {
-        var items = ProTier.allCases.reversed().filter { $0 <= self }
+    /// 회원 카드 화면에 넘길 지금 요금제. 무료면 nil. 새로 열린 것부터, 아래 칸에서 열린 것까지 적는다.
+    /// ⚠️ 영수증이 아니라 앱이 아는 칸이다 — 맥에서 샀거나 평생 패스로 열린 사람에게도 카드가 선다.
+    func plan(summary: String) -> LeeoPlan? {
+        guard self > .free else { return nil }
+        var features = ProTier.allCases.reversed().filter { $0 <= self }
             .flatMap(ProFeature.opened(by:))
-            .map { PlanItem(icon: $0.systemImage, title: Text($0.title), note: Text($0.note)) }
+            .map { LeeoPlan.Feature(icon: $0.systemImage, title: $0.title, detail: $0.note) }
         if self == .pro {
-            items.append(PlanItem(icon: "laptopcomputer", title: Text("맥 '무지개 공방' Pro"),
-                                  note: Text("산 칸은 맥 '무지개 공방'에서도 그대로 열립니다.")))
+            features.append(.init(icon: "laptopcomputer", title: String(localized: "맥 '무지개 공방' Pro"),
+                                  detail: String(localized: "산 칸은 맥 '무지개 공방'에서도 그대로 열립니다.")))
         }
-        return items
+        return LeeoPlan(id: self == .pro ? "pro" : "plus", name: self == .pro ? "Pro" : "Plus",
+                        summary: summary, features: features)
     }
 }

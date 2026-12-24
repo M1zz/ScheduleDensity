@@ -552,16 +552,8 @@ struct SettingsView: View {
     /// 살 수 있을 때만 사고·되찾는 단추가 붙는다 — 살 수도 없는 것의 단추는 고장으로 읽힌다.
     private var purchaseSection: some View {
         Section {
-            // 산 사람은 눌러서 회원 카드와 열려 있는 것들을 본다 (→ Shared/MyPlanView.swift).
-            if isPaid {
-                NavigationLink {
-                    MyPlanView(appName: WeekBlocksSpec.displayName, planName: isPro ? "Pro" : "Plus",
-                               summary: tierNote,
-                               items: isPro ? PlanItem.pro.dropFirst() + PlanItem.plus : PlanItem.plus)
-                } label: { planRow }
-            } else {
-                planRow
-            }
+            // 산 사람은 눌러서 회원 카드와 열려 있는 것들을 본다. 등급은 앱이 아는 칸이라 아이폰에서 산 사람도 카드가 선다.
+            LeeoPlanLink<WeekBlocksSpec>(plan) { planRow } plans: { PaywallView() }
 
             // 동기화는 값을 받지 않는다고 **적어 둔다.** 한때 이걸 팔려 했던 앱이라,
             // 말하지 않으면 산 사람만 아이폰에 보이는 줄 안다 (→ TodoSharing.stamp).
@@ -676,6 +668,13 @@ struct SettingsView: View {
                 .font(.caption)
                 .foregroundStyle(.secondary)
         }
+    }
+
+    /// 회원 카드 화면에 넘길 지금 요금제. 무료면 nil.
+    private var plan: LeeoPlan? {
+        guard isPaid else { return nil }
+        return LeeoPlan(id: isPro ? "pro" : "plus", name: isPro ? "Pro" : "Plus", summary: tierNote,
+                        features: isPro ? LeeoPlan.Feature.pro.dropFirst() + LeeoPlan.Feature.plus : LeeoPlan.Feature.plus)
     }
 
     private var planRow: some View {

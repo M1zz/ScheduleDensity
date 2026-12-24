@@ -124,6 +124,13 @@ final class CoreFlowUITests: XCTestCase {
                           "열린 기능에 '\(name)'이 없다")
         }
         attachScreenshot("내 요금제")
+        // 카드 아래에서 요금제 화면으로 간다.
+        let plans = app.buttons["요금제 보기"]
+        for _ in 0..<4 where !plans.isHittable { app.swipeUp(velocity: .slow) }
+        attachScreenshot("내 요금제 - 아래")
+        plans.tap()
+        XCTAssertTrue(app.navigationBars["요금제"].waitForExistence(timeout: 5), "요금제 화면이 열리지 않는다")
+        attachScreenshot("요금제 화면")
     }
 
     /// 상세의 별표 하나로 목록이 갈린다 — '중요한 일' 칸이 서고, 날을 정하라고 권한다. 떼면 예전 목록이다.
