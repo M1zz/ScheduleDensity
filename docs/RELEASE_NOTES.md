@@ -1,5 +1,207 @@
 # 릴리즈 노트
 
+## 2026.52.2
+
+### 앱스토어 (한국어)
+
+일정이 시작되기 전에 미리 알려 드려요
+Pro에서는 중요한 일에 별표를 달아 먼저 봐요
+타임라인에 놓은 일을 바로 되돌릴 수 있어요
+제안에 날짜와 공휴일이 함께 보여요
+내 요금제와 열린 기능을 한곳에서 볼 수 있어요
+
+### App Store (en)
+
+Get a reminder before a plan starts
+With Pro, star what matters most
+Undo what you just put on the timeline
+Suggestions now show dates and holidays
+See your plan and its features together
+
+### App Store (en-GB)
+
+Get a reminder before a plan starts
+With Pro, star what matters most
+Undo what you just put on the timeline
+Suggestions show dates and bank holidays
+See your plan and its features together
+
+### App Store (zh-Hant)
+
+行程開始前會先提醒你
+Pro 可為重要的事加星，優先顯示
+剛放上時間線的事可以馬上復原
+建議會一併顯示日期和國定假日
+在同一處查看你的方案和已開啟的功能
+
+### App Store (zh-Hans)
+
+日程开始前会先提醒你
+Pro 可为重要的事加星，优先显示
+刚放到时间线上的事可以马上撤销
+建议会一并显示日期和节假日
+在同一处查看你的方案和已开启的功能
+
+### App Store (ja)
+
+予定が始まる前にお知らせします
+Proなら大事なことに星を付けて先に見られます
+タイムラインに置いたことをすぐ取り消せます
+提案に日付と祝日も表示されます
+プランと使える機能を1か所で確認できます
+
+### App Store (German)
+
+Erinnerung, bevor ein Termin beginnt
+Mit Pro: Stern setzen, Wichtiges zuerst
+Auf der Zeitleiste Abgelegtes widerrufen
+Vorschläge zeigen Datum und Feiertage
+Dein Abo und seine Funktionen im Blick
+
+### App Store (Spanish)
+
+Recibe un aviso antes de cada plan
+Con Pro, lo importante aparece primero
+Deshaz cambios en la línea de tiempo
+Sugerencias con fecha y festivos
+Tu plan y sus funciones en un solo sitio
+
+### App Store (French)
+
+Un rappel avant le début de vos plans
+Avec Pro, l'important passe en premier
+Annulez un ajout à la chronologie
+Suggestions avec date et jours fériés
+Votre formule et ses fonctions réunies
+
+### App Store (Italian)
+
+Un promemoria prima che inizi un impegno
+Con Pro, le cose importanti per prime
+Annulla ciò che hai messo nella sequenza
+Suggerimenti con data e festività
+Il tuo piano e le sue funzioni insieme
+
+### App Store (pt-BR)
+
+Receba um lembrete antes de cada plano
+No Pro, o importante aparece primeiro
+Desfaça o que pôs na linha do tempo
+Sugestões mostram a data e os feriados
+Seu plano e os recursos em um só lugar
+
+### App Store (Russian)
+
+Напоминание до начала запланированного
+В Pro отмечайте важное звёздочкой
+Отмена действий прямо на хронологии
+В подсказках видны даты и праздники
+Ваш тариф и его функции на одном экране
+
+### App Store (Czech)
+
+Upozornění, než plán začne
+S Pro uvidíte důležité úkoly první
+Přidání na časovou osu lze hned odvolat
+Návrhy ukazují datum i státní svátky
+Váš tarif a jeho funkce na jednom místě
+
+### App Store (Danish)
+
+Få en påmindelse, før en plan starter
+Med Pro: det vigtige står først
+Fortryd det, du lagde på tidslinjen
+Forslag viser nu dato og helligdage
+Dit abonnement og dets funktioner samlet
+
+### App Store (Greek)
+
+Υπενθύμιση πριν ξεκινήσει ένα πλάνο
+Με το Pro, πρώτα τα σημαντικά
+Αναιρέστε ό,τι βάλατε στο χρονολόγιο
+Προτάσεις με ημερομηνία και αργίες
+Το πακέτο και οι λειτουργίες του μαζί
+
+### App Store (Finnish)
+
+Muistutus ennen kuin suunnitelma alkaa
+Pro: tähti nostaa tärkeät ensimmäisiksi
+Kumoa aikajanalle lisäämäsi asia heti
+Ehdotuksissa näkyvät päivä ja pyhät
+Tilauksesi ja sen ominaisuudet yhdessä
+
+### App Store (Indonesian)
+
+Dapatkan pengingat sebelum rencana mulai
+Di Pro, yang penting tampil lebih dulu
+Urungkan yang baru ditaruh di linimasa
+Saran menampilkan tanggal dan hari libur
+Lihat paket dan fiturnya di satu tempat
+
+### App Store (Norwegian Bokmål)
+
+Få en påminnelse før en plan starter
+Med Pro: stjerne på det viktigste
+Angre det du nettopp la på tidslinjen
+Forslag viser nå dato og helligdager
+Abonnementet og funksjonene på ett sted
+
+### App Store (Dutch)
+
+Een herinnering voordat een plan begint
+Met Pro: belangrijke dingen eerst
+Herstel wat je op de tijdlijn zette
+Suggesties tonen nu datum en feestdagen
+Je abonnement en de functies op één plek
+
+### App Store (Polish)
+
+Przypomnienie, zanim plan się zacznie
+W Pro ważne sprawy są na górze
+Cofnij to, co trafiło na oś czasu
+Sugestie pokazują datę i święta
+Twój plan i jego funkcje razem
+
+### App Store (Swedish)
+
+Få en påminnelse innan en plan börjar
+Med Pro: det viktiga visas först
+Ångra det du nyss lade på tidslinjen
+Förslag visar nu datum och helgdagar
+Abonnemang och funktioner samlade
+
+### App Store (Thai)
+
+แจ้งเตือนก่อนแผนจะเริ่ม
+Pro ติดดาวเรื่องสำคัญเพื่อดูก่อนได้
+เลิกทำสิ่งที่เพิ่งวางบนไทม์ไลน์ได้ทันที
+คำแนะนำแสดงวันที่และวันหยุดด้วย
+ดูแพ็กเกจและฟีเจอร์ของคุณได้ในที่เดียว
+
+### App Store (Turkish)
+
+Plan başlamadan önce hatırlatma alın
+Pro ile önemli işler öne geçer
+Zaman çizelgesine koyduğunuzu geri alın
+Öneriler tarih ve tatilleri gösterir
+Paketiniz ve özellikleri tek bir yerde
+
+### App Store (Vietnamese)
+
+Nhắc bạn trước khi kế hoạch bắt đầu
+Với Pro, việc quan trọng hiện trước
+Hoàn tác việc vừa đặt lên lịch
+Gợi ý hiện cả ngày tháng và ngày lễ
+Xem gói và tính năng của bạn ở một nơi
+
+### App Store (Arabic)
+
+تذكير قبل أن تبدأ خطتك
+مع Pro ضع نجمة ليظهر المهم أولًا
+تراجع عمّا وضعته للتو في الجدول الزمني
+الاقتراحات تعرض التاريخ والعطل الرسمية
+باقتك وميزاتها في مكان واحد
+
 ## 2026.51.1
 
 ### 앱스토어 (한국어)
