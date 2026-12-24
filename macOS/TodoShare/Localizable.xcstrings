@@ -6914,12 +6914,6 @@
             "value" : "時間が書かれていないので、5分で閉じられるかはまだ分かりません。"
           }
         },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "시간을 안 적어 두어서, 5분 안에 닫히는지 아직 모릅니다."
-          }
-        },
         "nb" : {
           "stringUnit" : {
             "state" : "translated",

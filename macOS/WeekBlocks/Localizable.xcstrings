@@ -85773,12 +85773,6 @@
             "value" : "お互いを待ちません。残りの中から5分で手に取れるものを先に並べます。"
           }
         },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "서로 기다리지 않습니다. 남은 것 중 5분에 집을 수 있는 것부터 세웁니다."
-          }
-        },
         "nb" : {
           "stringUnit" : {
             "state" : "translated",
@@ -88151,12 +88145,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "順番どおり"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "순서대로"
           }
         },
         "nb" : {
@@ -94980,12 +94968,6 @@
             "value" : "順不同"
           }
         },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "아무거나"
-          }
-        },
         "nb" : {
           "stringUnit" : {
             "state" : "translated",
@@ -101064,12 +101046,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "前のステップが終わってから次に進みます。"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "앞 단계가 끝나야 다음이 옵니다."
           }
         },
         "nb" : {
