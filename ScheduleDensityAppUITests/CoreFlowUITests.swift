@@ -39,7 +39,7 @@ final class CoreFlowUITests: XCTestCase {
 
     func testAddTodoThenVisitRainbowAndSettings() throws {
         // 1. 할 일 탭에서 한 줄 적는다.
-        let add = app.navigationBars.buttons["할 일 추가"]
+        let add = barButton("할 일 추가")
         XCTAssertTrue(add.waitForExistence(timeout: 15))
         add.tap()
 
@@ -63,7 +63,7 @@ final class CoreFlowUITests: XCTestCase {
         XCTAssertTrue(accept.waitForNonExistence(timeout: 5))
 
         // 3. 무지개는 탭이 아니라 할 일 화면의 단추로 연다.
-        app.navigationBars.buttons["무지개"].tap()
+        barButton("무지개").tap()
         let settings = settingsButton
         XCTAssertTrue(settings.waitForExistence(timeout: 10))
 
@@ -89,7 +89,9 @@ final class CoreFlowUITests: XCTestCase {
 
         // 5. 시험이 적은 줄은 시험이 지운다. 스토어는 `-uiTesting` 으로 메모리에만 있지만,
         //    그 표시가 빠지는 날에도 'UI 시험 N' 이 사람의 목록에 남지 않게 (2026-11-27 에 실제로 남았다).
-        let done = app.navigationBars.buttons["완료"]
+        let done = barButton("완료")
+        // 접히는 아이폰은 아래로 내리면 위 막대가 단추째 숨는다. 맨 위로 올리면 다시 선다.
+        for _ in 0..<4 where !done.waitForExistence(timeout: 2) { app.swipeDown() }
         XCTAssertTrue(done.waitForExistence(timeout: 5))
         done.tap()
         // 무지개 시트를 닫고 할 일로.
@@ -109,7 +111,7 @@ final class CoreFlowUITests: XCTestCase {
 
     /// 설정 맨 위의 요금제 줄을 누르면 회원 카드와 그 칸에서 열린 것들이 나온다 (개발 빌드는 늘 Pro 다).
     func testPlanRowOpensMemberCardAndFeatures() throws {
-        let rainbow = app.navigationBars.buttons["무지개"]
+        let rainbow = barButton("무지개")
         XCTAssertTrue(rainbow.waitForExistence(timeout: 15))
         rainbow.tap()
         XCTAssertTrue(settingsButton.waitForExistence(timeout: 10))
@@ -135,7 +137,7 @@ final class CoreFlowUITests: XCTestCase {
 
     /// 상세의 별표 하나로 목록이 갈린다 — '중요한 일' 칸이 서고, 날을 정하라고 권한다. 떼면 예전 목록이다.
     func testStarRaisesTodoAndUnstarRestores() throws {
-        let add = app.navigationBars.buttons["할 일 추가"]
+        let add = barButton("할 일 추가")
         XCTAssertTrue(add.waitForExistence(timeout: 15))
         add.tap()
         let field = app.textFields.firstMatch
@@ -152,10 +154,10 @@ final class CoreFlowUITests: XCTestCase {
         XCTAssertFalse(app.staticTexts["중요한 일"].exists, "별표가 없으면 칸이 없다")
 
         app.staticTexts[title].tap()
-        let star = app.navigationBars.buttons["중요로 표시"]
+        let star = barButton("중요로 표시")
         XCTAssertTrue(star.waitForExistence(timeout: 5))
         star.tap()
-        let unstar = app.navigationBars.buttons["중요 표시 거두기"]
+        let unstar = barButton("중요 표시 거두기")
         XCTAssertTrue(unstar.waitForExistence(timeout: 5))
         attachScreenshot("별표 - 상세")
         app.navigationBars.buttons.element(boundBy: 0).tap()
@@ -175,7 +177,7 @@ final class CoreFlowUITests: XCTestCase {
 
     /// 사용자 의견: "밀어서 지우면 앱이 죽는다". 단계와 할 일을 밀어서 지워도 앱이 살아 있어야 한다.
     func testSwipeDeleteStepAndTodoDoesNotCrash() throws {
-        let add = app.navigationBars.buttons["할 일 추가"]
+        let add = barButton("할 일 추가")
         XCTAssertTrue(add.waitForExistence(timeout: 15))
         add.tap()
         let field = app.textFields.firstMatch
@@ -210,7 +212,7 @@ final class CoreFlowUITests: XCTestCase {
         XCTAssertTrue(nameField.waitForExistence(timeout: 5), "가운데 단계를 눌러 고칠 수 있다")
         nameField.tap()
         app.typeText("고침")
-        app.navigationBars.buttons["완료"].tap()
+        barButton("완료").tap()
         // 커서가 이름의 어디에 서는지는 기기마다 달라, 고친 글자가 들어갔는지만 본다.
         let edited = app.staticTexts.matching(NSPredicate(format: "label CONTAINS %@ AND label CONTAINS %@", "둘째", "고침")).firstMatch
         XCTAssertTrue(edited.waitForExistence(timeout: 5), "고친 이름이 목록에 선다")
@@ -241,10 +243,10 @@ final class CoreFlowUITests: XCTestCase {
     func testAccessibilityAuditOnMainScreens() throws {
         // 점검이 찾은 문제를 한 번에 다 보이게 한다(첫 문제에서 멈추면 하나씩 고치며 몇 번을 돌려야 한다).
         continueAfterFailure = true
-        XCTAssertTrue(app.navigationBars.buttons["할 일 추가"].waitForExistence(timeout: 15))
+        XCTAssertTrue(barButton("할 일 추가").waitForExistence(timeout: 15))
         try app.performAccessibilityAudit(for: auditTypes, issueHandler)
 
-        app.navigationBars.buttons["무지개"].tap()
+        barButton("무지개").tap()
         XCTAssertTrue(settingsButton.waitForExistence(timeout: 10))
         // 무지개는 칸이 천 개가 넘어, 모든 점검을 한 번에 돌리면 "시간 안에 못 끝냄"으로 떨어진다
         // (일정이 있을 때). 같은 점검을 종류별로 나눠 돌린다 — 보는 것은 그대로다.
@@ -258,7 +260,7 @@ final class CoreFlowUITests: XCTestCase {
 
     /// 목록 ↔ 타임라인. 타임라인에서는 할 일이 아래 알약 한 줄로 줄고, 끌어 놓으면 그 시각에 선다.
     func testTimelineModeShrinksTodosAndPlacesOnDrop() throws {
-        let add = app.navigationBars.buttons["할 일 추가"]
+        let add = barButton("할 일 추가")
         XCTAssertTrue(add.waitForExistence(timeout: 15))
         add.tap()
         let field = app.textFields.firstMatch
@@ -280,8 +282,9 @@ final class CoreFlowUITests: XCTestCase {
         XCTAssertTrue(chip.waitForExistence(timeout: 5), "할 일이 알약으로 아래에 선다")
         XCTAssertGreaterThan(chip.frame.minY, app.frame.midY, "타임라인 아래에 선다")
         let target = app.coordinate(withNormalizedOffset: CGVector(dx: 0.45, dy: 0.55))
+        // 바쁜 Mac 의 시뮬레이터는 끌기가 늦게 따라온다. 넉넉히 누르고, 놓기 전에 머문다.
         chip.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5))
-            .press(forDuration: 1.0, thenDragTo: target, withVelocity: .slow, thenHoldForDuration: 0.6)
+            .press(forDuration: 2.0, thenDragTo: target, withVelocity: .slow, thenHoldForDuration: 2.0)
         sleep(2)
         attachScreenshot("끌어 놓은 뒤")
 
@@ -296,9 +299,23 @@ final class CoreFlowUITests: XCTestCase {
         // 나중에는 블록을 눌러 되돌린다.
         sleep(1)
         chip.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5))
-            .press(forDuration: 1.0, thenDragTo: target, withVelocity: .slow, thenHoldForDuration: 0.6)
+            .press(forDuration: 2.0, thenDragTo: target, withVelocity: .slow, thenHoldForDuration: 2.0)
         XCTAssertTrue(placed.waitForExistence(timeout: 5))
         XCTAssertTrue(app.buttons["되돌리기"].waitForNonExistence(timeout: 15), "되돌리기는 잠깐만 선다")
+
+        // 블록 위를 그냥 쓸면 화면이 넘어간다 — 옮기기 손짓이 스크롤을 막거나 블록을 끌고 가면 안 된다.
+        let resting = placed.label
+        let top = placed.frame.minY
+        let finger = placed.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5))
+        finger.press(forDuration: 0.05, thenDragTo: finger.withOffset(CGVector(dx: 0, dy: -120)))
+        sleep(1)
+        let scrolled = placed.frame.minY
+        XCTAssertLessThan(scrolled, top - 40, "블록 위를 쓸어도 스크롤된다")
+        XCTAssertEqual(placed.label, resting, "쓸었다고 블록이 옮겨지면 안 된다")
+        let back0 = app.coordinate(withNormalizedOffset: .zero)
+            .withOffset(CGVector(dx: placed.frame.midX, dy: placed.frame.midY))
+        back0.press(forDuration: 0.05, thenDragTo: back0.withOffset(CGVector(dx: 0, dy: 120)))
+        sleep(1)
 
         // 놓인 블록은 길게 눌러 다른 시각으로 옮긴다. 되돌리기는 옮기기 전 자리로 돌려놓는다.
         let before = placed.label
@@ -335,10 +352,23 @@ final class CoreFlowUITests: XCTestCase {
         add(shot)
     }
 
+    /// 화면 막대의 단추. 접히는 아이폰은 같은 단추를 위 막대가 아니라 옆의 세로 도구 막대에 세운다
+    /// (iOS 27.1 iPhone Duo) — 어느 막대에 서든 같은 이름으로 찾는다.
+    private func barButton(_ label: String) -> XCUIElement {
+        let bars = [XCUIElement.ElementType.navigationBar, .toolbar].map { NSNumber(value: $0.rawValue) }
+        return app.descendants(matching: .any)
+            .matching(NSPredicate(format: "elementType IN %@", bars))
+            .buttons[label].firstMatch
+    }
+
     /// 설정 단추. 맥 소개를 아직 안 봤으면 라벨이 "설정, 새로 볼 것 있음"이 된다.
-    /// 할 일 화면에도 설정 단추가 있어, 무지개 막대('주간 플래너') 안에서만 찾는다.
+    /// 할 일 화면에도 설정 단추가 있어, 무지개 막대('주간 플래너')와 접히는 아이폰의 세로 도구 막대에서만 찾는다.
     private var settingsButton: XCUIElement {
-        app.navigationBars["주간 플래너"].buttons.matching(NSPredicate(format: "label BEGINSWITH %@", "설정")).firstMatch
+        app.descendants(matching: .any)
+            .matching(NSPredicate(format: "(elementType == %d AND identifier == %@) OR elementType == %d",
+                                  XCUIElement.ElementType.navigationBar.rawValue, "주간 플래너",
+                                  XCUIElement.ElementType.toolbar.rawValue))
+            .buttons.matching(NSPredicate(format: "label BEGINSWITH %@", "설정")).firstMatch
     }
 
     /// 모든 점검을 돌린다. 거르는 것은 아래 `issueHandler` 에 근거와 함께 적은 시스템 몫뿐이다.

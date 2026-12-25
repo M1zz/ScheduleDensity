@@ -1,0 +1,73 @@
+{
+  "features": [
+    {
+      "id": "todo-write",
+      "title": "할 일 적고 무지개와 설정 열기",
+      "test": "ScheduleDensityAppUITests/CoreFlowUITests/testAddTodoThenVisitRainbowAndSettings",
+      "steps": [
+        "할 일 탭에서 한 줄을 적고 걸리는 시간을 고른다",
+        "제안을 받아들인 뒤 무지개와 설정을 연다",
+        "적은 일을 밀어서 지운다"
+      ],
+      "expect": "적은 일이 목록에 서고, 화면이 모두 열리고, 지우면 사라진다"
+    },
+    {
+      "id": "timeline-move",
+      "title": "타임라인에 놓고 다른 시간으로 옮기기",
+      "test": "ScheduleDensityAppUITests/CoreFlowUITests/testTimelineModeShrinksTodosAndPlacesOnDrop",
+      "steps": [
+        "할 일을 타임라인에 끌어 놓는다",
+        "놓인 블록을 길게 눌러 위로 끈다",
+        "되돌리기를 누른다"
+      ],
+      "expect": "놓은 시각에 서고, 옮기면 시각이 바뀌고, 되돌리면 옮기기 전 시각으로 돌아온다"
+    },
+    {
+      "id": "todo-steps",
+      "title": "할 일을 단계로 나눠 차례로 끝내기",
+      "test": "ScheduleDensityAppTests/TodoTreeTests",
+      "steps": [
+        "할 일에 단계를 둘 적는다",
+        "첫 단계부터 끝낸다"
+      ],
+      "expect": "단계가 차례로 끝나고, 마지막 단계를 끝내면 할 일도 끝난다"
+    },
+    {
+      "id": "rainbow-density",
+      "title": "무지개에서 겹친 일 보기",
+      "test": "ScheduleDensityAppTests/DensityCalculatorTests",
+      "steps": [
+        "기간이 겹치는 일정 둘을 그린다"
+      ],
+      "expect": "겹친 날만 두 겹으로 세고, 쉬는 날로 뺀 날은 세지 않는다"
+    },
+    {
+      "id": "timer-now",
+      "title": "지금 하는 일의 남은 시간 세기",
+      "test": "ScheduleDensityAppTests/ScheduleClockTests",
+      "steps": [
+        "겹친 일정이 있는 시각에 타이머를 본다"
+      ],
+      "expect": "가장 짧은 일을 골라 일정이 끝나는 시각까지 세고, 자정을 넘는 잠도 하나로 센다"
+    },
+    {
+      "id": "store-reopen",
+      "title": "적은 것이 앱을 껐다 켜도 남기",
+      "test": "ScheduleDensityAppTests/StoreReopenTests",
+      "steps": [
+        "할 일과 단계, 일정을 적고 앱을 끈다",
+        "앱을 다시 켠다"
+      ],
+      "expect": "할 일과 단계, 옮긴 시각, 무지개 일정이 그대로 있다"
+    },
+    {
+      "id": "purchase-keep",
+      "title": "산 요금제가 풀리지 않기",
+      "test": "ScheduleDensityAppTests/EntitlementLatchTests",
+      "steps": [
+        "평생 이용권을 산 기기에서 영수증을 읽지 못한 채 앱을 연다"
+      ],
+      "expect": "산 기능이 그대로 열려 있고, 환불했을 때만 닫힌다"
+    }
+  ]
+}
