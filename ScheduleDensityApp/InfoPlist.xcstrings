@@ -323,7 +323,7 @@
         "cs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Čte vybrané kalendáře, aby se jejich události mohly zobrazit ve vaší duze. Do kalendářů nic nezapisuje a události nikam neodesílá."
+            "value" : "Čte vybrané kalendáře, aby se jejich události mohly zobrazit na vaší Duze. Do kalendářů nic nezapisuje a události nikam neodesílá."
           }
         },
         "da" : {
@@ -335,7 +335,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Liest die Kalender, die du auswählst, damit ihre Termine auf deinem Regenbogen erscheinen. In deine Kalender wird nichts geschrieben, und Termine werden nirgendwohin gesendet."
+            "value" : "Liest die Kalender, die du auswählst, damit ihre Termine in deinem Regenbogen erscheinen. In deine Kalender wird nichts geschrieben, und Termine werden nirgendwohin gesendet."
           }
         },
         "el" : {
@@ -347,13 +347,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Reads the calendars you pick so their events can show on your rainbow. Nothing is written to your calendars, and events are never sent anywhere."
+            "value" : "Reads the calendars you pick so their events can show on your Rainbow. Nothing is written to your calendars, and events are never sent anywhere."
           }
         },
         "en-GB" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Reads the calendars you pick so their events can show on your rainbow. Nothing is written to your calendars, and events are never sent anywhere."
+            "value" : "Reads the calendars you pick so their events can show on your Rainbow. Nothing is written to your calendars, and events are never sent anywhere."
           }
         },
         "es" : {

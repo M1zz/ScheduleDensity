@@ -91,7 +91,7 @@
         "nb" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Gjøremålsliste i ${applicationName}"
+            "value" : "Oppgaveliste i ${applicationName}"
           }
         },
         "nl" : {
@@ -133,7 +133,7 @@
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "${applicationName} iş listesi"
+            "value" : "${applicationName} görev listesi"
           }
         },
         "vi" : {
@@ -145,7 +145,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "${applicationName}待办清单"
+            "value" : "${applicationName}待办列表"
           }
         },
         "zh-Hant" : {
@@ -213,7 +213,7 @@
         "fi" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Lisää tehtävä ${applicationName}iin"
+            "value" : "Lisää tehtävä appiin ${applicationName}"
           }
         },
         "fr" : {
@@ -237,7 +237,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "${applicationName}にToDoを追加"
+            "value" : "${applicationName}にやることを追加"
           }
         },
         "ko" : {
@@ -249,7 +249,7 @@
         "nb" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Legg til et gjøremål i ${applicationName}"
+            "value" : "Legg til en oppgave i ${applicationName}"
           }
         },
         "nl" : {
@@ -291,7 +291,7 @@
         "tr" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "${applicationName} uygulamasına iş ekle"
+            "value" : "${applicationName} uygulamasına görev ekle"
           }
         },
         "vi" : {
@@ -362,7 +362,7 @@
         "fi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Uusi tehtävä ${applicationName}issa"
+            "value" : "Uusi tehtävä apissa ${applicationName}"
           }
         },
         "fr" : {
@@ -386,7 +386,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "${applicationName}で新しいToDo"
+            "value" : "${applicationName}で新しいやること"
           }
         },
         "ko" : {
@@ -398,7 +398,7 @@
         "nb" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Nytt gjøremål i ${applicationName}"
+            "value" : "Ny oppgave i ${applicationName}"
           }
         },
         "nl" : {
@@ -440,7 +440,7 @@
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "${applicationName} içinde yeni iş"
+            "value" : "${applicationName} içinde yeni görev"
           }
         },
         "vi" : {
@@ -516,7 +516,7 @@
         "fi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Avaa ${target} ${applicationName}issa"
+            "value" : "Avaa ${target} apissa ${applicationName}"
           }
         },
         "fr" : {
@@ -670,7 +670,7 @@
         "fi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Mitä minulla on vielä tehtävänä ${applicationName}issa"
+            "value" : "Mitä minulla on vielä tehtävänä apissa ${applicationName}"
           }
         },
         "fr" : {

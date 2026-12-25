@@ -36,13 +36,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "'%@' won't finish in one go"
+            "value" : "“%@” won't finish in one go"
           }
         },
         "en-GB" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "'%@' won't finish in one go"
+            "value" : "“%@” won't finish in one go"
           }
         },
         "es" : {
@@ -190,13 +190,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "'%@' comes after '%@'. Work started before the decision is made won't close in a fragment or in a block. Move the decision earlier."
+            "value" : "“%@” comes after “%@”. Work started before the decision is made won't close in a fragment or in a chunk. Move the decision earlier."
           }
         },
         "en-GB" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "'%@' comes after '%@'. Work started before the decision is made won't close in a fragment or in a block. Move the decision earlier."
+            "value" : "“%@” comes after “%@”. Work started before the decision is made won't close in a fragment or in a chunk. Move the decision earlier."
           }
         },
         "es" : {
@@ -344,13 +344,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Put a closing step last — send it, publish it, submit it. The final 10% of a job that's 90% done is the best possible use of a fragment, and closing it leaves the block of time after it clean."
+            "value" : "Put a closing step last — send it, publish it, submit it. The final 10% of a job that's 90% done is the best possible use of a fragment, and closing it leaves the chunk of time after it clean."
           }
         },
         "en-GB" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Put a closing step last — send it, publish it, submit it. The final 10% of a job that's 90% done is the best possible use of a fragment, and closing it leaves the block of time after it clean."
+            "value" : "Put a closing step last — send it, publish it, submit it. The final 10% of a job that's 90% done is the best possible use of a fragment, and closing it leaves the chunk of time after it clean."
           }
         },
         "es" : {
@@ -1838,7 +1838,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "五分钟内能做到底吗？"
+            "value" : "5 分钟内能做到底吗？"
           }
         },
         "zh-Hant" : {
@@ -1992,7 +1992,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "没有能在五分钟空档拿起来做的步骤"
+            "value" : "没有能在 5 分钟空档拿起来做的步骤"
           }
         },
         "zh-Hant" : {
@@ -2062,7 +2062,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Passé"
+            "value" : "Sauté"
           }
         },
         "id" : {
@@ -2174,7 +2174,7 @@
         "da" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "En beslutning ligger bag arbejdet"
+            "value" : "Beslutningen kommer efter arbejdet"
           }
         },
         "de" : {
@@ -2608,7 +2608,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "写作、实现、设计这类需要重新加载脉络的事，若只给碎片大小的时间，只会热身就结束。请增加时间，或在前面另外加一个“准备”的碎片步骤。"
+            "value" : "写作、实现、设计这类需要重新进入状态的事，若只给碎片大小的时间，只会热身就结束。请增加时间，或在前面另外加一个“准备”的碎片步骤。"
           }
         },
         "zh-Hant" : {
@@ -2808,13 +2808,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Unfinished work leaves residue that eats into the next block of time."
+            "value" : "Unfinished work leaves residue that eats into the next chunk of time."
           }
         },
         "en-GB" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Unfinished work leaves residue that eats into the next block of time."
+            "value" : "Unfinished work leaves residue that eats into the next chunk of time."
           }
         },
         "es" : {
@@ -3578,13 +3578,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "It takes 23 minutes on average just to get back into it. In a fragment you'd only be warming up — give it more time, or put it in a block."
+            "value" : "It takes 23 minutes on average just to get back into it. In a fragment you'd only be warming up — give it more time, or put it in a chunk."
           }
         },
         "en-GB" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "It takes 23 minutes on average just to get back into it. In a fragment you'd only be warming up — give it more time, or put it in a block."
+            "value" : "It takes 23 minutes on average just to get back into it. In a fragment you'd only be warming up — give it more time, or put it in a chunk."
           }
         },
         "es" : {
@@ -3686,7 +3686,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "光是重新进入状况平均就要 23 分钟。放在碎片里只会热身就结束，请增加时间，或放在整块时间。"
+            "value" : "光是重新进入状态平均就要 23 分钟。放在碎片里只会热身就结束，请增加时间，或放在整块时间。"
           }
         },
         "zh-Hant" : {
@@ -3702,13 +3702,13 @@
         "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "تحقق"
+            "value" : "محقَّقة"
           }
         },
         "cs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Hotovo"
+            "value" : "Splněno"
           }
         },
         "da" : {
@@ -3744,13 +3744,13 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Hecho"
+            "value" : "Cumplido"
           }
         },
         "fi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Valmis"
+            "value" : "Saavutettu"
           }
         },
         "fr" : {
@@ -3804,7 +3804,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Concluído"
+            "value" : "Cumprido"
           }
         },
         "ru" : {
@@ -3886,13 +3886,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Block"
+            "value" : "Chunk"
           }
         },
         "en-GB" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Block"
+            "value" : "Chunk"
           }
         },
         "es" : {
@@ -4040,13 +4040,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "This is a block. Give it time you've set aside."
+            "value" : "This is a chunk. Give it time you've set aside."
           }
         },
         "en-GB" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "This is a block. Give it time you've set aside."
+            "value" : "This is a chunk. Give it time you've set aside."
           }
         },
         "es" : {
@@ -4302,7 +4302,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "只要打开链接和数据就好。先在这里付掉正式工作的热身成本。"
+            "value" : "只要打开链接和资料就好。先在这里付掉正式工作的热身成本。"
           }
         },
         "zh-Hant" : {
@@ -4520,7 +4520,7 @@
         "fi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Mikään ei päätä loppua"
+            "value" : "Päättävä vaihe puuttuu"
           }
         },
         "fr" : {
@@ -4764,7 +4764,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "需要重新读回脉络的事，在碎片里只会热身就结束。"
+            "value" : "需要重新进入状态的事，在碎片里只会热身就结束。"
           }
         },
         "zh-Hant" : {
@@ -4918,7 +4918,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "每个步骤都需要坐下来做。加一个能在碎片里收尾的步骤，例如收集数据、写一行笔记，原本白白流走的空档就会用在这件事上。"
+            "value" : "每个步骤都需要坐下来做。加一个能在碎片里收尾的步骤，例如收集资料、写一行笔记，原本白白流走的空档就会用在这件事上。"
           }
         },
         "zh-Hant" : {
@@ -5580,13 +5580,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "The gap is gone before you finish choosing. Make decisions in a block, and send only the settled work to fragment steps."
+            "value" : "The gap is gone before you finish choosing. Make decisions in a chunk, and send only the settled work to fragment steps."
           }
         },
         "en-GB" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "The gap is gone before you finish choosing. Make decisions in a block, and send only the settled work to fragment steps."
+            "value" : "The gap is gone before you finish choosing. Make decisions in a chunk, and send only the settled work to fragment steps."
           }
         },
         "es" : {
@@ -5843,7 +5843,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "排水孔"
+            "value" : "排水口"
           }
         },
         "zh-Hant" : {
@@ -5859,13 +5859,13 @@
         "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "تحقق جزئيًا"
+            "value" : "محقَّقة جزئيًا"
           }
         },
         "cs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Částečně hotovo"
+            "value" : "Částečně splněno"
           }
         },
         "da" : {
@@ -5901,13 +5901,13 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Hecho en parte"
+            "value" : "Cumplido en parte"
           }
         },
         "fi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Osittain tehty"
+            "value" : "Osittain saavutettu"
           }
         },
         "fr" : {
@@ -5961,7 +5961,7 @@
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Parcialmente concluída"
+            "value" : "Cumprido em parte"
           }
         },
         "ru" : {
@@ -6151,7 +6151,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "没有写下时间，所以还不知道能否在五分钟内收尾。"
+            "value" : "没有写下时间，所以还不知道能否在 5 分钟内收尾。"
           }
         },
         "zh-Hant" : {
@@ -6417,7 +6417,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Późny wieczór"
+            "value" : "Późna noc"
           }
         },
         "pt-BR" : {
@@ -6511,7 +6511,7 @@
         "en-GB" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Late night (after 11 PM)"
+            "value" : "Late night (after 23:00)"
           }
         },
         "es" : {
@@ -6571,7 +6571,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Późny wieczór (po 23:00)"
+            "value" : "Późna noc (po 23:00)"
           }
         },
         "pt-BR" : {
@@ -6819,7 +6819,7 @@
         "en-GB" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Morning (6 AM–12 PM)"
+            "value" : "Morning (06–12)"
           }
         },
         "es" : {
@@ -6903,7 +6903,7 @@
         "th" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "เช้า (06–12)"
+            "value" : "เช้า (06:00–12:00)"
           }
         },
         "tr" : {
@@ -7719,7 +7719,7 @@
         "da" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Eftermiddag (12–18)"
+            "value" : "Eftermiddag (kl. 12–18)"
           }
         },
         "de" : {
@@ -7743,7 +7743,7 @@
         "en-GB" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Afternoon (12–6 PM)"
+            "value" : "Afternoon (12–18)"
           }
         },
         "es" : {
@@ -7791,7 +7791,7 @@
         "nb" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ettermiddag (12–18)"
+            "value" : "Ettermiddag (kl. 12–18)"
           }
         },
         "nl" : {
@@ -7827,7 +7827,7 @@
         "th" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "บ่าย (12–18)"
+            "value" : "บ่าย (12:00–18:00)"
           }
         },
         "tr" : {
@@ -7874,7 +7874,7 @@
         "da" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "dette"
+            "value" : "denne opgave"
           }
         },
         "de" : {
@@ -7922,7 +7922,7 @@
         "id" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "ini"
+            "value" : "pekerjaan ini"
           }
         },
         "it" : {
@@ -8514,7 +8514,7 @@
         "en-GB" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Evening (6–11 PM)"
+            "value" : "Evening (18–23)"
           }
         },
         "es" : {
@@ -8598,7 +8598,7 @@
         "th" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "เย็น (18–23)"
+            "value" : "เย็น (18:00–23:00)"
           }
         },
         "tr" : {
@@ -8918,13 +8918,13 @@
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Các mảnh thời gian không cộng dồn thành tổng. Mười hai khoảng năm phút không bằng một giờ. Vì vậy nên tách ngay từ đầu những bước làm được trong năm phút với những bước cần thời gian được giữ riêng."
+            "value" : "Các mảnh thời gian không cộng dồn thành tổng. Mười hai lần năm phút không phải là 60 phút. Vì vậy nên tách ngay từ đầu những bước làm được trong năm phút với những bước cần thời gian được giữ riêng."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "碎片时间无法换算成总量。十二次五分钟不等于六十分钟。所以最好一开始就把“有五分钟时能拿起来做的步骤”和“只在预留时间做的步骤”分开。"
+            "value" : "碎片时间无法换算成总量。十二次 5 分钟不等于 60 分钟。所以最好一开始就把“有 5 分钟时能拿起来做的步骤”和“只在预留时间做的步骤”分开。"
           }
         },
         "zh-Hant" : {
@@ -8970,13 +8970,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Fragments and blocks are separated"
+            "value" : "Fragments and chunks are separated"
           }
         },
         "en-GB" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Fragments and blocks are separated"
+            "value" : "Fragments and chunks are separated"
           }
         },
         "es" : {
@@ -9124,13 +9124,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%lld steps can be picked up in a fragment; %lld need time you've set aside. When five minutes open up, take a fragment; when you've held time, take a block."
+            "value" : "%lld steps can be picked up in a fragment; %lld need time you've set aside. When five minutes open up, take a fragment; when you've held time, take a chunk."
           }
         },
         "en-GB" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%lld steps can be picked up in a fragment; %lld need time you've set aside. When five minutes open up, take a fragment; when you've held time, take a block."
+            "value" : "%lld steps can be picked up in a fragment; %lld need time you've set aside. When five minutes open up, take a fragment; when you've held time, take a chunk."
           }
         },
         "es" : {
@@ -9232,7 +9232,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "能在碎片中做的步骤有 %lld 个，要在预留时间做的步骤有 %lld 个。有五分钟时做碎片步骤，有预留时间时做整块步骤即可。"
+            "value" : "能在碎片中做的步骤有 %lld 个，要在预留时间做的步骤有 %lld 个。有 5 分钟时做碎片步骤，有预留时间时做整块步骤即可。"
           }
         },
         "zh-Hant" : {
@@ -9386,7 +9386,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "这是碎片。有五分钟时拿起来做就好。"
+            "value" : "这是碎片。有 5 分钟时拿起来做就好。"
           }
         },
         "zh-Hant" : {
@@ -9930,13 +9930,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%lld block-sized jobs have been given too little time"
+            "value" : "%lld chunk-sized jobs have been given too little time"
           }
         },
         "en-GB" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%lld block-sized jobs have been given too little time"
+            "value" : "%lld chunk-sized jobs have been given too little time"
           }
         },
         "es" : {
@@ -10020,7 +10020,7 @@
         "th" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "งานขนาดช่วงเวลายาว %lld รายการถูกจองเวลาไว้สั้นเกินไป"
+            "value" : "งานก้อนใหญ่ %lld รายการถูกจองเวลาไว้สั้นเกินไป"
           }
         },
         "tr" : {
@@ -10084,13 +10084,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Short block"
+            "value" : "Short chunk"
           }
         },
         "en-GB" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Short block"
+            "value" : "Short chunk"
           }
         },
         "es" : {
@@ -10174,7 +10174,7 @@
         "th" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "ช่วงเวลายาวแบบสั้น"
+            "value" : "งานก้อนสั้น"
           }
         },
         "tr" : {
@@ -10238,13 +10238,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "This is a short block. You have to sit down, but one sitting finishes it."
+            "value" : "This is a short chunk. You have to sit down, but one sitting finishes it."
           }
         },
         "en-GB" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "This is a short block. You have to sit down, but one sitting finishes it."
+            "value" : "This is a short chunk. You have to sit down, but one sitting finishes it."
           }
         },
         "es" : {
@@ -10328,7 +10328,7 @@
         "th" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "นี่คือช่วงเวลายาวแบบสั้น ต้องนั่งลงทำ แต่จบได้ในการนั่งครั้งเดียว"
+            "value" : "นี่คืองานก้อนสั้น ต้องนั่งลงทำ แต่จบได้ในการนั่งครั้งเดียว"
           }
         },
         "tr" : {
@@ -10654,7 +10654,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "加入"
+            "value" : "添加"
           }
         },
         "zh-Hant" : {
@@ -11733,7 +11733,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "加到待办"
+            "value" : "加入待办"
           }
         },
         "zh-Hant" : {
@@ -11887,7 +11887,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "无法存储待办事项。请先打开 App 一次，再试一次。"
+            "value" : "无法保存待办事项。请先打开 App 一次，再试一次。"
           }
         },
         "zh-Hant" : {
