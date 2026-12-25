@@ -37,17 +37,24 @@ struct DayTimeAnalysisView: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     /// 끌고 있는 할 일이 놓일 시각. 시각 칸에 선 하나로 보인다.
     @State private var dropHour: Double?
-    /// 방금 놓은 블록. 잠깐 '되돌리기'가 서고, 그 뒤에는 블록을 눌러 되돌린다.
-    @State private var justPlaced: PersistentIdentifier?
+    /// 방금 놓았거나 옮긴 블록. 잠깐 '되돌리기'가 서고, 그 뒤에는 블록을 눌러 고친다.
+    @State private var undo: PlacementUndo?
+    /// 길게 눌러 들고 있는 블록과 그것이 놓일 시각. 손을 떼거나 끊기면 스스로 비워진다.
+    @GestureState private var moving: MovingBlock?
+    /// 카드에서 '시간 바꾸기'를 누른 블록.
+    @State private var retiming: MoveTarget?
 
-    /// 한 시간의 키. 알약과 글씨가 숨 쉴 자리가 있어야 말랑하게 읽힌다 (맥과 같은 값).
-    private static let hourHeight: CGFloat = 46
+    // 글씨가 본문 크기라 치수도 글자 크기 설정을 따라 함께 늘어난다 — 글씨만 커지면 줄이 넘친다.
+    /// 한 시간의 키. 시각 한 줄과 제목 한 줄이 한 시간 블록 안에 다 들어간다.
+    @ScaledMetric(relativeTo: .body) private var hourHeight: CGFloat = 60
     /// 왼쪽 시각 글씨가 서는 폭.
-    private static let gutter: CGFloat = 46
+    @ScaledMetric(relativeTo: .body) private var gutter: CGFloat = 62
     /// 알약의 폭. 아이콘 하나가 가운데 들어가는 크기.
     static let pillWidth: CGFloat = 34
     /// 한 줄(알약 + 시각·제목)이 차지하는 가장 작은 키. 15분짜리도 이만큼은 선다.
-    private static let minRowHeight: CGFloat = 38
+    @ScaledMetric(relativeTo: .body) private var minRowHeight: CGFloat = 46
+    /// 본문 글씨 한 줄의 키 — 시각 글씨를 선 가운데에 맞출 때.
+    @ScaledMetric(relativeTo: .body) private var clockLine: CGFloat = 20
 
     /// 살짝 넘쳤다가 제자리로 — 맥의 `Motion.squish`와 같은 결.
     private static let squish = Animation.spring(response: 0.3, dampingFraction: 0.82)
@@ -144,6 +151,12 @@ struct DayTimeAnalysisView: View {
                                           editingEvent = event
                                       }
                                   },
+                                  onRetime: subject.move.map { target in
+                                      {
+                                          inspected = nil
+                                          retiming = target
+                                      }
+                                  },
                                   onReturnToTodos: subject.returnable.map { id in
                                       {
                                           inspected = nil
@@ -151,8 +164,13 @@ struct DayTimeAnalysisView: View {
                                       }
                                   })
                 // 적힌 것이 없으면 낮게, 있으면 반쯤 — 더 길면 끌어 올려 다 읽는다.
-                .presentationDetents(subject.details.isEmpty ? [.height(subject.returnable == nil ? 280 : 340), .medium] : [.medium, .large])
+                .presentationDetents(subject.details.isEmpty ? [.height(280 + (subject.returnable == nil ? 0 : 60) + (subject.move == nil ? 0 : 60)), .medium] : [.medium, .large])
                 .presentationDragIndicator(.visible)
+            }
+            .sheet(item: $retiming) { target in
+                RetimeSheet(target: target) { hour in moveBlock(target.id, to: hour) }
+                    .presentationDetents([.height(400)])
+                    .presentationDragIndicator(.visible)
             }
             .sheet(item: $editingEvent, onDismiss: { day = load() }) { event in
                 AddEventView(viewModel: viewModel, eventToEdit: event)
@@ -286,7 +304,7 @@ struct DayTimeAnalysisView: View {
                                uniquingKeysWith: { first, _ in first })
 
         return GeometryReader { geo in
-            let trackWidth = max(40, geo.size.width - Self.gutter)
+            let trackWidth = max(40, geo.size.width - gutter)
             ZStack(alignment: .topLeading) {
                 hourGrid(window: window, width: geo.size.width)
 
@@ -300,6 +318,7 @@ struct DayTimeAnalysisView: View {
                     if let box = frame(for: seg, window: window, overlays: overlays,
                                        lanes: lanes, trackWidth: trackWidth) {
                         let i = order[seg.id] ?? 0
+                        let movable = day.moveTarget(for: seg)
                         DaySegmentRow(segment: seg,
                                       size: box.size,
                                       symbol: day.icon(for: seg),
@@ -311,7 +330,16 @@ struct DayTimeAnalysisView: View {
                             .onTapGesture { inspected = day.subject(for: seg) }
                             .accessibilityAddTraits(.isButton)
                             .accessibilityAction { inspected = day.subject(for: seg) }
-                            .offset(x: Self.gutter + box.minX, y: box.minY)
+                            // 길게 눌러 들면 다른 시각으로 옮긴다. 그냥 쓸면 화면이 넘어가야 하므로 길게 누르기가 앞에 선다.
+                            .gesture(moveGesture(movable, segmentID: seg.id, window: window),
+                                     including: movable == nil ? .subviews : .all)
+                            .accessibilityHint(movable == nil ? Text(verbatim: "") : Text("길게 눌러 끌면 다른 시간으로 옮겨요"))
+                            .accessibilityActions {
+                                if let movable { Button("시간 바꾸기") { retiming = movable } }
+                            }
+                            // 들고 있는 동안 제자리의 것은 흐려진다 — 놓일 자리는 점선 블록이 말한다.
+                            .opacity(moving?.segmentID == seg.id ? 0.3 : 1)
+                            .offset(x: gutter + box.minX, y: box.minY)
                             .zIndex(seg.isNested || seg.isFlexible ? 2 : 1)
                             // 하루가 설 때 위에서부터 하나씩 톡톡 튀어 오른다.
                             .scaleEffect(drawn ? 1 : 0.92, anchor: .leading)
@@ -322,19 +350,52 @@ struct DayTimeAnalysisView: View {
                 }
 
                 if isToday { nowLine(window: window) }
-                if let dropHour { dropLine(hour: dropHour, window: window) }
+                if let dropHour {
+                    dropLine(hour: dropHour, hours: TodoDragSession.hours, title: TodoDragSession.title, window: window)
+                }
+                if let moving {
+                    dropLine(hour: moving.hour, hours: moving.hours, title: moving.title, window: window)
+                }
             }
             .frame(width: geo.size.width, height: geo.size.height, alignment: .topLeading)
             .contentShape(Rectangle())
             .onDrop(of: [.plainText], delegate: TodoTimeDrop(
                 enabled: acceptsTodoDrops,
-                hourAt: { y in Self.snap(window.start + Double(y / Self.hourHeight), in: window) },
+                hourAt: { y in Self.snap(window.start + Double(y / hourHeight), in: window) },
                 hover: { hour in
                     withAnimation(.snappy(duration: 0.15)) { dropHour = hour }
                 },
                 place: { token, hour in placeTodo(token: token, at: hour) }))
         }
-        .frame(height: CGFloat(window.span) * Self.hourHeight + Self.minRowHeight / 2)
+        .frame(height: CGFloat(window.span) * hourHeight + minRowHeight / 2)
+        // 아주 큰 글씨에서는 시각 칸이 화면 반을 먹는다 — 시계 안의 글씨는 여기까지만 커진다.
+        .dynamicTypeSize(...DynamicTypeSize.accessibility2)
+        .onChange(of: moving) { old, new in
+            // 드는 순간 툭, 15분 칸을 넘을 때마다 딸깍.
+            if old == nil, new != nil { UIImpactFeedbackGenerator(style: .medium).impactOccurred() }
+            else if let old, let new, old.hour != new.hour { UISelectionFeedbackGenerator().selectionChanged() }
+        }
+    }
+
+    /// 길게 눌러 들고 위아래로 끈다. 끄는 내내 15분 칸에 붙어, 놓일 시각이 그대로 보인다.
+    private func moveGesture(_ target: MoveTarget?, segmentID: String, window: HourWindow) -> some Gesture {
+        func landing(_ target: MoveTarget, _ dy: CGFloat) -> Double {
+            let hour = ((target.start + Double(dy / hourHeight)) * 4).rounded() / 4
+            return min(max(window.start, hour), max(window.start, min(window.end, 24) - target.hours))
+        }
+        return LongPressGesture(minimumDuration: 0.35)
+            .sequenced(before: DragGesture(minimumDistance: 0, coordinateSpace: .global))
+            .updating($moving) { value, state, _ in
+                guard let target, case .second(true, let drag) = value else { return }
+                state = MovingBlock(segmentID: segmentID, title: target.title, hours: target.hours,
+                                    hour: landing(target, drag?.translation.height ?? 0))
+            }
+            .onEnded { value in
+                guard let target, case .second(true, let drag?) = value else { return }
+                let hour = landing(target, drag.translation.height)
+                guard abs(hour - target.start) > 0.001 else { return }
+                moveBlock(target.id, to: hour)
+            }
     }
 
     /// 15분에 맞춘 시각. 창 밖으로는 안 나간다.
@@ -343,8 +404,7 @@ struct DayTimeAnalysisView: View {
     }
 
     /// 끌어 놓을 자리 — **놓이면 설 블록 그대로**, 시작부터 끝까지 그 길이만큼 찬다.
-    private func dropLine(hour: Double, window: HourWindow) -> some View {
-        let hours = TodoDragSession.hours
+    private func dropLine(hour: Double, hours: Double, title: String?, window: HourWindow) -> some View {
         // 놓을 때처럼 하루 끝을 넘지 않게 앞으로 당긴다 (→ WeekBlocksStore.placeTodo).
         let start = min(hour, max(0, 24 - hours))
         let end = min(24, start + hours)
@@ -357,7 +417,7 @@ struct DayTimeAnalysisView: View {
                     .strokeBorder(Color.accentColor, style: StrokeStyle(lineWidth: 2, dash: [6, 4])))
                 .overlay(alignment: .topLeading) {
                     VStack(alignment: .leading, spacing: 0) {
-                        if let title = TodoDragSession.title {
+                        if let title {
                             Text(title)
                                 .font(.body.weight(.semibold))
                                 .lineLimit(1)
@@ -373,17 +433,17 @@ struct DayTimeAnalysisView: View {
                 }
                 .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
                 .frame(height: height)
-                .padding(.leading, Self.gutter + 4)
+                .padding(.leading, gutter + 4)
                 .padding(.trailing, 6)
                 .offset(y: top)
             Text(formatClock(start))
-                .font(.system(size: 12, weight: .bold, design: .rounded))
+                .font(.system(.body, design: .rounded, weight: .bold))
                 .monospacedDigit()
                 .foregroundStyle(.white)
                 .padding(.horizontal, 6)
                 .padding(.vertical, 2)
                 .background(Color.accentColor, in: Capsule())
-                .offset(y: top - 9)
+                .offset(y: top - clockLine / 2 - 2)
         }
         .frame(maxWidth: .infinity, alignment: .topLeading)
         .allowsHitTesting(false)
@@ -398,7 +458,33 @@ struct DayTimeAnalysisView: View {
         UIImpactFeedbackGenerator(style: .medium).impactOccurred()
         withAnimation(Self.squish) {
             day = load()
-            justPlaced = block.persistentModelID
+            undo = .placed(block.persistentModelID)
+        }
+    }
+
+    /// 놓여 있던 블록을 그 시각으로 옮긴다 (→ WeekBlocksStore.moveBlock).
+    private func moveBlock(_ id: PersistentIdentifier, to hour: Double) {
+        guard let from = WeekBlocksStore.shared.moveBlock(id, to: hour) else { return }
+        UIImpactFeedbackGenerator(style: .medium).impactOccurred()
+        withAnimation(Self.squish) {
+            day = load()
+            undo = .moved(id, from: from)
+        }
+    }
+
+    /// 방금 한 것을 무른다 — 놓은 것은 할 일로, 옮긴 것은 옮기기 전 자리로.
+    private func undoLast(_ last: PlacementUndo) {
+        switch last {
+        case .placed(let id):
+            returnToTodos(id)
+        case .moved(let id, let from):
+            if WeekBlocksStore.shared.restoreBlock(id, to: from) {
+                UIImpactFeedbackGenerator(style: .light).impactOccurred()
+            }
+            withAnimation(Self.squish) {
+                undo = nil
+                day = load()
+            }
         }
     }
 
@@ -407,16 +493,16 @@ struct DayTimeAnalysisView: View {
         let returned = WeekBlocksStore.shared.returnToTodos(id)
         if returned { UIImpactFeedbackGenerator(style: .light).impactOccurred() }
         withAnimation(Self.squish) {
-            justPlaced = nil
+            undo = nil
             day = load()
         }
     }
 
-    /// 놓은 직후 잠깐 서는 '되돌리기'.
+    /// 놓거나 옮긴 직후 잠깐 서는 '되돌리기'.
     @ViewBuilder
     private var undoPlacement: some View {
-        if let id = justPlaced {
-            Button { returnToTodos(id) } label: {
+        if let last = undo {
+            Button { undoLast(last) } label: {
                 Label("되돌리기", systemImage: "arrow.uturn.backward")
                     .font(.body.weight(.semibold))
                     .foregroundStyle(Color.primary)
@@ -430,33 +516,34 @@ struct DayTimeAnalysisView: View {
             .buttonStyle(.plain)
             .padding(.bottom, 12)
             .transition(.opacity)
-            .task(id: id) {
+            .task(id: last) {
                 try? await Task.sleep(for: .seconds(8))
                 guard !Task.isCancelled else { return }
-                withAnimation(.easeOut(duration: 0.2)) { justPlaced = nil }
+                withAnimation(.easeOut(duration: 0.2)) { undo = nil }
             }
         }
     }
 
-    /// 정시마다 아주 옅은 선, 3시간마다 시각 글씨를 조금 더 또렷하게.
+    /// 정시마다 옅은 선과 시각 글씨. 모든 시각이 읽혀야 한다 — 3시간마다는 한 단계 더 진하게.
+    /// (한때 10pt 에 가장 옅은 회색이라 흰 바탕에서 거의 안 보였다 — 사용자 의견, 2026-12-25)
     private func hourGrid(window: HourWindow, width: CGFloat) -> some View {
         let lo = Int(window.start.rounded(.up)), hi = Int(window.end.rounded(.down))
         return ZStack(alignment: .topLeading) {
             ForEach(Array(stride(from: lo, through: hi, by: 1)), id: \.self) { h in
                 HStack(spacing: 8) {
                     Text(formatClock(Double(h)))
-                        .font(.system(size: 10, weight: h % 3 == 0 ? .semibold : .regular, design: .rounded))
+                        .font(.system(.body, design: .rounded, weight: h % 3 == 0 ? .semibold : .regular))
                         .monospacedDigit()
-                        .foregroundStyle(h % 3 == 0 ? .secondary : .tertiary)
+                        .foregroundStyle(h % 3 == 0 ? .primary : .secondary)
                         .lineLimit(1)
                         .fixedSize()
-                        .frame(width: Self.gutter - 10, alignment: .trailing)
+                        .frame(width: gutter - 10, alignment: .trailing)
                     Rectangle()
-                        .fill(Color.secondary.opacity(0.08))
+                        .fill(Color.secondary.opacity(0.14))
                         .frame(height: 1)
                         .padding(.leading, Self.pillWidth + 8)
                 }
-                .offset(y: y(Double(h), window) - 6)
+                .offset(y: y(Double(h), window) - clockLine / 2)
             }
         }
         .frame(width: width, alignment: .topLeading)
@@ -478,7 +565,7 @@ struct DayTimeAnalysisView: View {
 
                 HStack(spacing: 0) {
                     Text(formatClock(nowHour))
-                        .font(.system(size: 10, weight: .bold, design: .rounded))
+                        .font(.system(.body, design: .rounded, weight: .bold))
                         .monospacedDigit()
                         .foregroundStyle(.white)
                         .lineLimit(1)
@@ -487,7 +574,7 @@ struct DayTimeAnalysisView: View {
                         .padding(.vertical, 2)
                         .background(Color.red, in: Capsule())
                         .shadow(color: .red.opacity(0.3), radius: 3, y: 1)
-                        .frame(width: Self.gutter - 4, alignment: .trailing)
+                        .frame(width: gutter - 4, alignment: .trailing)
                     Circle()
                         .fill(Color.red)
                         .frame(width: 8, height: 8)
@@ -497,7 +584,7 @@ struct DayTimeAnalysisView: View {
                         .fill(Color.red.opacity(0.7))
                         .frame(height: 2)
                 }
-                .offset(y: top - 7)
+                .offset(y: top - clockLine / 2 - 2)
                 .animation(Self.squish, value: nowHour)
             }
             .allowsHitTesting(false)
@@ -541,7 +628,7 @@ struct DayTimeAnalysisView: View {
             .compactMap { seg -> (top: CGFloat, bottom: CGFloat, seg: TimeSegment)? in
                 guard let vis = window.clamp(seg.start, seg.end) else { return nil }
                 let top = y(vis.start, window)
-                return (top, top + max(Self.minRowHeight, y(vis.end, window) - y(vis.start, window) - 3), seg)
+                return (top, top + max(minRowHeight, y(vis.end, window) - y(vis.start, window) - 3), seg)
             }
             .sorted { $0.top < $1.top }
 
@@ -618,8 +705,8 @@ struct DayTimeAnalysisView: View {
         // 오늘이면 **지금 선 위쪽은 흐리게** — 이미 흘러가 쓸 수 없는 빈 시간이다 (맥과 같다).
         let pastFraction: Double = {
             guard isToday, height > 0 else { return 0 }
-            let topHour = day.window.start + Double((c.top - tuckTop) / Self.hourHeight)
-            let span = Double(height / Self.hourHeight)
+            let topHour = day.window.start + Double((c.top - tuckTop) / hourHeight)
+            let span = Double(height / hourHeight)
             return min(1, max(0, (nowHour - topHour) / max(0.01, span)))
         }()
 
@@ -647,7 +734,7 @@ struct DayTimeAnalysisView: View {
                 .opacity(drawn ? 1 : 0)
                 .animation(reduceMotion ? nil : Self.stretch.delay(0.08 + Double(min(c.order, 16)) * 0.03),
                            value: drawn)
-                .offset(x: Self.gutter, y: c.top - tuckTop)
+                .offset(x: gutter, y: c.top - tuckTop)
 
             if showsLabel {
                 // 오늘의 아직 안 지난 빈 시간이면, 그 안에 들어가는 조각이 몇 개인지 함께 적는다 —
@@ -655,17 +742,17 @@ struct DayTimeAnalysisView: View {
                 let fits = isToday && c.endHour > nowHour ? pickupsFitting(hours: c.hours) : 0
                 HStack(spacing: 4) {
                     Text("빈 시간 \(formatHours(c.hours))")
-                        .foregroundStyle(.tertiary)
+                        .foregroundStyle(.secondary)
                     if fits > 0 {
                         Label("조각 \(fits)개", systemImage: "bolt.fill")
                             .labelStyle(.titleAndIcon)
                             .foregroundStyle(Color("OrangeText"))
                     }
                 }
-                .font(.system(size: 11, weight: .medium, design: .rounded))
+                .font(.system(.body, design: .rounded, weight: .medium))
                 .lineLimit(1)
                 .fixedSize()
-                .offset(x: Self.gutter + Self.pillWidth + 10, y: c.top + gap / 2 - 7)
+                .offset(x: gutter + Self.pillWidth + 10, y: c.top + gap / 2 - clockLine / 2)
                 .opacity(drawn ? 1 : 0)
                 .animation(reduceMotion ? nil : .easeOut(duration: 0.25).delay(0.2), value: drawn)
             }
@@ -677,7 +764,7 @@ struct DayTimeAnalysisView: View {
     // MARK: 자리 셈
 
     private func y(_ hour: Double, _ window: HourWindow) -> CGFloat {
-        CGFloat(hour - window.start) * Self.hourHeight
+        CGFloat(hour - window.start) * hourHeight
     }
 
     /// 루틴 안 일정, 다른 일정 위에 겹친 끼니·일정 — 칸을 따로 갖지 않고 오른쪽에 얹힌다.
@@ -692,7 +779,7 @@ struct DayTimeAnalysisView: View {
         guard let vis = window.clamp(seg.start, seg.end) else { return nil }
         let top = y(vis.start, window)
         // 짧은 일도 알약 하나와 글씨 한 줄은 들어간다. 겹칠 몫은 칸 나누기가 미리 셌다.
-        let height = max(Self.minRowHeight, y(vis.end, window) - y(vis.start, window) - 3)
+        let height = max(minRowHeight, y(vis.end, window) - y(vis.start, window) - 3)
 
         if overlays.contains(seg.id) {
             let x = w * 0.45
@@ -917,7 +1004,7 @@ struct DayTimeAnalysisView: View {
             }
 
             Text("빈 자리가 이만큼 남지 않아 아무 데도 못 놓았습니다. 다른 날로 미루거나 시간을 줄여야 해요.")
-                .font(.caption)
+                .font(.body)
                 .foregroundStyle(.secondary)
                 .fixedSize(horizontal: false, vertical: true)
         }
@@ -933,7 +1020,7 @@ struct DayTimeAnalysisView: View {
             Label("하루 뼈대를 못 읽었어요", systemImage: "icloud.slash")
                 .scaledFont(size: 15, weight: .semibold, design: .rounded)
             Text("수면·출근 같은 고정 루틴은 맥앱 ‘무지개 공방’에 적어 둔 것을 iCloud로 읽어 옵니다. iCloud에 로그인되어 있는지 확인해주세요.")
-                .font(.caption)
+                .font(.body)
                 .foregroundStyle(.secondary)
                 .fixedSize(horizontal: false, vertical: true)
         }
@@ -947,8 +1034,8 @@ struct DayTimeAnalysisView: View {
 
     private var footnote: some View {
         Text("점선 알약은 시각이 정해지지 않은 것입니다 — 빈 자리에 놓아 본 자리예요. 정확한 시각은 맥앱 ‘무지개 공방’에서 끌어 옮길 수 있습니다.")
-            .font(.caption2)
-            .foregroundStyle(.tertiary)
+            .font(.body)
+            .foregroundStyle(.secondary)
             .fixedSize(horizontal: false, vertical: true)
     }
 
@@ -1294,6 +1381,7 @@ struct DayTimeAnalysisView: View {
                 if let blk = blocksByKey[DayTimeAnalysisView.blockKey(ofSegment: seg.id)] {
                     subject.details = Self.details(of: blk)
                     subject.returnable = returnable.contains(blk.persistentModelID) ? blk.persistentModelID : nil
+                    subject.move = moveTarget(for: seg)
                 }
             case .routine, .quota:
                 if let r = routinesByName[seg.title] { subject.details = Self.details(of: r) }
@@ -1308,6 +1396,15 @@ struct DayTimeAnalysisView: View {
                                               value: String(localized: "캘린더 일정"))]
             }
             return subject
+        }
+
+        /// 이 알약이 아이폰에서 옮길 수 있는 계획 블록이면 그 블록과 지금 자리 (→ PlanBlock.canMove).
+        func moveTarget(for seg: TimeSegment) -> MoveTarget? {
+            guard seg.kind == .planBlock,
+                  let blk = blocksByKey[DayTimeAnalysisView.blockKey(ofSegment: seg.id)], blk.canMove else { return nil }
+            // 시각 없이 시간대로만 서 있던 블록은 지금 그려진 자리에서 출발한다.
+            return MoveTarget(id: blk.persistentModelID, title: blk.title,
+                              start: blk.startHour >= 0 ? blk.startHour : seg.start, hours: blk.durationHours)
         }
 
         /// 종일 칩 하나를 눌렀을 때.
@@ -1466,6 +1563,8 @@ private struct DaySegmentRow: View {
 
     /// 알약 폭은 시계가 정한다 — 여기서 따로 적으면 다리 이음매가 틀어진다.
     private static let pillWidth = DayTimeAnalysisView.pillWidth
+    /// 본문 글씨 한 줄의 키 — 제목이 몇 줄 들어가는지 셀 때.
+    @ScaledMetric(relativeTo: .body) private var line: CGFloat = 21
 
     private var done: Bool { status == .done }
 
@@ -1473,7 +1572,7 @@ private struct DaySegmentRow: View {
         // 넓으면 알약 + 시각·제목 + 표시, 좁으면 알약 + 제목, 아주 좁으면 알약만.
         // 겹친 일정이 나란히 서면 칸이 좁아진다. 두 글자라도 보이면 무엇인지 짐작이 서므로 문턱을 낮춘다.
         let showsText = size.width >= Self.pillWidth + 22
-        let showsTime = size.width >= Self.pillWidth + 110
+        let showsTime = size.width >= Self.pillWidth + 130
         let showsStatus = status != nil && size.width >= Self.pillWidth + 90
 
         HStack(alignment: .top, spacing: size.width < Self.pillWidth + 80 ? 5 : 10) {
@@ -1483,16 +1582,16 @@ private struct DaySegmentRow: View {
                 VStack(alignment: .leading, spacing: 1) {
                     if showsTime {
                         Text(verbatim: timeRange)
-                            .font(.system(size: 10.5, weight: .medium, design: .rounded))
+                            .font(.system(.body, design: .rounded, weight: .medium))
                             .monospacedDigit()
                             .foregroundStyle(.secondary)
                             .lineLimit(1)
                     }
                     Text(segment.title)
-                        .font(.system(size: 14, weight: .semibold, design: .rounded))
+                        .font(.system(.body, design: .rounded, weight: .semibold))
                         .strikethrough(done, color: .secondary)
                         .foregroundStyle(done ? .secondary : .primary)
-                        .lineLimit(max(1, Int((size.height - 6) / 18)))
+                        .lineLimit(max(1, Int((size.height - 4 - (showsTime ? line : 0)) / line)))
                         .minimumScaleFactor(0.8)
                 }
                 .padding(.top, 3)
@@ -1584,6 +1683,30 @@ struct DetailSubject: Identifiable {
     var event: Event? = nil
     /// 할 일로 되돌릴 수 있는 계획 블록이면 그 블록.
     var returnable: PersistentIdentifier? = nil
+    /// 다른 시각으로 옮길 수 있는 계획 블록이면 그 블록과 지금 자리.
+    var move: MoveTarget? = nil
+}
+
+/// 옮길 수 있는 계획 블록 하나와 지금 선 자리.
+struct MoveTarget: Identifiable, Hashable {
+    let id: PersistentIdentifier
+    let title: String
+    let start: Double
+    let hours: Double
+}
+
+/// 길게 눌러 들고 있는 블록 — 어느 알약인지와 지금 놓일 시각.
+private struct MovingBlock: Equatable {
+    let segmentID: String
+    let title: String
+    let hours: Double
+    let hour: Double
+}
+
+/// 방금 한 일 — 잠깐 서는 '되돌리기'가 무엇을 무를지.
+private enum PlacementUndo: Hashable {
+    case placed(PersistentIdentifier)
+    case moved(PersistentIdentifier, from: WeekBlocksStore.BlockPlace)
 }
 
 struct DetailLine: Identifiable {
@@ -1599,6 +1722,8 @@ private struct SegmentDetailCard: View {
     let onStartTimer: (() -> Void)?
     /// 이 앱의 일정일 때만.
     let onEdit: (() -> Void)?
+    /// 옮길 수 있는 계획 블록일 때만.
+    let onRetime: (() -> Void)?
     /// 할 일에서 온 계획 블록일 때만.
     let onReturnToTodos: (() -> Void)?
 
@@ -1680,6 +1805,17 @@ private struct SegmentDetailCard: View {
                 }
                 .padding(.top, 4)
 
+                // 길게 눌러 끄는 것을 모르거나 손이 불편해도 여기서 시각을 고른다.
+                if let onRetime {
+                    Button(action: onRetime) {
+                        Label("시간 바꾸기", systemImage: "clock.arrow.2.circlepath")
+                            .font(.body.weight(.semibold))
+                            .frame(maxWidth: .infinity)
+                            .padding(.vertical, 6)
+                    }
+                    .buttonStyle(.bordered)
+                }
+
                 // 말이 긴 언어가 많아 타이머 옆이 아니라 제 줄에 선다.
                 if let onReturnToTodos {
                     Button(action: onReturnToTodos) {
@@ -1693,6 +1829,60 @@ private struct SegmentDetailCard: View {
             }
             .padding(20)
             .padding(.top, 8)
+        }
+    }
+}
+
+/// 블록의 시작 시각을 고르는 작은 시트 — 길게 눌러 끄는 것과 같은 일을 한다.
+private struct RetimeSheet: View {
+    let target: MoveTarget
+    let onMove: (Double) -> Void
+    @Environment(\.dismiss) private var dismiss
+    @State private var start: Date
+
+    init(target: MoveTarget, onMove: @escaping (Double) -> Void) {
+        self.target = target
+        self.onMove = onMove
+        let midnight = Calendar.current.startOfDay(for: Date())
+        _start = State(initialValue: midnight.addingTimeInterval(target.start * 3600))
+    }
+
+    /// 고른 시각(h). 5분 단위로 맞추고 하루 끝을 넘지 않게 한다.
+    private var hour: Double {
+        let c = Calendar.current.dateComponents([.hour, .minute], from: start)
+        let raw = Double(c.hour ?? 0) + Double(c.minute ?? 0) / 60
+        return min((raw * 12).rounded() / 12, max(0, 24 - target.hours))
+    }
+
+    var body: some View {
+        NavigationStack {
+            VStack(spacing: 8) {
+                Text(target.title)
+                    .font(.title3.weight(.bold))
+                    .lineLimit(2)
+                    .multilineTextAlignment(.center)
+                DatePicker("시작 시각", selection: $start, displayedComponents: .hourAndMinute)
+                    .datePickerStyle(.wheel)
+                    .labelsHidden()
+                Text(verbatim: "\(formatClock(hour))–\(formatClock(hour + target.hours)) · \(formatHours(target.hours))")
+                    .font(.body)
+                    .monospacedDigit()
+                    .foregroundStyle(.secondary)
+            }
+            .padding(.horizontal, 20)
+            .navigationTitle("시간 바꾸기")
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .cancellationAction) {
+                    Button("취소") { dismiss() }
+                }
+                ToolbarItem(placement: .confirmationAction) {
+                    Button("옮기기") {
+                        dismiss()
+                        if abs(hour - target.start) > 0.001 { onMove(hour) }
+                    }
+                }
+            }
         }
     }
 }

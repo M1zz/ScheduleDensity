@@ -299,9 +299,24 @@ final class CoreFlowUITests: XCTestCase {
             .press(forDuration: 1.0, thenDragTo: target, withVelocity: .slow, thenHoldForDuration: 0.6)
         XCTAssertTrue(placed.waitForExistence(timeout: 5))
         XCTAssertTrue(app.buttons["되돌리기"].waitForNonExistence(timeout: 15), "되돌리기는 잠깐만 선다")
+
+        // 놓인 블록은 길게 눌러 다른 시각으로 옮긴다. 되돌리기는 옮기기 전 자리로 돌려놓는다.
+        let before = placed.label
+        let grip = placed.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5))
+        grip.press(forDuration: 0.8, thenDragTo: grip.withOffset(CGVector(dx: 0, dy: -150)),
+                   withVelocity: .slow, thenHoldForDuration: 0.4)
+        sleep(1)
+        attachScreenshot("옮긴 뒤")
+        XCTAssertNotEqual(placed.label, before, "옮기면 시각이 바뀐다")
+        XCTAssertFalse(app.buttons["할 일로 되돌리기"].exists, "옮긴 손이 누르기로 읽혀 카드가 뜨면 안 된다")
+        app.buttons["되돌리기"].tap()
+        sleep(1)
+        XCTAssertEqual(placed.label, before, "되돌리면 옮기기 전 시각이다")
+
         placed.tap()
         let back = app.buttons["할 일로 되돌리기"]
         XCTAssertTrue(back.waitForExistence(timeout: 5))
+        XCTAssertTrue(app.buttons["시간 바꾸기"].exists, "카드에서도 시각을 고칠 수 있다")
         sleep(1)
         attachScreenshot("블록 카드")
         back.tap()

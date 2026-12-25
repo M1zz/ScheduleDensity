@@ -272,6 +272,59 @@ final class WeekBlocksStore {
         return true
     }
 
+    /// 블록이 하루 안에 선 자리. 옮긴 것을 되돌리려면 옮기기 전 자리를 그대로 알아야 한다
+    /// (시각 없이 시간대로만 서 있던 블록은 `startHour` 가 -1 이다).
+    struct BlockPlace: Hashable {
+        var startHour: Double
+        var timeBandRaw: String
+    }
+
+    /// **놓은 블록을 같은 날의 다른 시각으로 옮긴다.** 맥에서 끌어 옮기는 것과 같은 일이다 (→ 맥 SegmentActions.move).
+    /// 옮기기 전 자리를 돌려준다 — 못 옮겼으면 nil.
+    @MainActor
+    @discardableResult
+    func moveBlock(_ id: PersistentIdentifier, to hour: Double) -> BlockPlace? {
+        guard let context = container?.mainContext,
+              let from = Self.moveBlock(id, to: hour, in: context) else { return nil }
+        NotificationCenter.default.post(name: .weekBlocksPlanDidChange, object: nil)
+        return from
+    }
+
+    /// 옮긴 것을 옮기기 전 자리로 되돌린다.
+    @MainActor
+    @discardableResult
+    func restoreBlock(_ id: PersistentIdentifier, to place: BlockPlace) -> Bool {
+        guard let context = container?.mainContext, Self.setPlace(id, place, in: context) != nil else { return false }
+        NotificationCenter.default.post(name: .weekBlocksPlanDidChange, object: nil)
+        return true
+    }
+
+    static func moveBlock(_ id: PersistentIdentifier, to hour: Double, in context: ModelContext) -> BlockPlace? {
+        guard let block = movableBlock(id, in: context) else { return nil }
+        // 하루 끝을 넘지 않게 앞으로 당긴다 — 놓을 때와 같은 셈 (→ placeTodo).
+        let start = min(max(0, hour), max(0, 24 - block.durationHours))
+        // 시각이 시간대를 따라와야 맥 요일 칸의 '아침/오후/저녁'이 거짓말을 하지 않는다.
+        return setPlace(id, BlockPlace(startHour: start, timeBandRaw: TimeBand.containing(start).rawValue), in: context)
+    }
+
+    /// 자리를 적고, 적기 전 자리를 돌려준다.
+    static func setPlace(_ id: PersistentIdentifier, _ place: BlockPlace, in context: ModelContext) -> BlockPlace? {
+        guard let block = movableBlock(id, in: context) else { return nil }
+        let from = BlockPlace(startHour: block.startHour, timeBandRaw: block.timeBandRaw)
+        block.startHour = place.startHour
+        block.timeBandRaw = place.timeBandRaw
+        do { try context.save() } catch {
+            context.rollback()
+            return nil
+        }
+        return from
+    }
+
+    private static func movableBlock(_ id: PersistentIdentifier, in context: ModelContext) -> PlanBlock? {
+        let blocks = (try? context.fetch(FetchDescriptor<PlanBlock>())) ?? []
+        return blocks.first { $0.persistentModelID == id && $0.canMove }
+    }
+
     // MARK: - 쓰지 않는다
     //
     // **이 앱은 맥의 계획표에 아무것도 올리지 않는다.** 여기 있던 assign/unassign/
