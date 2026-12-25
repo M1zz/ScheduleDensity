@@ -6,7 +6,7 @@
         "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : ", خطوة من %@"
+            "value" : "، خطوة من %@"
           }
         },
         "cs" : {
@@ -160,7 +160,7 @@
         "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : ", الخطوة %2$lld من %1$lld، الآن %3$@"
+            "value" : "، الخطوة %2$lld من %1$lld، الآن %3$@"
           }
         },
         "cs" : {
@@ -317,37 +317,37 @@
               "zero" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : ", %lld دقيقة"
+                  "value" : "، %lld دقيقة"
                 }
               },
               "one" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : ", دقيقة واحدة"
+                  "value" : "، دقيقة واحدة"
                 }
               },
               "two" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : ", دقيقتان"
+                  "value" : "، دقيقتان"
                 }
               },
               "few" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : ", %lld دقائق"
+                  "value" : "، %lld دقائق"
                 }
               },
               "many" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : ", %lld دقيقة"
+                  "value" : "، %lld دقيقة"
                 }
               },
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : ", %lld دقيقة"
+                  "value" : "، %lld دقيقة"
                 }
               }
             }
@@ -642,7 +642,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "，五分钟内可完成"
+            "value" : "，5 分钟内可完成"
           }
         },
         "zh-Hant" : {
@@ -658,7 +658,7 @@
         "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : ", الآن %@"
+            "value" : "، الآن %@"
           }
         },
         "cs" : {
@@ -812,7 +812,7 @@
         "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : ", علّمتها بنفسك"
+            "value" : "، علّمتها بنفسك"
           }
         },
         "cs" : {
@@ -1452,7 +1452,7 @@
         "el" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Το γραφικό στοιχείο %@ είναι κλειδωμένο. Πάτα για να ξεκλειδώσεις το Rainbow Pro."
+            "value" : "Το widget %@ είναι κλειδωμένο. Πάτα για να ξεκλειδώσεις το Rainbow Pro."
           }
         },
         "en" : {
@@ -1607,7 +1607,7 @@
         "el" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Το γραφικό στοιχείο %@ είναι κλειδωμένο. Αγόρασε το Rainbow Pro στις Ρυθμίσεις της εφαρμογής για να το ανοίξεις."
+            "value" : "Το widget %@ είναι κλειδωμένο. Αγόρασε το Rainbow Pro στις Ρυθμίσεις της εφαρμογής για να το ανοίξεις."
           }
         },
         "en" : {
@@ -1721,7 +1721,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ 小组件已锁定。在 App 的设置中购买彩虹 Pro 即可打开。"
+            "value" : "%@ 小组件已锁定。在 App 的设置中购买彩虹 Pro 即可解锁。"
           }
         },
         "zh-Hant" : {
@@ -3437,7 +3437,7 @@
         "cs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "🔒 Blesk — Rainbow Pro"
+            "value" : "🔒 Blesk – Rainbow Pro"
           }
         },
         "da" : {
@@ -3591,7 +3591,7 @@
         "cs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "🔒 Úkoly — Rainbow Pro"
+            "value" : "🔒 Úkoly – Rainbow Pro"
           }
         },
         "da" : {
@@ -4187,7 +4187,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "五分钟内可完成的步骤有 %lld 个。"
+            "value" : "5 分钟内可完成的步骤有 %lld 个。"
           }
         },
         "zh-Hant" : {
@@ -4341,7 +4341,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "五分钟可做 %lld 个"
+            "value" : "5 分钟可做 %lld 个"
           }
         },
         "zh-Hant" : {
@@ -4714,7 +4714,7 @@
         "fi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Luonnostele tarjous"
+            "value" : "Luonnostele ehdotus"
           }
         },
         "fr" : {
@@ -4804,7 +4804,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "撰写企划书初稿"
+            "value" : "撰写策划书初稿"
           }
         },
         "zh-Hant" : {
@@ -5100,7 +5100,7 @@
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Kalan iş yok"
+            "value" : "Kalan görev yok"
           }
         },
         "vi" : {
@@ -6036,7 +6036,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "把步骤切成五分钟内能收尾的大小，就会出现在这里。"
+            "value" : "把步骤切成 5 分钟内能收尾的大小，就会出现在这里。"
           }
         },
         "zh-Hant" : {
@@ -7315,7 +7315,7 @@
         "el" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Το γραφικό στοιχείο Ουράνιο τόξο είναι κλειδωμένο"
+            "value" : "Το widget Ουράνιο τόξο είναι κλειδωμένο"
           }
         },
         "en" : {
@@ -7623,7 +7623,7 @@
         "el" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Το γραφικό στοιχείο Αστραπή είναι κλειδωμένο"
+            "value" : "Το widget Αστραπή είναι κλειδωμένο"
           }
         },
         "en" : {
@@ -8027,13 +8027,13 @@
         "th" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "น:วว (60:00)"
+            "value" : "นาที:วินาที (60:00)"
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Dakika (60:00)"
+            "value" : "dk:sn (60:00)"
           }
         },
         "vi" : {
@@ -8489,13 +8489,13 @@
         "th" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "ช:นน:วว (1:00:00)"
+            "value" : "ชั่วโมง:นาที:วินาที (1:00:00)"
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Saat (1:00:00)"
+            "value" : "sa:dk:sn (1:00:00)"
           }
         },
         "vi" : {
@@ -8684,7 +8684,7 @@
         "cs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Přenese události ze systémového Kalendáře do Duhy."
+            "value" : "Přenese události z Kalendáře na Duhu."
           }
         },
         "da" : {
@@ -8816,7 +8816,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "将系统日历的日程带入彩虹。"
+            "value" : "将“日历”的日程带进彩虹。"
           }
         },
         "zh-Hant" : {
@@ -9639,7 +9639,7 @@
         "en-GB" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Call to book the movers"
+            "value" : "Call to book the removal firm"
           }
         },
         "es" : {
@@ -10552,7 +10552,7 @@
         "el" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Τακτοποίηση στιγμιότυπων γραφικών στοιχείων"
+            "value" : "Τακτοποίηση στιγμιότυπων widget"
           }
         },
         "en" : {
@@ -10779,7 +10779,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Liczy, co odzyskałeś w tym tygodniu."
+            "value" : "Liczy, co udało Ci się odzyskać w tym tygodniu."
           }
         },
         "pt-BR" : {
@@ -11051,13 +11051,13 @@
         "id" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Bagikan jadwal"
+            "value" : "Berbagi jadwal"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Condividi programma"
+            "value" : "Condivisione eventi"
           }
         },
         "ja" : {
@@ -11123,7 +11123,7 @@
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Chia sẻ lịch"
+            "value" : "Chia sẻ sự kiện"
           }
         },
         "zh-Hans" : {
@@ -11241,7 +11241,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Z planu"
+            "value" : "Według planu"
           }
         },
         "pt-BR" : {
@@ -11305,7 +11305,7 @@
         "cs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Statistiky rozvrhu"
+            "value" : "Statistiky událostí"
           }
         },
         "da" : {
@@ -11613,7 +11613,7 @@
         "cs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Nákup — mléko, vejce"
+            "value" : "Nákup – mléko, vejce"
           }
         },
         "da" : {
@@ -11745,7 +11745,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "采购 — 牛奶、鸡蛋"
+            "value" : "买菜——牛奶、鸡蛋"
           }
         },
         "zh-Hant" : {
@@ -12053,7 +12053,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "目前有 %lld 个五分钟内可完成的步骤"
+            "value" : "目前有 %lld 个 5 分钟内可完成的步骤"
           }
         },
         "zh-Hant" : {
@@ -12207,7 +12207,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "只集中显示现在五分钟内可完成的步骤。"
+            "value" : "只集中显示现在 5 分钟内可完成的步骤。"
           }
         },
         "zh-Hant" : {
@@ -12715,13 +12715,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "See how much time is left in your current schedule."
+            "value" : "See how much time is left in your current event."
           }
         },
         "en-GB" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "See how much time is left in your current schedule."
+            "value" : "See how much time is left in your current event."
           }
         },
         "es" : {
@@ -12781,7 +12781,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ile czasu zostało w bieżącym planie."
+            "value" : "Ile czasu zostało do końca bieżącego wydarzenia."
           }
         },
         "pt-BR" : {
@@ -12817,7 +12817,7 @@
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Xem lịch đang diễn ra còn bao nhiêu thời gian."
+            "value" : "Xem việc đang làm còn bao nhiêu thời gian."
           }
         },
         "zh-Hans" : {
@@ -13633,7 +13633,7 @@
         "el" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Το γραφικό στοιχείο Χρονόμετρο είναι κλειδωμένο"
+            "value" : "Το widget Χρονόμετρο είναι κλειδωμένο"
           }
         },
         "en" : {
@@ -14403,7 +14403,7 @@
         "el" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Γραφικά στοιχεία οθόνης αφετηρίας και κλειδώματος"
+            "value" : "Widget οθόνης Αφετηρίας και οθόνης κλειδώματος"
           }
         },
         "en" : {
@@ -14672,13 +14672,13 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "找回账本"
+            "value" : "账本"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "找回帳本"
+            "value" : "帳本"
           }
         }
       }
@@ -14952,7 +14952,7 @@
         "nb" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Start timer"
+            "value" : "Start tidtaker"
           }
         },
         "nl" : {
@@ -14964,7 +14964,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Uruchom minutnik"
+            "value" : "Uruchom timer"
           }
         },
         "sv" : {
@@ -15022,7 +15022,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "无需打开应用，即可为当前日程开始计时。"
+            "value" : "无需打开 App，即可为当前日程开始计时。"
           }
         },
         "zh-Hant" : {
@@ -15058,13 +15058,13 @@
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Avvia il timer dell’impegno in corso senza aprire l’app."
+            "value" : "Avvia il timer dell’evento in corso senza aprire l’app."
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Inicia o timer do compromisso atual sem abrir o app."
+            "value" : "Inicia o timer do evento atual sem abrir o app."
           }
         },
         "ru" : {
@@ -15076,7 +15076,7 @@
         "cs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Spustí časovač aktuální činnosti, aniž byste otevírali aplikaci."
+            "value" : "Spustí časovač aktuální události, aniž byste otevírali aplikaci."
           }
         },
         "da" : {
@@ -15088,7 +15088,7 @@
         "el" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ξεκινά το χρονόμετρο για ό,τι κάνετε τώρα, χωρίς να ανοίξετε την εφαρμογή."
+            "value" : "Ξεκινά το χρονόμετρο για ό,τι κάνεις τώρα, χωρίς να ανοίξεις την εφαρμογή."
           }
         },
         "fi" : {
@@ -15106,7 +15106,7 @@
         "nb" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Starter timeren for det du gjør nå, uten å åpne appen."
+            "value" : "Starter tidtakeren for det du gjør nå, uten å åpne appen."
           }
         },
         "nl" : {
@@ -15118,7 +15118,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Uruchamia minutnik bieżącego zajęcia bez otwierania aplikacji."
+            "value" : "Uruchamia timer bieżącego zajęcia bez otwierania aplikacji."
           }
         },
         "sv" : {
@@ -15136,13 +15136,13 @@
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Uygulamayı açmadan şu anki işin zamanlayıcısını başlatır."
+            "value" : "Uygulamayı açmadan şu anki etkinliğin zamanlayıcısını başlatır."
           }
         },
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Bắt đầu hẹn giờ cho việc đang làm mà không cần mở app."
+            "value" : "Bắt đầu hẹn giờ cho việc đang làm mà không cần mở ứng dụng."
           }
         }
       }

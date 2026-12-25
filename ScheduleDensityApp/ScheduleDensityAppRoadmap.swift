@@ -56,6 +56,9 @@ extension ScheduleDensityAppSpec {
         .init(id: "autosave", status: .planned,
               title: String(localized: "쓰던 일정 이어서 쓰기", comment: "Roadmap item: keep a half-written event"),
               detail: String(localized: "일정을 적다가 앱이 꺼져도 쓰던 내용이 남아 있어요.", comment: "Roadmap item detail: keep a half-written event")),
+        .init(id: "timeline.paper", status: .planned,
+              title: String(localized: "타임라인 바탕색 고르기", comment: "Roadmap item: choose a timeline background colour"),
+              detail: String(localized: "따뜻한 종이색 같은 바탕을 골라 글자를 더 또렷하게 봐요.", comment: "Roadmap item detail: choose a timeline background colour")),
     ]}
 }
 

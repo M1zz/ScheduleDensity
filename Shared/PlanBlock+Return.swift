@@ -19,3 +19,11 @@ extension PlanBlock {
         return todos.contains { !$0.isCompleted && ($0.title == title || $0.title == root) }
     }
 }
+
+extension PlanBlock {
+    /// 아이폰에서 다른 시각으로 옮겨도 되는가.
+    ///
+    /// 캘린더에서 온 것은 캘린더가 주인이라 다음 가져오기가 시각을 되돌린다. 종일은 시계 위에 서지 않는다.
+    /// 적어 둔 것이 있어도 옮기기는 된다 — 되돌리기와 달리 잃는 것이 없다.
+    var canMove: Bool { calendarEventID == nil && !isAllDay }
+}

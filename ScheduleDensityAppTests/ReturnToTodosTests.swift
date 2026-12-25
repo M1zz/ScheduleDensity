@@ -63,3 +63,68 @@ final class ReturnToTodosTests: XCTestCase {
         XCTAssertEqual(try hours().count, 6)
     }
 }
+
+/// 타임라인에 놓은 것 옮기기 — 짚은 블록의 시각만 바뀌고, 옮기기 전 자리로 그대로 돌아온다.
+@MainActor
+final class MoveBlockTests: XCTestCase {
+    private var container: ModelContainer!
+    private var context: ModelContext { container.mainContext }
+
+    override func setUp() async throws {
+        container = try ModelContainer(for: WeekBlocksStore.schema,
+                                       configurations: ModelConfiguration(isStoredInMemoryOnly: true, cloudKitDatabase: .none))
+    }
+
+    private func block(_ title: String, at hour: Double, hours: Double = 1) -> PlanBlock {
+        let b = PlanBlock(day: .wed, timeBand: .containing(max(0, hour)), durationHours: hours, title: title,
+                          successCriteria: "", deliverable: "", weekStartDate: .currentWeekStart, startHour: hour)
+        context.insert(b)
+        return b
+    }
+
+    func testMovesOnlyTheChosenBlockAndItsTimeBandFollows() throws {
+        let first = block("기획서", at: 9)
+        let other = block("기획서", at: 10)
+        first.successCriteria = "초안 한 장"   // 적어 둔 것이 있어도 옮기기는 된다
+        try context.save()
+
+        let from = WeekBlocksStore.moveBlock(first.persistentModelID, to: 14.5, in: context)
+        XCTAssertEqual(from?.startHour, 9)
+        XCTAssertEqual(first.startHour, 14.5)
+        XCTAssertEqual(first.timeBand, .afternoon, "시각을 옮기면 시간대도 따라온다")
+        XCTAssertEqual(first.successCriteria, "초안 한 장")
+        XCTAssertEqual(other.startHour, 10, "제목이 같아도 짚은 것만 옮긴다")
+    }
+
+    func testStaysInsideTheDay() throws {
+        let long = block("긴 일", at: 9, hours: 2)
+        try context.save()
+        XCTAssertNotNil(WeekBlocksStore.moveBlock(long.persistentModelID, to: 23.5, in: context))
+        XCTAssertEqual(long.startHour, 22, "하루 끝을 넘지 않게 앞으로 당긴다")
+        XCTAssertNotNil(WeekBlocksStore.moveBlock(long.persistentModelID, to: -3, in: context))
+        XCTAssertEqual(long.startHour, 0)
+    }
+
+    func testUndoRestoresABlockThatHadNoClockTime() throws {
+        // 시각 없이 '저녁'으로만 서 있던 블록 — 되돌리면 다시 시각 없는 저녁이어야 한다.
+        let loose = block("산책", at: -1)
+        loose.timeBand = .evening
+        try context.save()
+
+        let from = try XCTUnwrap(WeekBlocksStore.moveBlock(loose.persistentModelID, to: 8, in: context))
+        XCTAssertEqual(loose.timeBand, .morning)
+        XCTAssertNotNil(WeekBlocksStore.setPlace(loose.persistentModelID, from, in: context))
+        XCTAssertEqual(loose.startHour, -1)
+        XCTAssertEqual(loose.timeBand, .evening)
+    }
+
+    func testLeavesCalendarAndAllDayBlocksAlone() throws {
+        let imported = block("회의", at: 9); imported.calendarEventID = "x"
+        let allDay = block("휴가", at: PlanBlock.allDayHour)
+        try context.save()
+        XCTAssertNil(WeekBlocksStore.moveBlock(imported.persistentModelID, to: 14, in: context))
+        XCTAssertNil(WeekBlocksStore.moveBlock(allDay.persistentModelID, to: 14, in: context))
+        XCTAssertEqual(imported.startHour, 9)
+        XCTAssertEqual(allDay.startHour, PlanBlock.allDayHour)
+    }
+}

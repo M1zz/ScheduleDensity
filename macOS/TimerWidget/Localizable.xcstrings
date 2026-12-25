@@ -84,7 +84,7 @@
         "el" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Εστίαση"
+            "value" : "Συγκέντρωση"
           }
         },
         "fi" : {
@@ -570,7 +570,7 @@
         "th" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "ตอนนี้ไม่มีรายการ"
+            "value" : "ตอนนี้ไม่มีกิจกรรม"
           }
         },
         "tr" : {
@@ -924,7 +924,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "いまタイマー"
+            "value" : "今のタイマー"
           }
         },
         "es" : {
@@ -1008,7 +1008,7 @@
         "sv" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Nu-timer"
+            "value" : "Aktuell timer"
           }
         },
         "th" : {
@@ -1042,7 +1042,7 @@
         "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "يعرض ما تعمل عليه الآن والوقت المتبقي، كما في المخطط الزمني."
+            "value" : "يعرض ما تعمل عليه الآن والوقت المتبقي، كما في الجدول الزمني."
           }
         },
         "en" : {
@@ -1078,13 +1078,13 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Muestra lo que estás haciendo ahora y cuánto queda, directamente desde tu cronología."
+            "value" : "Muestra lo que estás haciendo ahora y cuánto queda, directamente desde tu línea de tiempo."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Affiche ce que vous faites en ce moment et le temps restant, directement depuis votre vue chronologique."
+            "value" : "Affiche ce que vous faites en ce moment et le temps restant, directement depuis votre chronologie."
           }
         },
         "it" : {

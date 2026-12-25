@@ -1,5 +1,157 @@
 # 릴리즈 노트
 
+## 2026.52.3
+
+### 앱스토어 (한국어)
+
+타임라인에 놓은 일을 길게 눌러 옮겨요
+타임라인의 시간과 글씨가 크고 또렷해졌어요
+글자 크기 설정에 맞춰 타임라인도 커져요
+
+### App Store (en)
+
+Touch and hold a placed task to move it
+Timeline times and text are clearer
+The timeline follows your text size
+
+### App Store (en-GB)
+
+Touch and hold a placed task to move it
+Timeline times and text are clearer
+The timeline follows your text size
+
+### App Store (zh-Hant)
+
+長按時間線上的事項就能移到其他時段
+時間線上的時間和文字更大、更清楚
+時間線會跟著文字大小設定一起變化
+
+### App Store (zh-Hans)
+
+长按时间线上的事项就能移到其他时段
+时间线上的时间和文字更大、更清楚
+时间线会跟随文字大小设置一起变化
+
+### App Store (ja)
+
+置いた予定を長押しで別の時間に動かせます
+タイムラインの時刻と文字が大きく見やすくなりました
+文字サイズの設定がタイムラインにも反映されます
+
+### App Store (German)
+
+Aufgaben halten und verschieben
+Zeiten und Text sind größer und klarer
+Die Zeitleiste folgt deiner Textgröße
+
+### App Store (Spanish)
+
+Mantén pulsada una tarea para moverla
+Horas y texto más grandes y nítidos
+Se adapta a tu tamaño de texto
+
+### App Store (French)
+
+Maintenez une tâche pour la déplacer
+Heures et texte plus grands et plus nets
+S’adapte à votre taille de texte
+
+### App Store (Italian)
+
+Tieni premuta un’attività per spostarla
+Orari e testo più grandi e nitidi
+Si adatta alla dimensione del testo
+
+### App Store (pt-BR)
+
+Toque e segure uma tarefa para movê-la
+Horários e texto maiores e mais nítidos
+Acompanha o tamanho do texto
+
+### App Store (Russian)
+
+Удерживайте задачу, чтобы перенести её
+Время и текст стали крупнее и чётче
+Хронология учитывает размер текста
+
+### App Store (Czech)
+
+Umístěný úkol podržte a přesuňte
+Časy a text jsou větší a zřetelnější
+Časová osa se řídí velikostí textu
+
+### App Store (Danish)
+
+Hold på en opgave for at flytte den
+Tider og tekst er større og tydeligere
+Tidslinjen følger din tekststørrelse
+
+### App Store (Greek)
+
+Πατήστε παρατεταμένα για μετακίνηση
+Μεγαλύτερες και πιο καθαρές ώρες
+Ακολουθεί το μέγεθος κειμένου σας
+
+### App Store (Finnish)
+
+Siirrä tehtävää painamalla pitkään
+Ajat ja teksti ovat suurempia
+Aikajana noudattaa tekstin kokoa
+
+### App Store (Indonesian)
+
+Tekan lama tugas untuk memindahkannya
+Jam dan teks lebih besar dan jelas
+Linimasa mengikuti ukuran teks Anda
+
+### App Store (Norwegian Bokmål)
+
+Hold på en oppgave for å flytte den
+Tider og tekst er større og tydeligere
+Tidslinjen følger tekststørrelsen din
+
+### App Store (Dutch)
+
+Houd een taak vast om die te verplaatsen
+Tijden en tekst zijn groter
+De tijdlijn volgt je tekstgrootte
+
+### App Store (Polish)
+
+Przytrzymaj zadanie, aby je przenieść
+Godziny i tekst są większe
+Oś czasu uwzględnia rozmiar tekstu
+
+### App Store (Swedish)
+
+Håll ned en uppgift för att flytta den
+Tider och text är större och tydligare
+Tidslinjen följer din textstorlek
+
+### App Store (Thai)
+
+แตะค้างงานที่วางไว้เพื่อย้ายเวลาได้
+เวลาและตัวอักษรใหญ่และชัดขึ้น
+ไทม์ไลน์ปรับตามขนาดตัวอักษรที่ตั้งไว้
+
+### App Store (Turkish)
+
+Bir işi basılı tutup başka saate taşıyın
+Saatler ve yazılar daha büyük ve net
+Zaman çizelgesi yazı boyutunuza uyar
+
+### App Store (Vietnamese)
+
+Nhấn giữ một việc để chuyển giờ
+Giờ và chữ to hơn, rõ hơn
+Dòng thời gian theo cỡ chữ bạn đã đặt
+
+### App Store (Arabic)
+
+اضغط مطولًا على المهمة لنقلها
+الأوقات والنصوص أصبحت أكبر وأوضح
+الجدول الزمني يتبع حجم النص الذي تختاره
+
 ## 2026.52.2
 
 ### 앱스토어 (한국어)
