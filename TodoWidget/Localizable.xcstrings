@@ -9236,7 +9236,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "To, co jeszcze otwarte, na ekranie początkowym i ekranie blokady."
+            "value" : "To, co jeszcze otwarte, na ekranie głównym i ekranie blokady."
           }
         },
         "pt-BR" : {
@@ -14475,7 +14475,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Widżety na ekranie początkowym i blokady"
+            "value" : "Widżety na ekranie głównym i blokady"
           }
         },
         "pt-BR" : {
