@@ -40,7 +40,7 @@ struct DayTimeAnalysisView: View {
     /// 방금 놓았거나 옮긴 블록. 잠깐 '되돌리기'가 서고, 그 뒤에는 블록을 눌러 고친다.
     @State private var undo: PlacementUndo?
     /// 길게 눌러 들고 있는 블록과 그것이 놓일 시각. 손을 떼거나 끊기면 스스로 비워진다.
-    @GestureState private var moving: MovingBlock?
+    @State private var moving: MovingBlock?
     /// 카드에서 '시간 바꾸기'를 누른 블록.
     @State private var retiming: MoveTarget?
 
@@ -330,10 +330,11 @@ struct DayTimeAnalysisView: View {
                             .onTapGesture { inspected = day.subject(for: seg) }
                             .accessibilityAddTraits(.isButton)
                             .accessibilityAction { inspected = day.subject(for: seg) }
-                            // 길게 눌러 들면 다른 시각으로 옮긴다. 그냥 쓸면 화면이 넘어가야 하므로 길게 누르기가 앞에 선다.
-                            .gesture(moveGesture(movable, segmentID: seg.id, window: window),
-                                     including: movable == nil ? .subviews : .all)
-                            .accessibilityHint(movable == nil ? Text(verbatim: "") : Text("길게 눌러 끌면 다른 시간으로 옮겨요"))
+                            // 길게 눌러 들면 다른 시각으로 옮긴다. 그냥 쓸면 화면이 넘어간다 (→ LiftAndDrag).
+                            .modifier(LiftAndDrag(
+                                isEnabled: movable != nil,
+                                onDrag: { dy in drag(movable, segmentID: seg.id, by: dy, window: window) },
+                                onEnd: { dy in drop(movable, by: dy, window: window) }))
                             .accessibilityActions {
                                 if let movable { Button("시간 바꾸기") { retiming = movable } }
                             }
@@ -377,25 +378,25 @@ struct DayTimeAnalysisView: View {
         }
     }
 
-    /// 길게 눌러 들고 위아래로 끈다. 끄는 내내 15분 칸에 붙어, 놓일 시각이 그대로 보인다.
-    private func moveGesture(_ target: MoveTarget?, segmentID: String, window: HourWindow) -> some Gesture {
-        func landing(_ target: MoveTarget, _ dy: CGFloat) -> Double {
-            let hour = ((target.start + Double(dy / hourHeight)) * 4).rounded() / 4
-            return min(max(window.start, hour), max(window.start, min(window.end, 24) - target.hours))
-        }
-        return LongPressGesture(minimumDuration: 0.35)
-            .sequenced(before: DragGesture(minimumDistance: 0, coordinateSpace: .global))
-            .updating($moving) { value, state, _ in
-                guard let target, case .second(true, let drag) = value else { return }
-                state = MovingBlock(segmentID: segmentID, title: target.title, hours: target.hours,
-                                    hour: landing(target, drag?.translation.height ?? 0))
-            }
-            .onEnded { value in
-                guard let target, case .second(true, let drag?) = value else { return }
-                let hour = landing(target, drag.translation.height)
-                guard abs(hour - target.start) > 0.001 else { return }
-                moveBlock(target.id, to: hour)
-            }
+    /// 들고 끄는 내내 15분 칸에 붙어, 놓일 시각이 그대로 보인다.
+    private func drag(_ target: MoveTarget?, segmentID: String, by dy: CGFloat, window: HourWindow) {
+        guard let target else { return }
+        moving = MovingBlock(segmentID: segmentID, title: target.title, hours: target.hours,
+                             hour: landing(target, dy, in: window))
+    }
+
+    /// 손을 뗐다. `dy` 가 nil 이면 전화가 오는 등으로 끊긴 것이라 제자리에 둔다.
+    private func drop(_ target: MoveTarget?, by dy: CGFloat?, window: HourWindow) {
+        moving = nil
+        guard let target, let dy else { return }
+        let hour = landing(target, dy, in: window)
+        guard abs(hour - target.start) > 0.001 else { return }
+        moveBlock(target.id, to: hour)
+    }
+
+    private func landing(_ target: MoveTarget, _ dy: CGFloat, in window: HourWindow) -> Double {
+        let hour = ((target.start + Double(dy / hourHeight)) * 4).rounded() / 4
+        return min(max(window.start, hour), max(window.start, min(window.end, 24) - target.hours))
     }
 
     /// 15분에 맞춘 시각. 창 밖으로는 안 나간다.
@@ -1693,6 +1694,61 @@ struct MoveTarget: Identifiable, Hashable {
     let title: String
     let start: Double
     let hours: Double
+}
+
+/// 길게 눌러 들고 끌기. **그냥 쓰는 손은 스크롤에 넘긴다.**
+///
+/// ⚠️ SwiftUI 의 `LongPressGesture.sequenced(before: DragGesture)` 로 되돌리지 말 것 — 들지 않고 쓸기만 해도
+///    손가락을 붙들어, 블록 위에서는 화면이 넘어가지 않았다 (iOS 27 실기기에서 확인).
+/// iOS 17 에는 이 다리가 없어 끌기가 없다. 카드의 '시간 바꾸기'로 옮긴다.
+private struct LiftAndDrag: ViewModifier {
+    let isEnabled: Bool
+    let onDrag: (CGFloat) -> Void
+    let onEnd: (CGFloat?) -> Void
+
+    func body(content: Content) -> some View {
+        if #available(iOS 18.0, *) {
+            content
+                .gesture(LiftRecognizer(isEnabled: isEnabled, onDrag: onDrag, onEnd: onEnd))
+                .accessibilityHint(isEnabled ? Text("길게 눌러 끌면 다른 시간으로 옮겨요") : Text(verbatim: ""))
+        } else {
+            content
+        }
+    }
+}
+
+@available(iOS 18.0, *)
+private struct LiftRecognizer: UIGestureRecognizerRepresentable {
+    let isEnabled: Bool
+    let onDrag: (CGFloat) -> Void
+    let onEnd: (CGFloat?) -> Void
+
+    final class Coordinator { var startY: CGFloat = 0 }
+
+    func makeCoordinator(converter: CoordinateSpaceConverter) -> Coordinator { Coordinator() }
+
+    func makeUIGestureRecognizer(context: Context) -> UILongPressGestureRecognizer {
+        let press = UILongPressGestureRecognizer()
+        press.minimumPressDuration = 0.35
+        press.isEnabled = isEnabled
+        return press
+    }
+
+    func updateUIGestureRecognizer(_ press: UILongPressGestureRecognizer, context: Context) {
+        if press.isEnabled != isEnabled { press.isEnabled = isEnabled }
+    }
+
+    func handleUIGestureRecognizerAction(_ press: UILongPressGestureRecognizer, context: Context) {
+        let y = context.converter.location(in: .global).y
+        switch press.state {
+        case .began:
+            context.coordinator.startY = y
+            onDrag(0)
+        case .changed: onDrag(y - context.coordinator.startY)
+        case .ended: onEnd(y - context.coordinator.startY)
+        default: onEnd(nil)
+        }
+    }
 }
 
 /// 길게 눌러 들고 있는 블록 — 어느 알약인지와 지금 놓일 시각.

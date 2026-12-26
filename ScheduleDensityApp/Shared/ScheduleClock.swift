@@ -62,7 +62,7 @@ enum ScheduleClock {
     /// **자정에 잘린 것을 하나로 되돌린다.** 23:00–07:00 잠은 어제 줄의 [23,24]와 오늘 줄의
     /// [0,7] 두 조각으로 그려진다. 그대로 두면 23:29에 "31분 남음"이라고 답하는데,
     /// 실제로 남은 것은 7시간 31분이다 (→ 맥 `ScheduleClock`도 같은 답을 낸다).
-    private static func merged(_ slots: [ScheduleSlot]) -> [ScheduleSlot] {
+    static func merged(_ slots: [ScheduleSlot]) -> [ScheduleSlot] {
         var result: [ScheduleSlot] = []
         for slot in slots.sorted(by: { $0.start < $1.start }) {
             if let last = result.last, last.title == slot.title,
