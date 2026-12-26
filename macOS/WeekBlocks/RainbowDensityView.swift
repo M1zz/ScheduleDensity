@@ -161,8 +161,7 @@ struct RainbowDensityView: View {
             ForEach(Array(days.enumerated()), id: \.offset) { i, day in
                 let showsMonth = i == 0 || Calendar.current.component(.day, from: day) == 1
                 Text(showsMonth ? f.string(from: day) : "")
-                    .font(.caption.weight(.semibold))
-                    .foregroundStyle(.secondary)
+                    .font(.body.weight(.semibold))
                     .fixedSize()
                     .frame(width: Self.cellWidth, alignment: .leading)
             }
@@ -356,14 +355,15 @@ struct RainbowDensityView: View {
         HStack(spacing: 14) {
             HStack(spacing: 4) {
                 RoundedRectangle(cornerRadius: 3).fill(Color.red).frame(width: 12, height: 12)
-                Text("하는 날").font(.caption).foregroundStyle(.secondary)
+                Text("하는 날")
             }
             HStack(spacing: 4) {
                 RoundedRectangle(cornerRadius: 3).fill(Color.red.opacity(0.28)).frame(width: 12, height: 12)
-                Text("기간 안 쉬는 날").font(.caption).foregroundStyle(.secondary)
+                Text("기간 안 쉬는 날")
             }
-            Text("보라 쪽까지 차오를수록 빽빽한 날입니다").font(.caption).foregroundStyle(.secondary)
+            Text("보라 쪽까지 차오를수록 빽빽한 날입니다")
         }
+        .font(.body)
     }
 }
 

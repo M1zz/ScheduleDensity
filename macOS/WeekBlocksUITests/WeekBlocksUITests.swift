@@ -81,13 +81,14 @@ final class WeekBlocksUITests: XCTestCase {
         // 닫히는 데 한 박자가 걸린다 — "지금 없다" 가 아니라 "곧 사라진다" 를 본다.
         XCTAssertTrue(app.staticTexts["지금은 옮길 것이 없습니다"].waitForNonExistence(timeout: 5))
 
-        // 설정 — 표준 설정 창(⌘,)을 열고, 주간 계획 묶음이 서 있는지 보고, ⌘W 로 닫는다.
+        // 설정 — 표준 설정 창(⌘,)을 열고, 주간 계획 묶음이 서 있는지 보고, 윈도우 ▸ 닫기(⌘W)로 닫는다.
         app.typeKey(",", modifierFlags: .command)
         let weekly = app.staticTexts["주간 계획"]
         XCTAssertTrue(weekly.waitForExistence(timeout: 5))
-        // 단축키는 맨 앞 앱이 받는다 — 그사이 다른 앱이 앞으로 나왔으면 남의 창이 닫힌다.
-        app.activate()
-        app.typeKey("w", modifierFlags: .command)
+        // ⌘W 를 글쇠로 보내지 않는다 — 입력기가 한글이면 시험이 보낸 'w' 가 먹지 않고, 다른 앱이 앞에 나와 있으면
+        // 남의 창이 닫힌다. 메뉴의 '닫기' 가 ⌘W 와 같은 일을 한다.
+        app.menuBars.menuBarItems["윈도우"].click()
+        app.menuItems["performClose:"].click()
         XCTAssertTrue(weekly.waitForNonExistence(timeout: 5))
     }
 
