@@ -1671,7 +1671,7 @@ struct DayScheduleView: View {
         // 동그라미가 바깥(비워 둔 오른쪽 절반)에 서면 글씨는 제 폭을 다 쓴다.
         let checkRoom: CGFloat = checkReach > 0 ? 4 : (showsCheck ? 30 : 4)
         // **다 지나간 일정은 흐리게** — 알약까지 빛을 빼야 '이미 지나간 것'이 한눈에 갈린다.
-        // 글씨만 옅어지던 때는 색 알약이 그대로 또렷해서 지난 것과 남은 것이 한 무게로 읽혔다.
+        // 글씨만 옅어지던 때는 색 알약이 그대로 또렷해서 지난 것과 남은 것이 한 무게로 읽혔다. 글씨는 흐리지 않는다 — 끝난 뒤에도 읽혀야 한다 (아이폰과 같다).
         // 가리키거나 끄는 동안에는 또렷하게. 끝냈나요?·동그라미는 흐리지 않는다 — 아직 할 일이 남았다.
         let faded = hasEnded(seg) && !hovering && !dragging
         let backdrop = isBackdrop(seg) && !hovering && !dragging
@@ -1733,7 +1733,7 @@ struct DayScheduleView: View {
                     }
                     .contentTransition(.numericText())
                     .padding(.top, labelDrop)
-                    .opacity(joined ? 0 : (faded ? 0.5 : 1))
+                    .opacity(joined ? 0 : 1)
                     .padding(.trailing, checkRoom)
                 }
                 Spacer(minLength: 0)
