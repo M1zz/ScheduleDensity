@@ -67,9 +67,12 @@ final class WeekBlocksUITests: XCTestCase {
         reflection.click()
         XCTAssertTrue(app.sheets.firstMatch.waitForExistence(timeout: 5))
         app.typeKey(.escape, modifierFlags: [])
+        XCTAssertTrue(app.sheets.firstMatch.waitForNonExistence(timeout: 5))
 
-        // 일정 조정 제안 — 툴바에서 열면 빈 주에는 옮길 것이 없다고 말하고, 닫기로 닫힌다.
-        let advice = app.toolbars.buttons["일정 조정 제안"]
+        // 일정 조정 제안 — 도구 막대에는 제안이 있을 때만 서므로, 빈 주에는 '더 보기' 메뉴에서 연다.
+        // 옮길 것이 없다고 말하고, 닫기로 닫힌다.
+        more.click()
+        let advice = app.menuItems["일정 조정 제안"]
         XCTAssertTrue(advice.waitForExistence(timeout: 5))
         advice.click()
         XCTAssertTrue(app.staticTexts["지금은 옮길 것이 없습니다"].waitForExistence(timeout: 5))
