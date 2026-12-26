@@ -1560,6 +1560,7 @@ private struct DaySegmentRow: View {
     let size: CGSize
     let symbol: String?
     let status: ReviewStatus?
+    /// 지나간 일정은 알약의 색만 흐려진다. 글씨는 끝난 뒤에도 읽혀야 하므로 그대로 둔다.
     let isPast: Bool
 
     /// 알약 폭은 시계가 정한다 — 여기서 따로 적으면 다리 이음매가 틀어진다.
@@ -1597,7 +1598,6 @@ private struct DaySegmentRow: View {
                 }
                 .padding(.top, 3)
                 .padding(.trailing, showsStatus ? 30 : 4)
-                .opacity(isPast ? 0.5 : 1)
             }
             Spacer(minLength: 0)
         }
