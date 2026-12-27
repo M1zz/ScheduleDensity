@@ -207,13 +207,13 @@ struct ScheduleDensityShortcuts: AppShortcutsProvider {
     static var appShortcuts: [AppShortcut] {
         AppShortcut(
             intent: BusiestDayIntent(),
-            phrases: ["What’s my busiest day in \(.applicationName)", "\(.applicationName) busiest day"],
+            phrases: ["When am I busiest this week in \(.applicationName)", "What’s my busiest day in \(.applicationName)", "\(.applicationName) busiest day"],
             shortTitle: "Busiest Day",
             systemImageName: "chart.bar.fill"
         )
         AppShortcut(
             intent: AddTodoIntent(),
-            phrases: ["Add a to-do to \(.applicationName)", "New to-do in \(.applicationName)"],
+            phrases: ["Put something on my list in \(.applicationName)", "Add a to-do to \(.applicationName)", "New to-do in \(.applicationName)"],
             shortTitle: "Add To-Do",
             systemImageName: "plus.circle"
         )

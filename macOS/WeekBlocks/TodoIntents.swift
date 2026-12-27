@@ -152,7 +152,7 @@ struct WeekBlocksShortcuts: AppShortcutsProvider {
     static var appShortcuts: [AppShortcut] {
         AppShortcut(
             intent: AddTodoIntent(),
-            phrases: ["Add a to-do to \(.applicationName)", "New to-do in \(.applicationName)"],
+            phrases: ["Put something on my list in \(.applicationName)", "Add a to-do to \(.applicationName)", "New to-do in \(.applicationName)"],
             shortTitle: "할 일 추가",
             systemImageName: "plus.circle"
         )

@@ -366,7 +366,7 @@ struct ReflectionTrendsView: View {
             Text("자주 건너뛴 일")
                 .font(.subheadline.weight(.semibold))
             if skipped.isEmpty {
-                Text("두 번 넘게 건너뛴 일이 없습니다.")
+                Text("두 번 이상 건너뛴 일이 없습니다.")
                     .font(.callout)
                     .foregroundStyle(.secondary)
             } else {
