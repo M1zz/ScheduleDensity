@@ -106,7 +106,7 @@ https://m1zz.github.io/ScheduleDensity/
 
 본체는 값을 받지 않습니다. 할 일 적기, 무지개, 단계 쪼개기, 두 질문, 단계 순서, 타이머는 모두 무료이고 계정도 가입도 필요 없습니다. 맥과 함께 쓰는 것도 무료입니다.
 
-홈·잠금 화면 위젯, 캘린더에서 가져오기, 일정 공유, 일정 통계, 회수 장부 전체는 무지개 Pro로 엽니다. 연간(첫 1주 무료 체험), 월간, 한 번 결제하는 평생 이용권 중에서 고릅니다.
+일정 통계와 회수 장부 전체는 무지개 Plus로 엽니다. 무지개 Pro는 Plus의 전부에 홈·잠금 화면 위젯, 캘린더에서 가져오기, 일정 공유, 중요한 일을 맨 위에 세우는 별표를 더합니다. 두 가지 모두 연 구독(첫 해는 할인된 값)과 한 번 결제하는 평생 이용권 중에서 고릅니다.
 
 맥에서
 
@@ -227,7 +227,7 @@ FREE, AND RAINBOW PRO
 
 The heart of the app costs nothing. To-dos, the Rainbow, splitting into steps, the two questions, step order and the timer are all free, with no account and no sign-up. Using it alongside the Mac is free too.
 
-Rainbow Pro opens the extras: Home and Lock Screen widgets, importing from Calendar, sharing events, event stats, and the full weekly Ledger. Choose yearly with a free first week, monthly, or a one-time lifetime purchase.
+Rainbow Plus opens event stats and the full weekly Ledger. Rainbow Pro adds widgets, Calendar import, event sharing and a star for what matters most. Each is yearly (first year discounted) or a one-time lifetime purchase.
 
 ON THE MAC
 
@@ -344,7 +344,7 @@ FREE, AND RAINBOW PRO
 
 The heart of the app costs nothing. To-dos, the Rainbow, splitting into steps, the two questions, step order and the timer are all free, with no account and no sign-up. Using it alongside the Mac is free too.
 
-Rainbow Pro opens the extras: Home and Lock Screen widgets, importing from Calendar, sharing events, event stats, and the full weekly Ledger. Choose yearly with a free first week, monthly, or a one-time lifetime purchase.
+Rainbow Plus opens event stats and the full weekly Ledger. Rainbow Pro adds widgets, Calendar import, event sharing and a star for what matters most. Each is yearly (first year discounted) or a one-time lifetime purchase.
 
 ON THE MAC
 
@@ -459,7 +459,7 @@ https://m1zz.github.io/ScheduleDensity/zh-Hant/
 
 App 的核心不收費。寫待辦、彩虹、拆成步驟、兩個問題和步驟順序都免費，不需要帳號，也不需要註冊。
 
-主畫面與鎖定畫面小工具、從行事曆匯入與顯示、共享行程、行程統計和完整的每週帳本，屬於彩虹 Pro。可選年訂閱（首週免費試用）、月訂閱或一次購買的永久使用權。和 Mac 一起使用不另外收費。
+行程統計和完整的每週帳本屬於彩虹 Plus。彩虹 Pro 包含 Plus 的全部，再加上主畫面與鎖定畫面小工具、從行事曆匯入與顯示、共享行程，以及讓重要的事排在最上面的星號。兩者都可選年訂閱（第一年享優惠價）或一次購買的永久使用權。和 Mac 一起使用不另外收費。
 
 在 Mac 上
 
@@ -574,7 +574,7 @@ https://m1zz.github.io/ScheduleDensity/zh-Hans/
 
 App 的核心功能不收费。写待办、彩虹、拆分步骤、两个问题、步骤顺序和计时器全部免费，无需账号，也无需注册。与 Mac 一起使用同样免费。
 
-主屏幕与锁定屏幕小组件、从日历导入、日程共享、日程统计和完整的账本，由彩虹 Pro 解锁。可选年订阅（首周免费试用）、月订阅，或一次性购买的永久版。
+日程统计和完整的账本由彩虹 Plus 解锁。彩虹 Pro 包含 Plus 的全部，并加上主屏幕与锁定屏幕小组件、从日历导入、日程共享，以及让重要的事排在最前面的星标。两者都可选年订阅（第一年享优惠价）或一次性购买的永久版。
 
 在 Mac 上
 
@@ -689,7 +689,7 @@ https://m1zz.github.io/ScheduleDensity/ja/
 
 アプリの中心となる機能は無料です。やることの記録、虹、ステップ分け、2つの問い、ステップの順番、タイマーはすべて無料で、アカウント登録も必要ありません。Macと一緒に使うのも無料です。
 
-ホーム画面・ロック画面のウィジェット、カレンダーからの読み込み、予定の共有、予定の統計、回収帳のすべては、Rainbow Proで使えるようになります。年額（最初の1週間は無料トライアル）、月額、1回払いの買い切りから選べます。
+予定の統計と回収帳のすべては、Rainbow Plusで使えるようになります。Rainbow ProはPlusのすべてに加えて、ホーム画面・ロック画面のウィジェット、カレンダーからの読み込み、予定の共有、大事なことを一番上に置く星印が使えます。どちらも年額（最初の1年は割引価格）と1回払いの買い切りから選べます。
 
 Macでも
 
@@ -804,7 +804,7 @@ Kostenlos und Rainbow Pro
 
 Der Kern der App kostet nichts. Aufgaben, Regenbogen, Aufteilen in Schritte, die zwei Fragen, Schrittfolge und Timer sind kostenlos, ohne Account und Registrierung. Auch die Nutzung mit dem Mac ist kostenlos.
 
-Rainbow Pro schaltet die Extras frei: Widgets, Import aus dem Kalender, Termine teilen, Terminstatistik und die volle Zeitbilanz. Jährlich mit Gratiswoche, monatlich oder einmal für immer.
+Rainbow Plus öffnet Terminstatistik und volle Zeitbilanz. Rainbow Pro ergänzt Widgets, Kalender-Import, Teilen und den Stern für Wichtiges. Beides jährlich (im ersten Jahr günstiger) oder einmal für immer.
 
 Auf dem Mac
 
@@ -919,7 +919,7 @@ Gratis, y Rainbow Pro
 
 Lo esencial es gratis. Escribir tareas, el arcoíris, dividir en pasos, las dos preguntas, el orden de los pasos y el temporizador son gratis, sin cuenta ni registro. Usarla con el Mac también es gratis.
 
-Rainbow Pro suma widgets de pantalla de inicio y bloqueada, importar de Calendario, compartir la agenda, estadísticas de eventos y el registro completo de tiempo recuperado. Anual con la primera semana gratis, mensual o de por vida con un único pago.
+Rainbow Plus abre las estadísticas y el registro completo de tiempo recuperado. Rainbow Pro suma widgets, importar de Calendario, compartir la agenda y la estrella de lo importante. Ambos: anual (primer año con descuento) o de por vida con un único pago.
 
 En el Mac
 
@@ -1034,7 +1034,7 @@ GRATUIT, ET RAINBOW PRO
 
 Le cœur de l’app est gratuit : tâches, Arc-en-ciel, découpage, deux questions, ordre des étapes et minuteur, sans compte ni inscription. L’usage avec le Mac aussi.
 
-Rainbow Pro débloque les extras : widgets d’écran d’accueil et verrouillé, import depuis Calendrier, partage d’événements, statistiques des événements et Registre du temps récupéré complet. Au choix : annuel (première semaine offerte), mensuel ou achat unique à vie.
+Rainbow Plus débloque les statistiques et le Registre complet. Rainbow Pro ajoute les widgets, l’import depuis Calendrier, le partage d’événements et l’étoile des priorités. Au choix : annuel (première année à prix réduit) ou achat unique à vie.
 
 SUR MAC
 
@@ -1149,7 +1149,7 @@ Gratis, e Rainbow Pro
 
 Il cuore dell’app è gratis: attività, arcobaleno, suddivisione in fasi, le due domande, ordine delle fasi e timer, senza account né registrazione. Anche l’uso con il Mac è gratuito.
 
-Rainbow Pro sblocca gli extra: widget per Home e schermata di blocco, importazione da Calendario, condivisione e statistiche degli eventi, registro completo del tempo recuperato. Scegli tra annuale (prima settimana gratis), mensile o acquisto unico a vita.
+Rainbow Plus sblocca statistiche e registro completo del tempo recuperato. Rainbow Pro aggiunge widget, importazione da Calendario, condivisione e la stella per le cose importanti. Entrambi: annuale (primo anno scontato) o acquisto unico a vita.
 
 Sul Mac
 
@@ -1264,7 +1264,7 @@ Grátis, e Rainbow Pro
 
 O essencial não custa nada. Escrever tarefas, o arco-íris, dividir em etapas, as duas perguntas, a ordem das etapas e o timer são grátis, sem conta e sem cadastro. Usar junto com o Mac também é grátis.
 
-O Rainbow Pro libera widgets da Tela de Início e Bloqueada, importação do Calendário, compartilhamento da agenda, estatísticas de eventos e o registro completo de tempo recuperado. Anual com a primeira semana grátis, mensal ou vitalício com pagamento único.
+O Rainbow Plus libera as estatísticas e o registro completo de tempo recuperado. O Rainbow Pro soma widgets, importação do Calendário, compartilhamento e a estrela do que importa. Ambos: anual (primeiro ano com desconto) ou vitalício com pagamento único.
 
 No Mac
 
@@ -1379,7 +1379,7 @@ https://m1zz.github.io/ScheduleDensity/ru/
 
 Основа приложения бесплатна. Задачи, радуга, разбивка на шаги, два вопроса, порядок шагов и таймер доступны без оплаты, без учётной записи и без регистрации. Работа вместе с Mac тоже бесплатна.
 
-Rainbow Pro открывает дополнения: виджеты, импорт из Календаря, доступ к событиям для других, статистику событий и полный журнал возвращённого времени. На выбор: годовая подписка с бесплатной первой неделей, ежемесячная подписка или разовая покупка навсегда.
+Rainbow Plus открывает статистику и полный журнал возвращённого времени. Rainbow Pro добавляет виджеты, импорт из Календаря, общий доступ и звёздочку для важного. Оба: годовая подписка (первый год со скидкой) или разовая покупка навсегда.
 
 На Mac
 
@@ -1494,7 +1494,7 @@ Zdarma a Rainbow Pro
 
 Jádro aplikace je zdarma. Úkoly, Duha, rozkládání na kroky, dvě otázky, pořadí kroků i časovač nic nestojí a nepotřebujete účet ani registraci. Používání spolu s Macem je také zdarma.
 
-Rainbow Pro odemkne doplňky: widgety na ploše a zamčené obrazovce, import z Kalendáře, sdílení rozvrhu, statistiky událostí a celý Deník získaného času. Vybrat si můžete roční předplatné s prvním týdnem zdarma, měsíční nebo jednorázový doživotní nákup.
+Rainbow Plus odemkne statistiky a celý Deník získaného času. Rainbow Pro přidá widgety, import z Kalendáře, sdílení rozvrhu a hvězdičku pro důležité věci. Obojí jako roční předplatné (první rok se slevou) nebo jednorázový doživotní nákup.
 
 Na Macu
 
@@ -1607,7 +1607,7 @@ Gratis og Rainbow Pro
 
 Kernen i appen koster intet. Opgaver, regnbuen, opdeling i trin, de to spørgsmål, trinrækkefølge og timeren er gratis uden konto og uden tilmelding. Det er også gratis at bruge den sammen med din Mac.
 
-Rainbow Pro åbner for det ekstra: widgets til hjemme- og låseskærmen, import fra Kalender, deling af begivenheder, statistik over begivenheder og hele ugens tidsregnskab. Vælg årligt med en gratis første uge, månedligt eller et engangskøb med livstidsadgang.
+Rainbow Plus åbner statistik og hele ugens tidsregnskab. Rainbow Pro tilføjer widgets, import fra Kalender, deling og stjernen til det vigtige. Begge fås årligt (rabat det første år) eller som engangskøb med livstidsadgang.
 
 På din Mac
 
@@ -1722,7 +1722,7 @@ https://m1zz.github.io/ScheduleDensity/el/
 
 Η καρδιά της εφαρμογής είναι δωρεάν: εργασίες, ουράνιο τόξο, χωρισμός σε βήματα, οι δύο ερωτήσεις, σειρά βημάτων και χρονόμετρο, χωρίς λογαριασμό και εγγραφή. Δωρεάν είναι και η χρήση μαζί με το Mac.
 
-Το Rainbow Pro ξεκλειδώνει τα επιπλέον: γραφικά στοιχεία οθόνης αφετηρίας και κλειδώματος, εισαγωγή από το Ημερολόγιο, κοινή χρήση συμβάντων, στατιστικά συμβάντων και ολόκληρο το εβδομαδιαίο Καθολικό ανακτημένου χρόνου. Ετήσια συνδρομή με δωρεάν πρώτη εβδομάδα, μηνιαία ή εφάπαξ αγορά εφ’ όρου ζωής.
+Το Rainbow Plus ξεκλειδώνει τα στατιστικά και ολόκληρο το Καθολικό ανακτημένου χρόνου. Το Rainbow Pro προσθέτει γραφικά στοιχεία, εισαγωγή από το Ημερολόγιο, κοινή χρήση και το αστέρι για τα σημαντικά. Και τα δύο: ετήσια (έκπτωση τον πρώτο χρόνο) ή εφάπαξ αγορά εφ’ όρου ζωής.
 
 Στο Mac
 
@@ -1837,7 +1837,7 @@ Ilmainen ja Rainbow Pro
 
 Apin ydin on maksuton. Tehtävät, sateenkaari, pilkkominen, kaksi kysymystä, vaiheiden järjestys ja ajastin ovat ilmaisia, eikä tiliä tarvita. Käyttö Macin kanssa on myös ilmaista.
 
-Rainbow Pro avaa lisäominaisuudet: koti- ja lukitusnäytön widgetit, tuonnin kalenterista, tapahtumien jakamisen, tapahtumatilastot ja koko tilikirjan. Valitse vuositilaus (ensimmäinen viikko ilmainen), kuukausitilaus tai kertaostona elinikäinen käyttöoikeus.
+Rainbow Plus avaa tilastot ja koko tilikirjan. Rainbow Pro lisää widgetit, tuonnin kalenterista, jakamisen ja tähden tärkeille asioille. Kumpikin vuositilauksena (ensimmäinen vuosi alennettu) tai kertaostona elinikäisenä.
 
 Macilla
 
@@ -1952,7 +1952,7 @@ Gratis, dan Rainbow Pro
 
 Inti app ini gratis. Tugas, Pelangi, memecah langkah, dua pertanyaan, urutan langkah, dan timer semuanya gratis, tanpa akun atau pendaftaran. Memakainya bersama Mac juga gratis.
 
-Rainbow Pro membuka widget Layar Utama dan Layar Terkunci, impor dari Kalender, berbagi jadwal, statistik jadwal, dan Catatan Waktu Kembali lengkap. Pilih tahunan dengan minggu pertama gratis, bulanan, atau seumur hidup sekali bayar.
+Rainbow Plus membuka statistik dan Catatan Waktu Kembali lengkap. Rainbow Pro menambah widget, impor dari Kalender, berbagi jadwal, dan bintang untuk hal penting. Keduanya: tahunan (tahun pertama diskon) atau seumur hidup sekali bayar.
 
 Di Mac
 
@@ -2065,7 +2065,7 @@ Gratis og Rainbow Pro
 
 Kjernen i appen koster ingenting. Oppgaver, regnbuen, oppdeling i trinn, de to spørsmålene, trinnrekkefølge og tidtakeren er gratis, uten konto og uten registrering. Det er også gratis å bruke den sammen med Macen.
 
-Rainbow Pro låser opp det ekstra: widgeter for Hjem- og låseskjermen, import fra Kalender, deling av hendelser, hendelsesstatistikk og hele ukens tidsregnskap. Velg årlig med en gratis første uke, månedlig eller et engangskjøp med livstidstilgang.
+Rainbow Plus låser opp statistikk og hele ukens tidsregnskap. Rainbow Pro legger til widgeter, import fra Kalender, deling og stjernen for det viktige. Begge fås årlig (rabatt det første året) eller som engangskjøp med livstidstilgang.
 
 På Macen
 
@@ -2180,7 +2180,7 @@ Gratis, en Rainbow Pro
 
 De kern van de app kost niets. Taken, de regenboog, opsplitsen in stappen, de twee vragen, de stapvolgorde en de timer zijn gratis, zonder account of registratie. Ook het gebruik met de Mac is gratis.
 
-Rainbow Pro ontgrendelt de extra's: widgets voor beginscherm en toegangsscherm, importeren uit Agenda, je planning delen, planningsstatistieken en het volledige tijdlogboek. Kies jaarlijks met een gratis eerste week, maandelijks, of een eenmalige aankoop voor altijd.
+Rainbow Plus ontgrendelt de statistieken en het volledige tijdlogboek. Rainbow Pro voegt widgets, importeren uit Agenda, delen en de ster voor belangrijke dingen toe. Beide jaarlijks (eerste jaar met korting) of als eenmalige aankoop voor altijd.
 
 Op de Mac
 
@@ -2295,7 +2295,7 @@ Za darmo i Rainbow Pro
 
 Serce aplikacji nic nie kosztuje. Zadania, tęcza, dzielenie na kroki, dwa pytania, kolejność kroków i timer są za darmo, bez konta i rejestracji. Praca z Makiem też jest darmowa.
 
-Rainbow Pro odblokowuje widżety na ekranie początkowym i blokady, import z Kalendarza, udostępnianie wydarzeń, statystyki wydarzeń i pełny rejestr odzyskanego czasu. Do wyboru: plan roczny (pierwszy tydzień za darmo), miesięczny lub dożywotni.
+Rainbow Plus odblokowuje statystyki i pełny rejestr odzyskanego czasu. Rainbow Pro dodaje widżety, import z Kalendarza, udostępnianie i gwiazdkę dla ważnych spraw. Oba: plan roczny (pierwszy rok taniej) lub dożywotni.
 
 Na Macu
 
@@ -2410,7 +2410,7 @@ Gratis och Rainbow Pro
 
 Kärnan i appen kostar ingenting. Uppgifter, regnbågen, uppdelning i steg, de två frågorna, stegordning och timern är gratis, utan konto. Att använda appen tillsammans med Mac är också gratis.
 
-Rainbow Pro låser upp extrafunktionerna: widgetar för hem- och låsskärmen, import från Kalender, delning av händelser, händelsestatistik och hela tidsliggaren. Välj årsvis med en gratis första vecka, månadsvis eller ett engångsköp för livstid.
+Rainbow Plus låser upp statistik och hela tidsliggaren. Rainbow Pro lägger till widgetar, import från Kalender, delning och stjärnan för det viktiga. Båda finns årsvis (rabatt första året) eller som engångsköp för livstid.
 
 På Mac
 
@@ -2525,7 +2525,7 @@ https://m1zz.github.io/ScheduleDensity/th/
 
 หัวใจของแอปใช้ได้ฟรี การจดสิ่งที่ต้องทำ สายรุ้ง การแบ่งขั้นตอน สองคำถาม ลำดับขั้นตอน และตัวจับเวลา ฟรีทั้งหมด ไม่ต้องมีบัญชีหรือสมัครสมาชิก ใช้ร่วมกับ Mac ก็ฟรี
 
-วิดเจ็ตบนหน้าจอโฮมและหน้าจอล็อก การนำเข้าจากปฏิทิน การแชร์กิจกรรม สถิติกิจกรรม และสมุดเวลาที่ได้คืนฉบับเต็ม ปลดล็อกด้วย Rainbow Pro เลือกได้ทั้งรายปี (ทดลองใช้ฟรีสัปดาห์แรก) รายเดือน หรือแบบตลอดชีพที่จ่ายครั้งเดียว
+สถิติกิจกรรมและสมุดเวลาที่ได้คืนฉบับเต็ม ปลดล็อกด้วย Rainbow Plus ส่วน Rainbow Pro รวมทุกอย่างใน Plus และเพิ่มวิดเจ็ตบนหน้าจอโฮมและหน้าจอล็อก การนำเข้าจากปฏิทิน การแชร์กิจกรรม และดาวที่ดันเรื่องสำคัญขึ้นบนสุด ทั้งสองแบบเลือกได้ทั้งรายปี (ปีแรกราคาพิเศษ) หรือแบบตลอดชีพที่จ่ายครั้งเดียว
 
 บน Mac
 
@@ -2640,7 +2640,7 @@ Bir davet bağlantısı gönderip etkinliklerinizi salt okunur olarak paylaşın
 
 Uygulamanın özü ücretsizdir. Görev yazmak, gökkuşağı, adımlara bölme, iki soru, adım sırası ve zamanlayıcı ücretsizdir; hesap ya da kayıt gerekmez. Mac ile birlikte kullanmak da ücretsizdir.
 
-Ana Ekran ve Kilitli Ekran araç takımları, takvimden içe aktarma, etkinlik paylaşımı, etkinlik istatistikleri ve Geri Kazanım Defteri’nin tamamı Rainbow Pro ile açılır. Yıllık (ilk hafta ücretsiz deneme), aylık ya da tek seferlik ömür boyu satın alma arasından seçin.
+Etkinlik istatistikleri ve Geri Kazanım Defteri’nin tamamı Rainbow Plus ile açılır. Rainbow Pro araç takımlarını, takvimden içe aktarmayı, paylaşımı ve önemli işler için yıldızı ekler. İkisi de yıllık (ilk yıl indirimli) ya da tek seferlik ömür boyu.
 
 MAC’TE
 
@@ -2755,7 +2755,7 @@ Miễn phí và Rainbow Pro
 
 Phần cốt lõi của ứng dụng hoàn toàn miễn phí. Ghi việc cần làm, Cầu vồng, chia bước, hai câu hỏi, thứ tự bước và bộ hẹn giờ đều miễn phí, không cần tài khoản hay đăng ký. Dùng cùng Mac cũng miễn phí.
 
-Tiện ích trên Màn hình chính và Màn hình khóa, nhập từ Lịch, chia sẻ sự kiện, thống kê sự kiện và toàn bộ Sổ thời gian được mở khóa với Rainbow Pro. Bạn chọn gói năm (miễn phí tuần đầu), gói tháng hoặc gói trọn đời thanh toán một lần.
+Rainbow Plus mở thống kê và toàn bộ Sổ thời gian. Rainbow Pro thêm tiện ích, nhập từ Lịch, chia sẻ sự kiện và dấu sao cho việc quan trọng. Cả hai có gói năm (giảm giá năm đầu) hoặc gói trọn đời thanh toán một lần.
 
 Trên Mac
 
@@ -2872,7 +2872,7 @@ https://m1zz.github.io/ScheduleDensity/ar/
 
 أساس التطبيق مجاني. تدوين المهام وقوس قزح وتقسيم الخطوات والسؤالان وترتيب الخطوات والمؤقت كلها مجانية، ولا تحتاج إلى حساب أو تسجيل. واستخدامه مع Mac مجاني أيضًا.
 
-أدوات الشاشة الرئيسية وشاشة القفل، والاستيراد من التقويم، ومشاركة الأحداث، وإحصاءات الأحداث، وسجل الاسترداد كاملًا تُفتح مع Rainbow Pro. تختار بين اشتراك سنوي (أول أسبوع تجربة مجانية) أو شهري، أو شراء لمرة واحدة مدى الحياة.
+إحصاءات الأحداث وسجل الاسترداد كاملًا يُفتحان مع Rainbow Plus. ويضم Rainbow Pro كل ما في Plus، ويضيف أدوات الشاشة الرئيسية وشاشة القفل، والاستيراد من التقويم، ومشاركة الأحداث، ونجمة تضع المهم في الأعلى. وكلاهما متاح باشتراك سنوي بسعر مخفّض في السنة الأولى، أو بشراء لمرة واحدة مدى الحياة.
 
 على Mac
 
