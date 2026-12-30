@@ -376,7 +376,7 @@ struct ScheduleDensityApp: App {
 
                     let emergencyContainer = try ModelContainer(for: Event.self, configurations: emergencyConfig)
                     AppLog.launch.warning("⚠️ [Migration] Using emergency temporary database")
-                    StoreFallback.isActive = true   // 임시 파일은 다음 실행에 남지 않는다 — 사용자에게 알린다
+                    LeeoStoreFallback.markActive()   // 임시 파일은 다음 실행에 남지 않는다 — 사용자에게 알린다
 
                     // 복구된 데이터라도 저장
                     if !recoveredEvents.isEmpty {
@@ -392,7 +392,7 @@ struct ScheduleDensityApp: App {
 
                 } catch {
                     // 5단계: 정말 최후 - 인메모리 (사용자에게 알린다)
-                    let memoryContainer = StoreFallback.memoryContainer(schema: Schema([Event.self]), after: error)
+                    let memoryContainer = LeeoStoreFallback.memoryContainer(schema: Schema([Event.self]), after: error)
                     AppLog.launch.error("❌ [Migration] Using in-memory database (data will not persist)")
 
                     // 복구된 데이터라도 로드
@@ -636,6 +636,7 @@ struct ScheduleDensityApp: App {
             presentedRoot
             // App Store 이벤트 링크(<번들 ID>://paywall)로 열리면 요금제를 띄운다 (LeeoKit).
             .leeoPaywallLink { PaywallView() }
+            .leeoStoreFallbackNotice()
             // 첫 화면이 섰다. 몇 초 버티면 이번 실행은 무사히 뜬 것으로 적는다 (→ LaunchSafety).
             .task {
                 LaunchSafety.launchGuard.markLaunchSucceededAfterSurvivalDelay()
@@ -856,40 +857,3 @@ struct ScheduleDensityApp: App {
 //
 // 원래 저장소를 못 열면 이번 실행만 메모리에서 연다. 디스크의 기록은 건드리지 않는다.
 // 예전에는 아무 말 없이 넘어가서, 사용자는 저장되는 줄 알고 계속 적었다 — 이제는 알린다.
-
-enum StoreFallback {
-    /// 이번 실행이 임시(메모리) 저장소로 열렸는가
-    static var isActive = false
-
-    static func memoryContainer(schema: Schema, after error: Error) -> ModelContainer {
-        isActive = true
-        AppLog.launch.trace("⚠️ 저장소를 열지 못해 이번 실행은 메모리에서 엽니다: \(error)")
-        do {
-            return try ModelContainer(
-                for: schema,
-                configurations: ModelConfiguration(schema: schema, isStoredInMemoryOnly: true, cloudKitDatabase: .none)
-            )
-        } catch {
-            // 메모리 저장소마저 안 되는 건 스키마 자체가 잘못된 것 — 개발 중에 바로 드러난다
-            fatalError("메모리 저장소도 열지 못함: \(error)")
-        }
-    }
-}
-
-extension View {
-    /// 임시 저장소로 열렸으면 한 번 알린다. 앱의 맨 바깥 화면에 붙인다.
-    func storeFallbackNotice() -> some View {
-        modifier(StoreFallbackNotice())
-    }
-}
-
-private struct StoreFallbackNotice: ViewModifier {
-    @State private var isPresented = StoreFallback.isActive
-
-    func body(content: Content) -> some View {
-        content.alert("기록을 열지 못했어요", isPresented: $isPresented) {
-        } message: {
-            Text("저장된 기록은 지워지지 않았어요. 다만 지금 적는 내용은 저장되지 않으니, 앱을 껐다 켜 보세요.")
-        }
-    }
-}
