@@ -364,6 +364,8 @@ struct TodoDetailView: View {
                 }
                 ProgressView(value: tree.progress(of: root))
                     .tint(doneCount == stepCount ? .green : .accentColor)
+                    // 슬로 모션: 마지막 단계를 끝내 막대가 끝에 닿는 순간만 느리게 채운다.
+                    .animation(doneCount == stepCount ? .leeoSlowFinish : .default, value: tree.progress(of: root))
             }
 
             // ⚠️ `currentStep`은 자식이 없으면 **자기 자신**을 돌려준다. 안 쪼갠 일에서

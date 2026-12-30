@@ -110,6 +110,8 @@ struct TodoView: View {
     @State private var showingAdvice = false
     /// 옮기면 나은 블록 수 — 있을 때만 위에 배지 단추가 선다 (→ WeekBlocksStore.scheduleAdvice).
     @State private var adviceCount = 0
+    /// 할 일 하나를 끝낼 때마다 오른다 — 목록 전체가 한 번 물러난다(→ LeeoCamera 물러나기).
+    @State private var finishedTick = 0
 
     private let cal = Calendar(identifier: .iso8601)
     private var weekStart: Date { .currentWeekStart }
@@ -200,6 +202,7 @@ struct TodoView: View {
                 case .family: familyList
                 }
             }
+            .leeoPullOut(trigger: finishedTick)
             .navigationTitle(visibleTab == .mine ? (newDesign ? "할 일" : "이번 주 할 일") : "공유 할 일")
             // 세그먼트를 바 아래로 내리면서 제목도 인라인으로 바꾼다.
             // 큰 제목을 그대로 두면 세그먼트 뒤에 깔려 위쪽에 빈 띠만 남는다.
@@ -1898,6 +1901,7 @@ struct TodoView: View {
                 // 줄이 끝나면 목록에서 내려가고, 단계가 넘어가면 줄의 글자가 바뀐다.
                 // 둘 다 눈으로는 보이지만 VoiceOver 로는 무엇이 됐는지 알 수 없다 — 말로 알려 준다.
                 if item.isCompleted {
+                    finishedTick += 1
                     A11yAnnounce.post(String(localized: "'\(item.title)' 끝냄"))
                 } else if let next = tree.currentStep(of: item) {
                     A11yAnnounce.post(String(localized: "다음 단계: \(next.title)"))

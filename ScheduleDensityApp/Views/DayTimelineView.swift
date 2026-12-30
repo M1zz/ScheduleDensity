@@ -22,6 +22,7 @@
 //
 
 import SwiftUI
+import LeeoKit
 import SwiftData
 import UIKit
 import UniformTypeIdentifiers
@@ -324,6 +325,8 @@ struct DayTimeAnalysisView: View {
                                       symbol: day.icon(for: seg),
                                       status: day.status(for: seg),
                                       isPast: isPast(seg))
+                            // 초점 이동: 눌러 본 일정만 선명하고 나머지는 물러난다 — 아래 카드가 무엇의 것인지 보인다.
+                            .leeoFocus(inspected?.segment?.id == seg.id, active: inspected?.segment != nil)
                             // 누르면 무슨 일인지부터 보인다 — 칸이 좁으면 알약만 서서, 바로 타이머가 서면
                             // 무엇을 눌렀는지 알 길이 없었다. 타이머는 그 카드에서 켠다 (→ TimerView.swift).
                             .contentShape(Rectangle())
