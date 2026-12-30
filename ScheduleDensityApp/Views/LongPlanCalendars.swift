@@ -14,6 +14,7 @@
 //
 
 import SwiftUI
+import LeeoKit
 
 // MARK: - 고치는 플랜 하나
 
@@ -183,6 +184,7 @@ struct LongPlanOverview: View {
                 }
                 .padding()
             }
+            .leeoDepth(editing != nil || adding)
             .navigationTitle("장기 플랜")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {

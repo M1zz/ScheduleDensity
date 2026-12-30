@@ -14,6 +14,7 @@
 //
 
 import SwiftUI
+import LeeoKit
 import SwiftData
 
 struct CategoryManagerView: View {
@@ -64,6 +65,7 @@ struct CategoryManagerView: View {
                     }
                 }
             }
+            .leeoDepth(editing != nil || inspecting != nil || isAdding)
             .navigationTitle("분류")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {

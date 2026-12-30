@@ -6,6 +6,7 @@
 //
 
 import SwiftUI
+import LeeoKit
 
 struct StatisticsView: View {
     @Environment(\.dismiss) var dismiss
@@ -24,25 +25,25 @@ struct StatisticsView: View {
                             .padding(.top, 100)
                     } else {
                         // 전체 요약
-                        overviewSection
+                        overviewSection.leeoStagger(0)
 
                         // 중요도 분포
-                        importanceSection
+                        importanceSection.leeoStagger(1)
 
                         // 시간 통계
-                        timeSection
+                        timeSection.leeoStagger(2)
 
                         // 가장 바쁜 날
-                        busiestDaySection
+                        busiestDaySection.leeoStagger(3)
 
                         // 요일별 분포
-                        weekdaySection
+                        weekdaySection.leeoStagger(4)
 
                         // 레인별 분포
-                        laneSection
+                        laneSection.leeoStagger(5)
 
                         // 기간 정보
-                        durationSection
+                        durationSection.leeoStagger(6)
                     }
                 }
                 .padding()
